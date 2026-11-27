@@ -9,7 +9,7 @@ if (!$pdo instanceof PDO) {
 
 $accounts = [
   // active staff
-  ['email' => 'intern@lifechoices.test', 'password' => 'LCAttends2026!', 'role' => 'employee', 'is_active' => 1],
+  ['email' => 'intern@lifechoices.test', 'password' => 'LCAttends#2026', 'role' => 'employee', 'is_active' => 1],
   // active admin
   ['email' => 'admin@test.com', 'password' => 'Admin123!', 'role' => 'admin', 'is_active' => 1],
   // deactivated
