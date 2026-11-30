@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/AttendanceModel.php';
+require_once __DIR__ . '/../includes/functions.php';
 
-session_start();
 
 function respond(int $status, array $body): never
 {
@@ -26,20 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     ]);
 }
 
+// Use the shared authentication check
+requireLogin();
 
-// TEMP STAND-IN (S2-05 / S2-06 not finished): replace with the shared "logged in" check.
-$staffId = (int) ($_SESSION['staff_id'] ?? 0);
-
-// TEMP STAND-IN (S2-13B not finished): replace with the standard error format.
-if ($staffId <= 0) {
-    respond(401, [
-        'success' => false,
-        'error' => [
-            'code' => 'UNAUTHENTICATED',
-            'message' => 'You must be logged in to clock in.'
-        ]
-    ]);
-}
+// Get the authenticated employee's ID from the session
+$staffId = (int) $_SESSION['staff_id'];
 
 // The server decides the clock-in time, never the client.
 $now = new DateTimeImmutable('now', new DateTimeZone('Africa/Johannesburg'));
