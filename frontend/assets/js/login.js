@@ -1,99 +1,67 @@
-import {
-  validateEmail,
-  validatePassword,
-  validateLoginForm,
-  setFieldError,
-} from './validation.js';
+(function () {
+    'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
-  const form = document.getElementById('loginForm');
-  const emailInput = document.getElementById('email');
-  const passwordInput = document.getElementById('password');
-  const emailError = document.getElementById('emailError');
-  const passwordError = document.getElementById('passwordError');
-  const submitBtn = document.getElementById('loginSubmitBtn');
-  const togglePasswordBtn = document.getElementById('togglePasswordBtn');
-  const offlineBanner = document.getElementById('offlineBanner');
+    var form = document.getElementById('login-form');
+    if (!form) {
+        return;
+    }
 
-  if (!form || !emailInput || !passwordInput) return;
+    var errorEl = document.getElementById('login-error');
+    var submitBtn = form.querySelector('button[type="submit"]');
 
-  const syncNetworkState = () => {
-    if (!offlineBanner) return;
-    offlineBanner.hidden = navigator.onLine;
-  };
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
 
-  syncNetworkState();
-  window.addEventListener('online', syncNetworkState);
-  window.addEventListener('offline', syncNetworkState);
+        if (errorEl) {
+            errorEl.textContent = '';
+            errorEl.hidden = true;
+        }
+        if (submitBtn) {
+            submitBtn.disabled = true;
+        }
 
-  if (togglePasswordBtn) {
-    togglePasswordBtn.addEventListener('click', () => {
-      const isHidden = passwordInput.type === 'password';
-      passwordInput.type = isHidden ? 'text' : 'password';
-      togglePasswordBtn.setAttribute(
-        'aria-label',
-        isHidden ? 'Hide password' : 'Show password'
-      );
-      togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
+        var username = form.elements.username ? form.elements.username.value.trim() : '';
+        var password = form.elements.password ? form.elements.password.value : '';
+
+        fetch('pages/staff/dashboard.php?api=login', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ username: username, password: password })
+        })
+            .then(function (response) {
+                if (!response.ok) {
+                    return response.json().catch(function () {
+                        return null;
+                    }).then(function (body) {
+                        throw new Error(body && body.message ? body.message : 'Login failed. Please check your details.');
+                    });
+                }
+                return response.json().catch(function () {
+                    return {};
+                });
+            })
+            .then(function (payload) {
+                if (payload && payload.success === false) {
+                    throw new Error(payload.message || 'Login failed. Please check your details.');
+                }
+
+                // Successful login sets the PHP session cookie.
+                window.location.assign('pages/staff/dashboard.php');
+            })
+            .catch(function (error) {
+                if (errorEl) {
+                    errorEl.textContent = error.message || 'Login is not available right now.';
+                    errorEl.hidden = false;
+                }
+            })
+            .then(function () {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                }
+            });
     });
-  }
-
-  emailInput.addEventListener('blur', () => {
-    setFieldError(emailInput, emailError, validateEmail(emailInput.value));
-  });
-
-  emailInput.addEventListener('input', () => {
-    if (emailInput.classList.contains('is-invalid')) {
-      setFieldError(emailInput, emailError, validateEmail(emailInput.value));
-    }
-  });
-
-  passwordInput.addEventListener('blur', () => {
-    setFieldError(
-      passwordInput,
-      passwordError,
-      validatePassword(passwordInput.value)
-    );
-  });
-
-  passwordInput.addEventListener('input', () => {
-    if (passwordInput.classList.contains('is-invalid')) {
-      setFieldError(
-        passwordInput,
-        passwordError,
-        validatePassword(passwordInput.value)
-      );
-    }
-  });
-
-  form.addEventListener('submit', (event) => {
-    if (!navigator.onLine) {
-      event.preventDefault();
-      syncNetworkState();
-      return;
-    }
-
-    const { isValid, errors } = validateLoginForm(
-      emailInput.value,
-      passwordInput.value
-    );
-
-    setFieldError(emailInput, emailError, errors.email);
-    setFieldError(passwordInput, passwordError, errors.password);
-
-    if (!isValid) {
-      event.preventDefault();
-      if (errors.email) {
-        emailInput.focus();
-      } else {
-        passwordInput.focus();
-      }
-      return;
-    }
-
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Signing in...';
-    }
-  });
-});
+}());

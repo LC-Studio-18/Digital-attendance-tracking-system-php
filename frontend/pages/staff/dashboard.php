@@ -20,10 +20,142 @@ require_once $root . '/backend/includes/session.php';
 $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
 $isStaffPage = str_ends_with($requestPath, '/pages/staff/dashboard.php');
 $isDashboardApi = $isStaffPage && (($_GET['api'] ?? '') === 'dashboard');
+$isLoginApi = $isStaffPage && (($_GET['api'] ?? '') === 'login');
 $isLogoutApi = $isStaffPage && (($_GET['api'] ?? '') === 'logout');
 
 $localPreview = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
     && isset($_GET['preview']);
+
+// Login is handled here so the dashboard does not depend on index.php.
+if ($isLoginApi) {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        exit;
+    }
+
+    // PHP's built-in server exposes this as HTTP_CONTENT_TYPE; Apache uses
+    // CONTENT_TYPE. Check both so the JSON login request works everywhere.
+    $contentType = strtolower($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '');
+    $rawBody = file_get_contents('php://input');
+
+    if (strpos($contentType, 'application/json') !== false) {
+        $body = json_decode($rawBody, true);
+        $body = is_array($body) ? $body : [];
+    } else {
+        $body = $_POST;
+    }
+
+    $username = trim((string) ($body['username'] ?? $body['email'] ?? ''));
+    $password = (string) ($body['password'] ?? $body['pass'] ?? '');
+    $staff = null;
+    $demoLogin = false;
+
+    // Real database login, when credentials have been configured.
+    $credentialsFile = $root . '/backend/config/credentials.php';
+    if (is_file($credentialsFile) && $username !== '' && $password !== '') {
+        try {
+            $credentials = require $credentialsFile;
+
+            // The committed example value means the database is not set up yet.
+            if (($credentials['password'] ?? '') !== 'CHANGE_ME') {
+                $dsn = sprintf(
+                    'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
+                    $credentials['host'],
+                    (int) ($credentials['port'] ?? 3306),
+                    $credentials['database']
+                );
+                $pdo = new PDO($dsn, $credentials['username'], $credentials['password'], [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_EMULATE_PREPARES => false,
+                ]);
+
+                $statement = $pdo->prepare(
+                    'SELECT staff_id, first_name, last_name, role, password_hash, is_active
+                     FROM staff
+                     WHERE email = :login_email OR employee_number = :login_number
+                     LIMIT 1'
+                );
+                $statement->execute([
+                    ':login_email'  => $username,
+                    ':login_number' => $username,
+                ]);
+                $row = $statement->fetch();
+
+                if ($row && (int) $row['is_active'] === 1 &&
+                    password_verify($password, (string) $row['password_hash'])) {
+                    $staff = [
+                        'id'   => (int) $row['staff_id'],
+                        'name' => trim($row['first_name'] . ' ' . $row['last_name']),
+                        'role' => (string) $row['role'],
+                    ];
+                }
+            }
+        } catch (Throwable $exception) {
+            error_log('[staff-dashboard login] ' . $exception->getMessage());
+        }
+    }
+
+    // Local demo accounts from database/seed.sql.
+    if ($staff === null && $username !== '' && $password !== '') {
+        $hash = '$2y$10$tl2J5rrrUe7I3PnTxpjXB.O7FWV6XmY1F5NICRtSsUS/8KqDBP/v.';
+        $seededAccounts = [
+            ['id' => 1, 'email' => 'staff1@example.com', 'number' => 'EMP001', 'name' => 'Test Staff', 'role' => 'staff', 'aliases' => ['staff1', 'test staff']],
+            ['id' => 2, 'email' => 'staff2@example.com', 'number' => 'EMP002', 'name' => 'Other Staff', 'role' => 'staff', 'aliases' => ['staff2', 'other staff']],
+            ['id' => 3, 'email' => 'manager@example.com', 'number' => 'EMP900', 'name' => 'Test Manager', 'role' => 'manager', 'aliases' => ['manager', 'test manager']],
+        ];
+
+        foreach ($seededAccounts as $account) {
+            $identities = array_merge(
+                [$account['email'], $account['number'], strstr($account['email'], '@', true), (string) $account['id']],
+                $account['aliases']
+            );
+
+            foreach ($identities as $identity) {
+                if (strcasecmp($username, (string) $identity) === 0 &&
+                    password_verify($password, $hash)) {
+                    $staff = [
+                        'id'   => $account['id'],
+                        'name' => $account['name'],
+                        'role' => $account['role'],
+                    ];
+                    $demoLogin = true;
+                    break 2;
+                }
+            }
+        }
+    }
+
+    if ($staff === null) {
+        http_response_code(401);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Invalid username or password. Demo login: staff1@example.com / Password123!',
+        ]);
+        exit;
+    }
+
+    startSession();
+    session_regenerate_id(true);
+    $_SESSION['staff_id'] = $staff['id'];
+    $_SESSION['staff_name'] = $staff['name'];
+    $_SESSION['name'] = $staff['name'];
+    $_SESSION['role'] = $staff['role'];
+
+    if ($demoLogin) {
+        // No database rows exist for the seeded accounts.
+        $_SESSION['dashboard_demo'] = true;
+    } else {
+        unset($_SESSION['dashboard_demo']);
+    }
+
+    echo json_encode(['success' => true, 'staff' => $staff]);
+    exit;
+}
 
 // Logout is handled here so the dashboard does not depend on index.php.
 if ($isLogoutApi) {
