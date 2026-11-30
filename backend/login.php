@@ -6,7 +6,7 @@ require_once __DIR__ . '/includes/LoginController.php';
 require_once __DIR__ . '/includes/session.php';
 
 if($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  header('Location: ../frontend/login.php');
+  header('Location: /login.php');
   exit;
 }
 
@@ -28,4 +28,4 @@ if ($result['success']) {
 }
 
 setLoginError($result['error']);
-redirectTo('../frontend/login.php');
+redirectTo('/login.php');
