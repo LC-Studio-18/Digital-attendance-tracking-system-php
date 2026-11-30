@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+/**
+ * Redirects the user to the specified location.
+ */
 function redirectTo(string $path): void
 {
+    // Send the browser to the requested page.
     header('Location: ' . $path);
     exit;
 }
@@ -47,7 +51,9 @@ function denyUnauthenticatedRequest(): void
     redirectTo('/login.php');
 }
 
-// Checks whether a user is logged in.
+/**
+ * Checks whether a user is logged in.
+ */
 function requireLogin(): void
 {
     // Load the existing session implementation.

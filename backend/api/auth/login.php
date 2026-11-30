@@ -6,7 +6,7 @@ require_once __DIR__ . '/includes/LoginController.php';
 require_once __DIR__ . '/includes/session.php';
 
 if($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  header('Location: ../frontend/login.php');
+  header('Location: /login.php');
   exit;
 }
 
@@ -22,10 +22,9 @@ if ($result['success']) {
     'role' => $user['role'],
   ]);
 
-  // Dashboard destinations are not present in this repository yet.
-  http_response_code(501);
-  exit('Dashboard routing has not been implemented.');
+  header('Location: /index.php');
+  exit;
 }
 
 setLoginError($result['error']);
-redirectTo('../frontend/login.php');
+redirectTo('/login.php');
