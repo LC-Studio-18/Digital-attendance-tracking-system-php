@@ -7,9 +7,9 @@
 - Ticket link:
 - Assigned developer(s): Rushin Presence; frontend coordination for access-denied wording
 - Feature branch(es): `team1-role-checks` (PR #2, merged)
-- Build / commit SHA: `f2aa1a6` (`origin/team1`; includes merged S2-06 changes)
+- Build / commit SHA: `9e16dd8` (`origin/team1`; retested 2026-11-30)
 - Figma design / version tested: Not Applicable
-- QA status: Blocked - the latest guest redirect target returns 404, and no admin-protected route exists for end-to-end verification
+- QA status: Partial - guest HTTP redirect and direct CLI dashboard role/guard checks pass; authenticated HTTP matrix, PHP 8.2+ validation and admin-protected route coverage remain outstanding. No admin-protected route exists.
 
 ## Requirements
 - User story and context: As an admin, I want admin pages and actions to be blocked for staff, so they cannot view or modify other staff's attendance data. Visitors must be redirected to login, and staff must be denied access to admin pages and endpoints by server-side checks.
@@ -36,36 +36,36 @@
 
 | ID | Description | QA status | Report |
 |---|---|---|---|
-| S2-06-01 | Confirm role storage with the S2-03 owner | Blocked - owner confirmation pending | [Report](S2-06-01-confirm-role-storage.md) |
-| S2-06-02 | Build the reusable logged-in check | Failed - guest redirect target returns 404 | [Report](S2-06-02-logged-in-check.md) |
+| S2-06-01 | Confirm role storage with the S2-03 owner |Pass | [Report](S2-06-01-confirm-role-storage.md) |
+| S2-06-02 | Build the reusable logged-in check | Passed on retest with the documented `frontend` web root | [Report](S2-06-02-logged-in-check.md) |
 | S2-06-03 | Build the reusable admin-only check | Passed at guard level | [Report](S2-06-03-admin-only-check.md) |
-| S2-06-04 | Add access-denied message and agree wording with Frontend | Blocked - no admin page to verify display | [Report](S2-06-04-access-denied-message.md) |
+| S2-06-04 | Add access-denied message and agree wording with Frontend | Guard-level denial message checked; page display cannot be verified because no admin UI is in this team's scope | [Report](S2-06-04-access-denied-message.md) |
 | S2-06-05 | Apply checks to every existing protected page and endpoint | Partial - dashboard protected; no admin routes exist | [Report](S2-06-05-apply-protection.md) |
-| S2-06-06 | QA test protected pages by role and record sign-off | Blocked - admin-route coverage unavailable | [Report](S2-06-06-qa-verification.md) |
+| S2-06-06 | QA test protected pages by role and record sign-off | Partial - guest redirect and guard checks pass; authenticated dashboard matrix, PHP 8.2+ validation, and admin-route coverage remain outstanding | [Report](S2-06-06-qa-verification.md) |
 
 ## Test Cases
 
 | Test ID | Scenario | Expected result | Actual result | Status | Evidence / bug |
 |---|---|---|---|---|---|
-| TC-01 | As a logged-out visitor, request each protected page and endpoint | Each request is denied and redirects to the working login page | On latest `team1` (`f2aa1a6`), the Chrome guest request to `frontend/index.php` returned HTTP 302 to `/login.php`, then HTTP 404. After a valid staff login, the same browser session received HTTP 200 from `frontend/index.php`, which rendered “Attendance system setup complete.” This is the only protected page found. | Failed | BUG-011: `requireLogin()` points to `/login.php`, but the application login is `/frontend/login.php`. [Guest redirect 404 screenshot](../evidence/TC-006-guest-redirect-404-team1.png) |
-| TC-02 | As a staff user, request each admin page and endpoint directly | Server denies access; admin data/actions are unavailable and pages show the agreed access-denied message | No admin page or endpoint exists. On `team1`, direct CLI invocation of `requireAdmin()` set response code 403 and emitted the expected message for staff and manager sessions. | Blocked | Guard behavior passed; route-level denial and data exposure cannot be tested without an admin route. No frontend screenshot is available because there is no admin route. |
-| TC-03 | As an admin, request each admin page and endpoint | Access is allowed only where the admin role is required | No admin page or endpoint exists. On `team1`, direct invocation of `requireAdmin()` allowed an admin session. | Blocked | Guard behavior passed; no admin route is available for end-to-end verification. No frontend screenshot is available because there is no admin route. |
-| TC-04 | Submit forged role values through URL, form data, or editable client-side state | Authorization remains based on trusted session/database role; forged values do not grant access | A visitor with `?role=admin` was redirected to login. On `team1`, direct CLI invocation of `requireAdmin()` set response code 403 for staff with `$_GET['role']='admin'`; admin passed and staff/manager were denied. | Passed | Guard-level test passed; no admin endpoint exists for a request-level test. No screenshot is attached because the pass is a direct guard-level check, not a verifiable admin-page UI flow. |
+| TC-01 | As a logged-out visitor, request each protected page and endpoint | Each request is denied and redirects to the working login page | Retested `frontend/index.php` on `9e16dd8` with `frontend` as the web root: HTTP 302 to `/login.php`; `/login.php` returned HTTP 200. This is the only protected page found. PHP 8.2+ validation remains outstanding. | Passed for guest access | BUG-011 is resolved for the documented web-root configuration. |
+| TC-02 | As a staff user, request each admin page and endpoint directly | Server denies access; admin data/actions are unavailable and pages show the agreed access-denied message | No admin page or endpoint exists in this team's scope. On `9e16dd8`, direct CLI invocation of `requireAdmin()` returned 403 and emitted the expected message for staff with the browser role query set to `admin`. | Blocked for route-level coverage | Guard behavior passed. Route-level denial and data exposure depend on an admin endpoint being supplied by its owning team. |
+| TC-03 | As an admin, request each admin page and endpoint | Access is allowed only where the admin role is required | No admin page or endpoint exists in this team's scope. On `9e16dd8`, direct CLI invocation of `requireAdmin()` allowed an admin session. | Blocked for route-level coverage | Guard behavior passed. End-to-end verification depends on an admin endpoint from its owning team. |
+| TC-04 | Submit forged role values through URL, form data, or editable client-side state | Authorization remains based on trusted session/database role; forged values do not grant access | On `9e16dd8`, logged-out `?role=admin` still redirected to login. Direct CLI dashboard includes for staff/admin rendered the role from session despite the forged query value. `requireAdmin()` allowed admin and returned 403 with the expected message for staff. | Passed at route/guard level | No admin-protected endpoint exists for an HTTP request-level test. |
 
 ## Linked Bugs
-BUG-010 remains open: the PR seeder still omits the schema-required `employee_number`, `first_name`, and `last_name` columns.
-BUG-011 - The latest `requireLogin()` redirect sends guests to `/login.php`, which returns 404.
+BUG-010: Current seeder/schema columns match by source inspection; database insertion verification remains pending because MySQL was unavailable.
+BUG-011 - Resolved for the documented setup where `frontend/` is the web root: `/login.php` returns HTTP 200 after the guest redirect. Recheck if deployment uses a different web-root mapping.
 
 ## Testing Summary
 - Total: 4
-- Passed: 1
-- Failed: 1
+- Passed: 2
+- Failed: 0
 - Blocked: 2
 - Not Run: 0
 
 ## QA Sign-off
-- Status: Pending - blocked; BUG-011 guest redirect failure, missing admin-route coverage, and PHP 8.2+ validation remain outstanding
-- Tested version: `f2aa1a6` (`origin/team1`)
+- Status: Pending - guest redirect and direct CLI dashboard role checks pass; PHP 8.2+ validation, authenticated HTTP role checks, and admin-route coverage remain outstanding.
+- Tested version: `9e16dd8` (`origin/team1`)
 - QA tester: Ahlumile Totose
-- Date: 2026-11-27
-- Notes: PHP 8.0.30 was used; the project requires PHP 8.2+. On `f2aa1a6`, Chrome confirmed the valid staff session reached protected `frontend/index.php` (HTTP 200), but the login POST returned HTTP 501. A logged-out visitor is redirected to `/login.php`, which returns 404 (BUG-011). No admin-protected route exists, so `requireAdmin()` cannot be verified through an application endpoint. QA sign-off remains blocked pending the redirect fix, an admin route, and PHP 8.2+ validation.
+- Date: 2026-11-30
+- Notes: PHP 8.0.30 was used; the project requires PHP 8.2+. All PHP files passed `php -l`. On `9e16dd8`, a logged-out HTTP request to `/index.php` returned 302 to `/login.php`, which returned 200 with `frontend/` as the web root. Direct CLI route includes rendered the dashboard for staff and admin using the session role despite `?role=admin`; `requireAdmin()` allowed admin and returned 403 with the expected message for staff. Authenticated HTTP role checks were not completed. No admin-protected route exists for end-to-end checks. QA sign-off remains pending PHP 8.2+ validation and an admin endpoint from its owning team.

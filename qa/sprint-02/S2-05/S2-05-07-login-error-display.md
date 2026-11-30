@@ -3,10 +3,10 @@
 ## Information
 - Parent ticket: S2-05 - Login and Logout with PHP Sessions
 - Assigned developer: Caleb (coordinate with Anela)
-- QA status: Passed - generic error visibly rendered on the merged login page
-- Build / commit SHA: `f2aa1a6` (`origin/team1`)
+- QA status: Passed - generic error rendered on current login page
+- Build / commit SHA: `9e16dd8` (`origin/team1`)
 - Figma design / version tested: [Open Figma design](https://www.figma.com/design/Tlkxebvj6tGK2rqH57wFXN/S1-08?node-id=0-1&t=0aqGnI5ErYzrNuwV-1) - version:
-- Test environment: Windows/XAMPP; PHP 8.0.30; `attendance_test_db`; local PHP built-in server and browser.
+- Test environment: Windows/XAMPP; PHP 8.0.30; isolated CLI session fixture. Database login was not required for display check.
 
 ## Objective
 - Display the backend's generic login failure message in the location agreed with the frontend developer.
@@ -30,6 +30,7 @@
 | 2026-11-26 | QA | MySQL/HTTP retest | `f16502f` + MySQL QA fixtures | Blocked | Session error handoff verified over HTTP; frontend display remains unavailable. |
 | 2026-11-27 | QA | merged frontend/backend retest | `2ae8032` (`origin/team1`) | Passed | Invalid login displayed the agreed generic message in the browser; backend wrong-password, unknown-email, and deactivated-account cases remain uniform. |
 | 2026-11-27 | QA | integrated browser invalid-login retest | `f2aa1a6` (`origin/team1`) | Passed | Synthetic invalid POST returned 302; generic error was visibly rendered and captured. |
+| 2026-11-30 | QA | team1 generic error display retest | `9e16dd8` (`origin/team1`) | Passed | Injected the generic login error into an isolated session and confirmed the current login page rendered it without account-specific wording. |
 
 ## Linked Bugs
 None recorded.
