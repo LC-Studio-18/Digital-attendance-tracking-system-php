@@ -58,7 +58,7 @@ check('duplicate clock-out leaves the record unchanged', $row['clock_out'] === '
 check('user with no clock-in returns null', $model->clockOut(2, $now) === null);
 
 // Unauthorized: run the real controller with no logged-in session
-$output = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/../backend/controllers/clock-out.php') . ' 2>/dev/null');
+$output = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/../backend/controllers/clock-out.php') . ' 2>&1');
 check('no login returns UNAUTHENTICATED (401)', str_contains($output, '"code":"UNAUTHENTICATED"'));
 
 $pdo->exec('DROP DATABASE attendance_test');
