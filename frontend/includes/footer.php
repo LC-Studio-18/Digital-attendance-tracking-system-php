@@ -4,7 +4,7 @@
  * Reusable application footer.
  *
  * The access label follows the logged-in role, taken from the same
- * $navigationConfig['role'] the navigation uses ('admin' or 'employee').
+ * $navigationConfig['role'] the navigation uses ('admin', 'manager' or 'staff').
  * With no role (e.g. the login page) only the system name is shown.
  */
 
@@ -12,7 +12,8 @@ $footerRole = $navigationConfig['role'] ?? '';
 
 $footerAccessLabels = [
   'admin' => 'Admin access only',
-  'employee' => 'Employee access only',
+  'manager' => 'Manager access only',
+  'staff' => 'Staff access only',
 ];
 
 $footerMeta = 'LC Attends System';
