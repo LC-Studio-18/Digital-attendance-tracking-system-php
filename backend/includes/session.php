@@ -29,7 +29,7 @@ function configureSession(): void
         'domain' => $params['domain'],
         'secure' => $params['secure'] || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
         'httponly' => true,
-        'samesite' => $params['samesite'] ?? 'Lax',
+        'samesite' => $params['samesite'] ?: 'Lax',
     ]);
 }
 
@@ -72,7 +72,7 @@ function destroySessionAndLogout(): void
             'domain' => $params['domain'],
             'secure' => $params['secure'],
             'httponly' => $params['httponly'],
-            'samesite' => $params['samesite'] ?? 'Lax',
+            'samesite' => $params['samesite'] ?: 'Lax',
         ]);
     }
 
