@@ -12,6 +12,14 @@ For local UI development without a session or database:
 /pages/staff/dashboard.php?preview=1
 ```
 
+Local demo accounts (no database required):
+
+```text
+staff1@example.com / Password123!   (staff)
+manager@example.com / Password123!  (manager)
+admin@test.com / Admin123!          (admin)
+```
+
 The page loads its data from its own API route:
 
 ```text

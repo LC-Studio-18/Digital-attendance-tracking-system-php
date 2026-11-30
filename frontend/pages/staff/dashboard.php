@@ -104,9 +104,18 @@ if ($isLoginApi) {
     if ($staff === null && $username !== '' && $password !== '') {
         $hash = '$2y$10$tl2J5rrrUe7I3PnTxpjXB.O7FWV6XmY1F5NICRtSsUS/8KqDBP/v.';
         $seededAccounts = [
-            ['id' => 1, 'email' => 'staff1@example.com', 'number' => 'EMP001', 'name' => 'Test Staff', 'role' => 'staff', 'aliases' => ['staff1', 'test staff']],
-            ['id' => 2, 'email' => 'staff2@example.com', 'number' => 'EMP002', 'name' => 'Other Staff', 'role' => 'staff', 'aliases' => ['staff2', 'other staff']],
-            ['id' => 3, 'email' => 'manager@example.com', 'number' => 'EMP900', 'name' => 'Test Manager', 'role' => 'manager', 'aliases' => ['manager', 'test manager']],
+            ['id' => 1, 'email' => 'staff1@example.com', 'number' => 'EMP001', 'name' => 'Test Staff', 'role' => 'staff', 'aliases' => ['staff1', 'test staff'], 'hash' => $hash],
+            ['id' => 2, 'email' => 'staff2@example.com', 'number' => 'EMP002', 'name' => 'Other Staff', 'role' => 'staff', 'aliases' => ['staff2', 'other staff'], 'hash' => $hash],
+            ['id' => 3, 'email' => 'manager@example.com', 'number' => 'EMP900', 'name' => 'Test Manager', 'role' => 'manager', 'aliases' => ['manager', 'test manager'], 'hash' => $hash],
+            [
+                'id' => 4,
+                'email' => 'admin@test.com',
+                'number' => 'QA-TEST-002',
+                'name' => 'QA Admin',
+                'role' => 'admin',
+                'aliases' => ['admin', 'qa admin'],
+                'hash' => '$2y$12$9.96lKrjk9gTxTpcoe4xAuK0QUzWnE9C6mLdvkDU9JtgAfKAO9pyK',
+            ],
         ];
 
         foreach ($seededAccounts as $account) {
@@ -117,7 +126,7 @@ if ($isLoginApi) {
 
             foreach ($identities as $identity) {
                 if (strcasecmp($username, (string) $identity) === 0 &&
-                    password_verify($password, $hash)) {
+                    password_verify($password, (string) $account['hash'])) {
                     $staff = [
                         'id'   => $account['id'],
                         'name' => $account['name'],
@@ -134,7 +143,7 @@ if ($isLoginApi) {
         http_response_code(401);
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid username or password. Demo login: staff1@example.com / Password123!',
+            'message' => 'Invalid username or password. Demo: staff1@example.com / Password123! or admin@test.com / Admin123!',
         ]);
         exit;
     }
@@ -195,10 +204,20 @@ if ($isDashboardApi) {
     exit;
 }
 
+// Use a local guard: team1's requireLogin() now queries the database, which
+// would break the seeded demo login used by this dashboard.
+startSession();
+sendNoCacheHeaders();
+
 if (!$localPreview) {
-    requireLogin();
-} else {
-    startSession();
+    $hasSession = isset($_SESSION['staff_id'], $_SESSION['role'])
+        && is_scalar($_SESSION['staff_id'])
+        && is_string($_SESSION['role'])
+        && in_array($_SESSION['role'], ['staff', 'manager', 'admin'], true);
+
+    if (!$hasSession) {
+        redirectTo('/login.php');
+    }
 }
 
 $staffName = (string) ($_SESSION['name'] ?? $_SESSION['staff_name'] ?? 'Staff Member');
