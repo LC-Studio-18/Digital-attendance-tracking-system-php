@@ -12,8 +12,9 @@ date_default_timezone_set('Africa/Johannesburg');
 // Never print raw PHP errors to the browser; they are logged instead.
 ini_set('display_errors', '0');
 
-// The response body is always JSON.
+// The response body is always JSON, and never cached by the browser.
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 // Matthew's file: getDatabaseConnection()
 require_once __DIR__ . '/../config/database.php';
@@ -29,11 +30,15 @@ require_once __DIR__ . '/../includes/session.php';
 const LATE_AFTER = '08:00:00';
 
 // Send a JSON response with an HTTP status code, then stop.
-function respond(int $code, array $payload): void
-{
-    http_response_code($code);
-    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
-    exit;
+// The guard allows this file to be included from another front controller that
+// already defines a helper with the same name.
+if (!function_exists('respond')) {
+    function respond(int $code, array $payload): void
+    {
+        http_response_code($code);
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 }
 
 // Read-only endpoint: only GET is allowed.
@@ -53,6 +58,43 @@ $staffId = $_SESSION['staff_id'] ?? null;
 
 // Valid = an int, or a string of digits only. Anything else = not logged in.
 if (!is_int($staffId) && !(is_string($staffId) && ctype_digit($staffId))) {
+    // Preview mode is only enabled by the front controller for loopback clients.
+    if (!empty($dashboardPreview)) {
+        respond(200, [
+            'staff'           => ['first_name' => 'Test', 'last_name' => 'Staff'],
+            'status'          => 'IN',
+            'hours'           => ['today' => 4.5, 'week' => 22.25],
+            'days_present'    => 18,
+            'attendance_rate' => 90.0,
+            'week_days_present'    => 5,
+            'week_working_days'    => 5,
+            'week_attendance_rate' => 100.0,
+            'chart'           => [
+                'labels' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                'hours'  => [4.5, 6.0, 5.25, 7.5, 4.0, 0.0, 0.0],
+            ],
+            'recent_records'  => [
+                [
+                    'record_id' => 4,
+                    'clock_in' => '2026-11-25 08:00:00',
+                    'clock_out' => null,
+                    'hours' => null,
+                    'is_corrected' => false,
+                    'attendance_status' => 'Present',
+                ],
+                [
+                    'record_id' => 3,
+                    'clock_in' => '2026-11-24 08:15:00',
+                    'clock_out' => '2026-11-24 16:30:00',
+                    'hours' => 8.25,
+                    'is_corrected' => true,
+                    'attendance_status' => 'Late',
+                ],
+            ],
+            'generated_at'    => date('Y-m-d H:i:s'),
+        ]);
+    }
+
     respond(401, ['error' => 'Not authenticated']);
 }
 $staffId = (int) $staffId;
@@ -100,9 +142,32 @@ try {
         ? min(100.0, round($daysPresent / $workingDays * 100, 1))
         : 0.0;
 
-    // ----- Chart: hours per day, Monday to Sunday of this week -----
+    // ----- This Week card: days present out of weekdays so far -----
     $weekStart = $now->setTime(0, 0, 0)->modify('monday this week');
     $weekEnd   = $weekStart->modify('+7 days');
+
+    $weekPresentStmt = $pdo->prepare(
+        'SELECT COUNT(DISTINCT DATE(clock_in)) FROM attendance
+         WHERE staff_id = :staff_id AND clock_in >= :start AND clock_in <= :end'
+    );
+    $weekPresentStmt->execute([
+        ':staff_id' => $staffId,
+        ':start'    => $weekStart->format($fmt),
+        ':end'      => $now->format($fmt),
+    ]);
+    $weekDaysPresent = (int) $weekPresentStmt->fetchColumn();
+
+    $weekWorkingDays = 0;
+    for ($d = $weekStart; $d <= $now && $d < $weekEnd; $d = $d->modify('+1 day')) {
+        if ((int) $d->format('N') <= 5) {
+            $weekWorkingDays++;
+        }
+    }
+    $weekAttendanceRate = $weekWorkingDays > 0
+        ? min(100.0, round($weekDaysPresent / $weekWorkingDays * 100, 1))
+        : 0.0;
+
+    // ----- Chart: hours per day, Monday to Sunday of this week -----
 
     // Every shift that overlaps this week (including ones started before Monday).
     $chartStmt = $pdo->prepare(
@@ -176,6 +241,9 @@ try {
         ],
         'days_present'    => $daysPresent,
         'attendance_rate' => $attendanceRate,
+        'week_days_present'    => $weekDaysPresent,
+        'week_working_days'    => $weekWorkingDays,
+        'week_attendance_rate' => $weekAttendanceRate,
         'chart'           => $chart,
         'recent_records'  => $recentRecords,
         'generated_at'    => $now->format($fmt),

@@ -1,40 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LC Attends | Clock in</title>
-</head>
-<body>
-    <header class="site-header">
-        <a class="brand" href="index.php" aria-label="LC Attends home">
-            <svg class="brand-mark" viewBox="0 0 70 42" aria-hidden="true">
-                <path fill="#536719" d="M0 17 18 0l17 17v25H0zM35 17 52 0l18 17v25H35z"/>
-                <path fill="#a9e900" d="M8 14 23 0l14 14v28H8z"/>
-                <path fill="#ffffff" d="M18 11 28 0l10 11v31H18zM34 11 44 0l10 11v31H34z"/>
-                <path fill="#17242a" d="M25 15h6v27h-6zm16 0h6v27h-6z"/>
-            </svg>
-            <span><strong>LC</strong> <em>Attends</em></span>
-        </a>
-    </header>
+<?php
 
-    <main class="clock-page">
-        <section class="welcome-row" aria-label="Welcome and shift status">
-            <div class="welcome">
-                <svg class="clock-face" viewBox="0 0 140 140" role="img" aria-label="Clock">
-                    <circle cx="70" cy="70" r="68" fill="#2f707a"/>
-                    <circle cx="70" cy="70" r="49" fill="none" stroke="#fff" stroke-width="3"/>
-                    <path d="M70 35v37l22 13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <div class="welcome-copy">
-                    <p class="greeting" id="greeting">Good day!</p>
-                    <h1>Welcome, <span>{Employee}</span></h1>
-                    <p class="date-line" id="date-line"></p>
-                </div>
-            </div>
+declare(strict_types=1);
 
-            <div class="status-panel" aria-hidden="true"></div>
-        </section>
+require_once __DIR__ . '/../backend/config/config.php';
+require_once __DIR__ . '/../backend/includes/functions.php';
 
 session_start();
 
@@ -132,10 +101,13 @@ if ($isLoginApi) {
             $statement = $pdo->prepare(
                 'SELECT staff_id, first_name, last_name, role, password_hash, is_active
                  FROM staff
-                 WHERE email = :identity OR employee_number = :identity
+                 WHERE email = :login_email OR employee_number = :login_number
                  LIMIT 1'
             );
-            $statement->execute([':identity' => $username]);
+            $statement->execute([
+                ':login_email'  => $username,
+                ':login_number' => $username,
+            ]);
             $row = $statement->fetch();
 
             if ($row && (int) $row['is_active'] === 1 &&
@@ -195,6 +167,8 @@ if ($isLoginApi) {
     session_regenerate_id(true);
     $_SESSION['staff_id'] = $staff['id'];
     $_SESSION['staff_name'] = $staff['name'];
+    $_SESSION['name'] = $staff['name'];
+    $_SESSION['role'] = $staff['role'];
 
     echo json_encode(['success' => true, 'staff' => $staff]);
     exit;
@@ -218,12 +192,48 @@ if ($isDashboardApi) {
         exit;
     }
 
+    // Local ?preview=1 requests have no session; the endpoint serves sample data.
+    $dashboardPreview = $localPreview;
     require __DIR__ . '/../backend/api/dashboard.php';
     exit;
 }
 
+/*
+ * Routes for the features merged in from the other team branches. Keeping them
+ * behind this front controller means only frontend/ needs to be web-accessible.
+ */
+$extraApiRoutes = [
+    'attendance-history'     => 'backend/api/attendance-history.php',
+    'history'                => 'backend/api/attendance-history.php',
+    'export'                 => 'backend/api/export-attendance-csv.php',
+    'export-attendance-csv'  => 'backend/api/export-attendance-csv.php',
+    'onsite'                 => 'backend/api/staff-onsite.php',
+    'staff-onsite'           => 'backend/api/staff-onsite.php',
+    'clock-in'               => 'backend/controllers/clock-in.php',
+    'clock-out'              => 'backend/controllers/clock-out.php',
+    'clock-status'           => 'backend/controllers/clock-in-status.php',
+    'qr-clock-in'            => 'backend/api/attendance/qr-clock-in.php',
+];
+
+$requestedApi = (string) ($_GET['api'] ?? '');
+if ($requestedApi === '' && strpos($requestPath, '/api/') === 0) {
+    $requestedApi = trim(substr($requestPath, strpos($requestPath, '/api/') + 5), '/');
+}
+
+if (isset($extraApiRoutes[$requestedApi])) {
+    if (empty($_SESSION['staff_id']) && !$localPreview) {
+        http_response_code(401);
+        header('Content-Type: application/json');
+        echo json_encode(['error' => 'Not authenticated']);
+        exit;
+    }
+
+    require __DIR__ . '/../' . $extraApiRoutes[$requestedApi];
+    exit;
+}
+
 // Unknown API paths get a clean JSON 404 instead of an HTML login redirect.
-if (strpos($requestPath, '/api/') === 0) {
+if (strpos($requestPath, '/api/') === 0 || isset($_GET['api'])) {
     http_response_code(404);
     header('Content-Type: application/json');
     echo json_encode(['error' => 'API endpoint not implemented']);
@@ -256,7 +266,11 @@ header('Cache-Control: no-store');
 
             <nav class="pf-sidebar__nav">
                 <a href="index.php" class="pf-sidebar__link pf-sidebar__link--active">Dashboard</a>
-                <a href="#" class="pf-sidebar__link">Attendance log</a>
+                <a href="attendance-history.html" class="pf-sidebar__link">Attendance log</a>
+                <a href="check-in.php" class="pf-sidebar__link">QR check-in</a>
+                <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+                    <a href="dashboard-admin.php" class="pf-sidebar__link">Onsite staff</a>
+                <?php endif; ?>
             </nav>
 
             <div class="pf-sidebar__access">
@@ -277,6 +291,11 @@ header('Cache-Control: no-store');
             <header class="pf-topbar">
                 <span id="today-date"></span>
                 <span id="last-updated" hidden></span>
+                <div class="pf-clock-actions" id="clock-actions">
+                    <button type="button" class="pf-clock-actions__button" data-clock-action="in">Clock in</button>
+                    <button type="button" class="pf-clock-actions__button" data-clock-action="out">Clock out</button>
+                    <span class="pf-clock-actions__message" id="clock-action-message" role="status"></span>
+                </div>
                 <span id="user-chip"></span>
             </header>
 
@@ -329,6 +348,9 @@ header('Cache-Control: no-store');
             var PREVIEW = <?php echo isset($_GET['preview']) ? 'true' : 'false'; ?>;
             var ENDPOINT = 'index.php?api=dashboard' + (PREVIEW ? '&preview=1' : '');
             var LOGOUT_ENDPOINT = 'index.php?api=logout';
+            var CLOCK_IN_ENDPOINT = 'index.php?api=clock-in';
+            var CLOCK_OUT_ENDPOINT = 'index.php?api=clock-out';
+            var REFRESH_INTERVAL_MS = 30000;
             var LOGIN_URL = <?php echo json_encode($loginUrl); ?>;
             var DEBUG = <?php echo json_encode(APP_DEBUG); ?>;
             var STAFF_ID = <?php echo json_encode($_SESSION['staff_id'] ?? null); ?>;
@@ -351,6 +373,14 @@ header('Cache-Control: no-store');
                 clockOutDisplay: null,
                 lastUpdatedDisplay: '24 Mar 2025, 09:15 AM',
                 generated_at: '2025-03-24 09:15:00',
+                staff: { first_name: 'Test', last_name: 'Staff' },
+                chart: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    hours: [4.5, 6, 5.25, 7.5, 4, 0, 0]
+                },
+                week_days_present: 5,
+                week_working_days: 5,
+                week_attendance_rate: 100,
                 recent_records: [
                     { record_id: 4, clock_in: '2026-11-24 09:15:00', clock_out: null, hours: null, is_corrected: false },
                     { record_id: 3, clock_in: '2026-11-23 08:30:00', clock_out: '2026-11-23 16:30:00', hours: 8, is_corrected: true },
@@ -471,6 +501,41 @@ header('Cache-Control: no-store');
                     : (Array.isArray(data.records) ? data.records
                         : (Array.isArray(data.recentActivity) ? data.recentActivity : []));
                 var status = String(data.status || '').toUpperCase() === 'IN' ? 'IN' : 'OUT';
+                var chart = data.chart || {};
+                var chartPoints = [];
+
+                // The API sends { labels: [], hours: [] }; dashboard.js expects
+                // [{ label, value }]. Accept both shapes so older mocks still work.
+                if (Array.isArray(chart)) {
+                    chartPoints = chart.filter(function (point) {
+                        return point && point.label !== undefined;
+                    }).map(function (point) {
+                        return { label: String(point.label), value: Number(point.value) || 0 };
+                    });
+                } else if (Array.isArray(chart.labels) && Array.isArray(chart.hours)) {
+                    chartPoints = chart.labels.map(function (label, index) {
+                        return { label: String(label), value: Number(chart.hours[index]) || 0 };
+                    });
+                }
+
+                var staff = data.staff || {};
+                var staffName = [staff.first_name, staff.last_name]
+                    .filter(function (part) { return Boolean(part); })
+                    .join(' ')
+                    .trim();
+                var daysPresent = data.week_days_present != null
+                    ? Number(data.week_days_present) : null;
+                var workingDays = data.week_working_days != null
+                    ? Number(data.week_working_days) : null;
+                var attendanceRate = data.week_attendance_rate != null
+                    ? Number(data.week_attendance_rate) : null;
+
+                if (daysPresent === null && data.days_present != null) {
+                    daysPresent = Number(data.days_present);
+                    workingDays = attendanceRate > 0
+                        ? Math.round(daysPresent / (attendanceRate / 100))
+                        : null;
+                }
 
                 return {
                     status: status,
@@ -478,14 +543,23 @@ header('Cache-Control: no-store');
                         today: Number(hours.today) || 0,
                         week: Number(hours.week) || 0
                     },
-                    records: records.slice(0, 10),
+                    records: records.slice(0, 10).map(function (record) {
+                        var copy = Object.assign({}, record);
+                        copy.status = record.attendance_status || record.status || '';
+                        return copy;
+                    }),
                     clockInAt: firstClock(records, 'clock_in'),
                     clockOutAt: firstClock(records, 'clock_out'),
                     clockInDisplay: data.clockInDisplay || data.clockedInAt || null,
                     clockInDateDisplay: data.clockInDateDisplay || data.dateText || null,
                     clockOutDisplay: data.clockOutDisplay || data.clockedOutAt || null,
                     lastUpdatedDisplay: data.lastUpdatedDisplay || data.lastUpdated || null,
-                    generatedAt: data.generated_at || data.generatedAt || null
+                    generatedAt: data.generated_at || data.generatedAt || null,
+                    chart: chartPoints,
+                    staffName: staffName,
+                    daysPresent: daysPresent,
+                    workingDays: workingDays,
+                    attendanceRate: attendanceRate
                 };
             }
 
@@ -576,6 +650,20 @@ header('Cache-Control: no-store');
                     '<ul class="records-list">' + rows + '</ul>';
             }
 
+            function updateClockButtons(data) {
+                var inButton = document.querySelector('[data-clock-action="in"]');
+                var outButton = document.querySelector('[data-clock-action="out"]');
+                if (!inButton || !outButton || PREVIEW) {
+                    return;
+                }
+
+                var isIn = data.status === 'IN';
+                inButton.disabled = isIn;
+                outButton.disabled = !isIn;
+                inButton.setAttribute('aria-pressed', isIn ? 'true' : 'false');
+                outButton.setAttribute('aria-pressed', !isIn ? 'true' : 'false');
+            }
+
             function render(data) {
                 var clockInText = data.clockInDisplay ||
                     (data.clockInAt ? formatTime(data.clockInAt) : '--:--');
@@ -590,7 +678,7 @@ header('Cache-Control: no-store');
                 if (window.DashboardUI && typeof window.DashboardUI.render === 'function') {
                     // Updated dashboard-ui renderer (pf-* classes, chart, help card).
                     window.DashboardUI.render({
-                        fullName: STAFF_NAME,
+                        fullName: data.staffName || STAFF_NAME,
                         today: new Date(),
                         status: data.status,
                         clockInDisplay: clockInText,
@@ -599,9 +687,14 @@ header('Cache-Control: no-store');
                         lastUpdatedDisplay: updatedText,
                         hours: data.hours,
                         records: records,
-                        daysPresent: records.filter(function (record) {
-                            return Boolean(record.clock_in);
-                        }).length
+                        chart: data.chart,
+                        daysPresent: data.daysPresent != null
+                            ? data.daysPresent
+                            : records.filter(function (record) {
+                                return Boolean(record.clock_in);
+                            }).length,
+                        workingDays: data.workingDays,
+                        attendanceRate: data.attendanceRate
                     });
                 } else {
                     // Fallback if dashboard.js did not load.
@@ -611,6 +704,7 @@ header('Cache-Control: no-store');
                     renderRecords(records);
                 }
 
+                updateClockButtons(data);
                 lastUpdatedEl.textContent = updatedText;
                 var footer = document.getElementById('site-footer');
                 if (footer) {
@@ -742,11 +836,67 @@ header('Cache-Control: no-store');
                 }
             });
 
-            // Clock controls that do not dispatch an event yet.
-            document.addEventListener('click', function (event) {
-                if (event.target && event.target.closest &&
-                    event.target.closest('[data-clock-action]')) {
-                    scheduleRefresh();
+            /* ---------- Clock in / clock out ---------- */
+
+            var clockMessage = document.getElementById('clock-action-message');
+            var clockButtons = document.querySelectorAll('[data-clock-action]');
+
+            clockButtons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    if (PREVIEW || button.disabled) {
+                        return;
+                    }
+
+                    var action = button.getAttribute('data-clock-action');
+                    var endpoint = action === 'in' ? CLOCK_IN_ENDPOINT : CLOCK_OUT_ENDPOINT;
+
+                    clockButtons.forEach(function (item) { item.disabled = true; });
+                    clockMessage.textContent = 'Saving…';
+
+                    fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin',
+                        cache: 'no-store'
+                    })
+                        .then(function (response) {
+                            return response.json().catch(function () { return {}; })
+                                .then(function (body) {
+                                    if (!response.ok) {
+                                        throw new Error(body.error || body.message || ('HTTP ' + response.status));
+                                    }
+                                    return body;
+                                });
+                        })
+                        .then(function (body) {
+                            clockMessage.textContent = action === 'in' ? 'Clocked in.' : 'Clocked out.';
+                            // The shared refresh listener picks this up and reloads
+                            // the dashboard once, with no duplicate request.
+                            window.dispatchEvent(new CustomEvent('attendance:clock-success', { detail: body }));
+                        })
+                        .catch(function (error) {
+                            clockMessage.textContent = error && error.message
+                                ? error.message
+                                : 'Could not update attendance.';
+                        })
+                        .then(function () {
+                            clockButtons.forEach(function (item) { item.disabled = false; });
+                            updateClockButtons(lastData || { status: 'OUT' });
+                        });
+                });
+            });
+
+            /* ---------- Live refresh ---------- */
+
+            window.setInterval(function () {
+                if (!PREVIEW && !document.hidden && !activeController) {
+                    loadDashboard();
+                }
+            }, REFRESH_INTERVAL_MS);
+
+            document.addEventListener('visibilitychange', function () {
+                if (!PREVIEW && !document.hidden) {
+                    loadDashboard();
                 }
             });
 

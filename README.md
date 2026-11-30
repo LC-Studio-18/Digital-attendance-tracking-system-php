@@ -373,3 +373,29 @@ Send `request_token` in the JSON body. Responses look like:
 request returns `"status": "success"`, so it appears as success.
 Use a fixed `successText` rather than `res.message`, since a replayed
 response may carry different wording.
+
+## Integrated front-controller routes
+
+All browser API calls go through `frontend/index.php`, so only `frontend/` needs
+to be publicly accessible. Send JSON or form data as appropriate and keep the
+session cookie.
+
+| Route | Method | Purpose |
+|---|---|---|
+| `index.php?api=login` | POST | Verify credentials and start the session |
+| `index.php?api=logout` | POST/GET | Clear the session; GET redirects to login |
+| `index.php?api=dashboard` | GET | Current status, hours, weekly summary, chart and recent records |
+| `index.php?api=clock-in` | POST | Clock in (server-side time) |
+| `index.php?api=clock-out` | POST | Clock out (server-side time) |
+| `index.php?api=clock-status` | GET | Active attendance record |
+| `index.php?api=attendance-history` | GET | Admin attendance history with filters and paging |
+| `index.php?api=export` | GET | CSV export of attendance records |
+| `index.php?api=onsite` | GET | Staff currently onsite |
+| `index.php?api=qr-clock-in` | POST | QR token clock-in |
+
+For UI development on the same machine, `index.php?api=dashboard&preview=1`
+returns sample dashboard JSON without a database or session. The dashboard
+refreshes automatically every 30 seconds while the tab is visible and can be
+refreshed after a clock-in or clock-out event.
+
+Demo login (development only): `staff1@example.com` / `Password123!`.

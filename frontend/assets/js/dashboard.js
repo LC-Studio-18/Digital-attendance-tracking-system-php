@@ -28,6 +28,17 @@ function icon(name, size) {
   return `<svg class="pf-icon" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 }
 
+// All dashboard values ultimately come from JSON. Escape anything that is
+// written into innerHTML so a bad API value cannot inject markup.
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // ---------- Status card ----------
 
 // Status card: the big green IN card (or grey OUT card).
@@ -49,8 +60,8 @@ function renderStatusBadge(status, clockedInAt, dateText) {
     </div>
     <div class="pf-status-card__time">
       <span class="pf-status-card__label">Clocked In At</span>
-      <span class="pf-status-card__value pf-status-card__value--time">${clockedInAt || "--:--"}</span>
-      <span class="pf-status-card__date">${dateText}</span>
+      <span class="pf-status-card__value pf-status-card__value--time">${escapeHtml(clockedInAt || "--:--")}</span>
+      <span class="pf-status-card__date">${escapeHtml(dateText)}</span>
     </div>
   `;
 }
@@ -70,14 +81,14 @@ function renderClockedOut(clockedOutAt, lastUpdated) {
       <span class="pf-clocked-out-card__icon">${icon("clock", 28)}</span>
       <div class="pf-clocked-out-card__main">
         <span class="pf-clocked-out-card__label">Clocked Out</span>
-        <span class="pf-clocked-out-card__time">${clockedOutAt || "--:--"}</span>
+        <span class="pf-clocked-out-card__time">${escapeHtml(clockedOutAt || "--:--")}</span>
       </div>
       <span class="pf-clocked-out-card__note">${clockedOutAt ? "Shift ended" : "Not yet clocked out"}</span>
     </div>
     <div class="pf-clocked-out-card__updated">
       <div class="pf-clocked-out-card__updated-text">
         <span class="pf-clocked-out-card__updated-label">Last updated</span>
-        <span class="pf-clocked-out-card__updated-value">${lastUpdated}</span>
+        <span class="pf-clocked-out-card__updated-value">${escapeHtml(lastUpdated)}</span>
       </div>
       <span class="pf-clocked-out-card__live"></span>
     </div>
@@ -111,10 +122,15 @@ function renderHoursSummary(hours) {
 
 // Helper: turns "2026-11-25 08:00:00" into "Wed, 25 Nov 2026"
 function formatRecordDate(dateTime) {
+  if (typeof dateTime !== "string") return "—";
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const datePart = dateTime.split(" ")[0];
-  const [year, month, day] = datePart.split("-").map(Number);
+  const parts = dateTime.split(" ")[0].split("-").map(Number);
+  if (parts.length !== 3 || parts.some(function (part) { return !Number.isFinite(part); })) {
+    return "—";
+  }
+  const [year, month, day] = parts;
+  if (month < 1 || month > 12 || day < 1 || day > 31) return "—";
   // Date.UTC avoids timezone surprises when working out the weekday
   const weekday = weekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
   return `${weekday}, ${day} ${months[month - 1]} ${year}`;
@@ -122,9 +138,16 @@ function formatRecordDate(dateTime) {
 
 // Helper: turns "2026-11-25 08:00:00" into "08:00 AM" (or "--:--" if empty)
 function formatRecordTime(dateTime) {
-  if (!dateTime) return "--:--";
-  const [hourText, minutes] = dateTime.split(" ")[1].split(":");
-  const hour = Number(hourText);
+  if (typeof dateTime !== "string") return "--:--";
+  const timePart = dateTime.split(" ")[1];
+  if (!timePart) return "--:--";
+  const parts = timePart.split(":");
+  if (parts.length < 2) return "--:--";
+  const hour = Number(parts[0]);
+  const minutes = parts[1];
+  if (!Number.isFinite(hour) || hour < 0 || hour > 23 || !/^\d{2}$/.test(minutes)) {
+    return "--:--";
+  }
   const suffix = hour >= 12 ? "PM" : "AM";
   const hour12 = hour % 12 || 12;
   return `${String(hour12).padStart(2, "0")}:${minutes} ${suffix}`;
@@ -138,7 +161,7 @@ function statusPill(status) {
   let kind = "neutral";
   if (lower === "late") kind = "late";
   if (lower === "present") kind = "present";
-  return `<span class="pf-status-pill pf-status-pill--${kind}"><span class="pf-status-pill__dot"></span>${text}</span>`;
+  return `<span class="pf-status-pill pf-status-pill--${kind}"><span class="pf-status-pill__dot"></span>${escapeHtml(text)}</span>`;
 }
 
 // Recent records: a table of the last 10 attendance records.
@@ -217,16 +240,16 @@ function renderGreeting(fullName, today) {
   });
 
   document.getElementById("greeting").innerHTML = `
-    <h1 class="pf-greeting__title">Good ${part}, ${firstName}.</h1>
+    <h1 class="pf-greeting__title">Good ${part}, ${escapeHtml(firstName)}.</h1>
     <p class="pf-greeting__sub">Here’s your attendance overview for today.</p>
   `;
   document.getElementById("today-date").innerHTML = `
-    ${icon("calendar", 20)}<span>${dateText}</span>
+    ${icon("calendar", 20)}<span>${escapeHtml(dateText)}</span>
   `;
   document.getElementById("user-chip").innerHTML = `
     <span class="pf-user-chip__bell">${icon("bell", 20)}</span>
-    <span class="pf-user-chip__avatar">${initials}</span>
-    <span class="pf-user-chip__name">${fullName}</span>
+    <span class="pf-user-chip__avatar">${escapeHtml(initials)}</span>
+    <span class="pf-user-chip__name">${escapeHtml(fullName)}</span>
     <span class="pf-user-chip__chevron">${icon("chevron", 16)}</span>
   `;
 
@@ -234,9 +257,9 @@ function renderGreeting(fullName, today) {
   const sidebarUser = document.getElementById("sidebar-user");
   if (sidebarUser) {
     sidebarUser.innerHTML = `
-      <span class="pf-sidebar-user__avatar">${initials}</span>
+      <span class="pf-sidebar-user__avatar">${escapeHtml(initials)}</span>
       <div class="pf-sidebar-user__text">
-        <span class="pf-sidebar-user__name">${fullName}</span>
+        <span class="pf-sidebar-user__name">${escapeHtml(fullName)}</span>
         <span class="pf-sidebar-user__role">Employee</span>
       </div>
     `;
@@ -246,11 +269,17 @@ function renderGreeting(fullName, today) {
 // ---------- This Week card ----------
 
 // This Week summary: days present out of working days, plus an attendance rate ring.
-// Inputs: daysPresent (number, e.g. 5), workingDays (number, e.g. 5)
+// Inputs: daysPresent (number, e.g. 5), workingDays (number, e.g. 5),
+//         rate (optional percentage supplied by the API)
 // Writes into: <section id="week-summary">
-function renderWeekSummary(daysPresent, workingDays) {
+function renderWeekSummary(daysPresent, workingDays, rateFromApi) {
   const el = document.getElementById("week-summary");
-  const rate = workingDays > 0 ? Math.round((daysPresent / workingDays) * 100) : 0;
+  const days = Math.max(0, Number(daysPresent) || 0);
+  const total = Math.max(0, Number(workingDays) || 0);
+  const suppliedRate = Number(rateFromApi);
+  const rate = rateFromApi != null && Number.isFinite(suppliedRate)
+    ? Math.min(100, Math.max(0, Math.round(suppliedRate)))
+    : (total > 0 ? Math.round((days / total) * 100) : 0);
 
   el.className = "pf-week-card";
   el.innerHTML = `
@@ -258,7 +287,7 @@ function renderWeekSummary(daysPresent, workingDays) {
       ${icon("calendar", 20)}
       <h2 class="pf-week-card__title">This Week</h2>
     </div>
-    <div class="pf-week-card__big">${daysPresent} / ${workingDays}</div>
+    <div class="pf-week-card__big">${days} / ${total}</div>
     <div class="pf-week-card__label">Days Present</div>
     <hr class="pf-week-card__divider">
     <div class="pf-week-card__rate-row">
@@ -309,13 +338,21 @@ function renderAttendanceChart(days) {
   const plotH = height - top - bottom;
   const baseY = top + plotH;
 
+  // The API supplies hours; the chart is drawn on a 0-100% scale. Use an
+  // 8-hour day as the minimum ceiling so short shifts stay readable.
+  const hours = days.map(function (day) {
+    return Math.max(0, Number(day.value) || 0);
+  });
+  const scaleMax = Math.max(8, Math.max.apply(null, hours));
+
   // Turn each day into an x and y position on the drawing
   const points = days.map(function (day, i) {
-    const value = Math.min(100, Math.max(0, Number(day.value)));
+    const value = Math.min(100, (hours[i] / scaleMax) * 100);
     return {
       x: left + (days.length > 1 ? (i * plotW) / (days.length - 1) : plotW / 2),
       y: baseY - (value / 100) * plotH,
-      label: day.label
+      label: day.label,
+      hours: hours[i]
     };
   });
 
@@ -342,10 +379,10 @@ function renderAttendanceChart(days) {
 
   // A dot on each point and the day label underneath
   const dots = points.map(function (p) {
-    return `<circle class="pf-chart__dot" cx="${p.x}" cy="${p.y}" r="4"></circle>`;
+    return `<circle class="pf-chart__dot" cx="${p.x}" cy="${p.y}" r="4"><title>${p.hours.toFixed(2)} h</title></circle>`;
   });
   const labels = points.map(function (p) {
-    return `<text class="pf-chart__axis" x="${p.x}" y="${height - 8}" text-anchor="middle">${p.label}</text>`;
+    return `<text class="pf-chart__axis" x="${p.x}" y="${height - 8}" text-anchor="middle">${escapeHtml(p.label)}</text>`;
   });
 
   el.innerHTML = `
@@ -435,7 +472,8 @@ window.DashboardUI = {
     renderAttendanceChart(d.chart || DEMO_CHART);
     renderWeekSummary(
       d.daysPresent != null ? d.daysPresent : Math.min(records.length, 5),
-      5
+      d.workingDays != null ? d.workingDays : 5,
+      d.attendanceRate
     );
     renderRecentRecords(records.map(function (record) {
       return {
