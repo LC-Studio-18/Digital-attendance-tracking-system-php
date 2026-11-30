@@ -3,22 +3,36 @@
 /**
  * Reusable navigation component.
  *
- * Optional profile fields:
- * initials, name, access_label, user_role, organisation, status
- * Missing values fall back to placeholders (AM / EP, Admin Name /
- * Employee Name, Location). The active item defaults to dashboard.
+ * Expects $navigationConfig['role'] to be one of the backend roles
+ * ('admin', 'manager' or 'staff'), taken from $_SESSION['role'].
+ * Any other role renders no navigation.
+ *
+ * Optional config: active (defaults to dashboard), links (overrides the
+ * default page links below), profile (initials, name, access_label,
+ * user_role, organisation, status).
+ * Missing profile values fall back to placeholders.
  */
 
 $navigationConfig = $navigationConfig ?? [];
 
 $role = $navigationConfig['role'] ?? '';
 $activePage = $navigationConfig['active'] ?? 'dashboard';
-$links = $navigationConfig['links'] ?? [];
 $profile = $navigationConfig['profile'] ?? [];
 
-if (!in_array($role, ['admin', 'employee'], true)) {
+if (!in_array($role, ['admin', 'manager', 'staff'], true)) {
   return;
 }
+
+/*
+ * Pages that exist today. An item without a link is hidden, so add a page
+ * here as soon as it is built (attendance, staff, add_employee).
+ */
+$defaultLinks = [
+  'dashboard' => 'index.php',
+  'logout' => 'logout.php',
+];
+
+$links = array_merge($defaultLinks, $navigationConfig['links'] ?? []);
 
 $escapeNavigation = static function ($value): string {
   return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -38,7 +52,13 @@ $navigationItems = [
     'staff' => 'Staff Directory',
     'add_employee' => 'Add Employee',
   ],
-  'employee' => [
+  // Managers see the admin menu except Add Employee (admin only).
+  'manager' => [
+    'dashboard' => 'Dashboard',
+    'attendance' => 'Attendance Log',
+    'staff' => 'Staff Directory',
+  ],
+  'staff' => [
     'dashboard' => 'Dashboard',
     'attendance' => 'Attendance Log',
   ],
@@ -57,11 +77,16 @@ foreach ($navigationItems[$role] as $key => $label) {
 }
 
 // Placeholder profile details until real login data is passed in.
-$initials = $profile['initials'] ?? ($role === 'admin' ? 'AM' : 'EP');
-$name = $profile['name'] ?? ($role === 'admin' ? 'Admin Name' : 'Employee Name');
-$accessLabel = $profile['access_label'] ?? (
-  $role === 'admin' ? 'Admin Access' : 'Employee Access'
-);
+$placeholderInitials = ['admin' => 'AM', 'manager' => 'MN', 'staff' => 'SN'];
+$placeholderNames = [
+  'admin' => 'Admin Name',
+  'manager' => 'Manager Name',
+  'staff' => 'Staff Name',
+];
+
+$initials = $profile['initials'] ?? $placeholderInitials[$role];
+$name = $profile['name'] ?? $placeholderNames[$role];
+$accessLabel = $profile['access_label'] ?? (ucfirst($role) . ' Access');
 $userRole = $profile['user_role'] ?? ucfirst($role);
 $organisation = $profile['organisation'] ?? 'Location';
 $status = $profile['status'] ?? 'Live';
@@ -293,9 +318,9 @@ $status = $profile['status'] ?? 'Live';
   <nav class="bottom-navigation" aria-label="Mobile navigation">
 
     <?php
-    $mobileItems = $role === 'admin'
-      ? ['dashboard', 'attendance', 'staff']
-      : ['dashboard', 'attendance'];
+    $mobileItems = $role === 'staff'
+      ? ['dashboard', 'attendance']
+      : ['dashboard', 'attendance', 'staff'];
     ?>
 
     <?php foreach ($mobileItems as $key): ?>
