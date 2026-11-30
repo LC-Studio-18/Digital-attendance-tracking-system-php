@@ -1,47 +1,97 @@
 <?php
-session_start();
-require_once __DIR__ . '/config/database.php';
-$pdo = $GLOBALS['pdo'] ?? null;
 
-$email = trim($_POST['email'] ?? '');
+require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/config/database.php';
+
+sendNoCacheHeaders();
+header('Referrer-Policy: no-referrer');
+startSession();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    exit('Invalid request.');
+}
+
+$failureMessage = 'The reset link is invalid or expired, or the password could not be reset. Request a new link.';
+$redirectToLogin = static function (string $message): void {
+    $_SESSION['password_reset_message'] = $message;
+    header('Location: /login.php');
+    exit;
+};
+
+$token = $_POST['token'] ?? '';
 $newPassword = $_POST['new_password'] ?? '';
 $confirmPassword = $_POST['confirm_password'] ?? '';
 
-function backWithError(string $msg) {
-  $_SESSION['forgot_error'] = $msg;
-  header('Location: ../frontend/reset-password.php');
-  exit;
+if (
+    !is_string($token) ||
+    preg_match('/\A[a-f0-9]{64}\z/', $token) !== 1 ||
+    !is_string($newPassword) ||
+    !is_string($confirmPassword)
+) {
+    $redirectToLogin($failureMessage);
 }
 
-if (empty($email) || empty($newPassword) || empty($confirmPassword)) {
-  backWithError('Please fill in all fields.');
+$passwordLength = function_exists('mb_strlen') ? mb_strlen($newPassword, 'UTF-8') : strlen($newPassword);
+if ($passwordLength < 8 || strlen($newPassword) > 1024 || $newPassword !== $confirmPassword) {
+    $redirectToLogin($failureMessage);
 }
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-  backWithError('Please enter a valid email address.');
+$pdo = null;
+if (!is_file(dirname(__DIR__) . '/config/credentials.php')) {
+    error_log('Password reset could not be completed.');
+    $redirectToLogin($failureMessage);
 }
 
-if (strlen($newPassword) < 8) {
-  backWithError('New password must be at least 8 characters long.');
+try {
+    $pdo = getDatabaseConnection();
+    $pdo->beginTransaction();
+
+    $tokenQuery = $pdo->prepare(
+        'SELECT reset_token.token_id, reset_token.staff_id '
+        . 'FROM password_reset_tokens AS reset_token '
+        . 'INNER JOIN staff ON staff.staff_id = reset_token.staff_id AND staff.is_active = 1 '
+        . 'WHERE reset_token.token_hash = :token_hash '
+        . 'AND reset_token.expires_at > CURRENT_TIMESTAMP '
+        . 'AND reset_token.used_at IS NULL '
+        . 'FOR UPDATE'
+    );
+    $tokenQuery->execute([':token_hash' => hash('sha256', $token)]);
+    $resetRecord = $tokenQuery->fetch();
+
+    if (!$resetRecord) {
+        $pdo->rollBack();
+        $redirectToLogin($failureMessage);
+    }
+
+    $passwordUpdate = $pdo->prepare(
+        'UPDATE staff SET password_hash = :password_hash '
+        . 'WHERE staff_id = :staff_id AND is_active = 1'
+    );
+    $passwordUpdate->execute([
+        ':password_hash' => password_hash($newPassword, PASSWORD_DEFAULT),
+        ':staff_id' => $resetRecord['staff_id'],
+    ]);
+
+    $tokenUse = $pdo->prepare(
+        'UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP '
+        . 'WHERE token_id = :token_id AND used_at IS NULL AND expires_at > CURRENT_TIMESTAMP'
+    );
+    $tokenUse->execute([':token_id' => $resetRecord['token_id']]);
+
+    if ($passwordUpdate->rowCount() !== 1 || $tokenUse->rowCount() !== 1) {
+        $pdo->rollBack();
+        $redirectToLogin($failureMessage);
+    }
+
+    $pdo->commit();
+} catch (Throwable $exception) {
+    if ($pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('Password reset could not be completed.');
+    $redirectToLogin($failureMessage);
 }
 
-if ($newPassword !== $confirmPassword) {
-  backWithError('Passwords do not match.');
-}
-
-// verify Active staff account
-$stmt = $pdo->prepare ("SELECT staff_id FROM staff WHERE email = ? AND is_active = 1 LIMIT 1");
-$stmt->execute([$email]);
-$staff = $stmt->fetch();
-
-if (!$staff) {
-  backWithError('No active staff account found with that email.');
-}
-
-$hashed = password_hash($newPassword, PASSWORD_DEFAULT);
-$update = $pdo->prepare("UPDATE staff SET password = ? WHERE staff_id = ?");
-$update->execute([$hashed, $staff['staff_id']]);
-
-$_SESSION['login_success'] = 'Password updated successfully.';
-header('Location: ../frontend/login.php');
-exit;
+$redirectToLogin('Your password has been reset. You can now sign in.');

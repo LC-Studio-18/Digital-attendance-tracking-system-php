@@ -22,9 +22,8 @@ if ($result['success']) {
     'role' => $user['role'],
   ]);
 
-  // Dashboard destinations are not present in this repository yet.
-  http_response_code(501);
-  exit('Dashboard routing has not been implemented.');
+  header('Location: /index.php');
+  exit;
 }
 
 setLoginError($result['error']);
