@@ -12,9 +12,9 @@
 
 body {
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  background: var(--color-bg);
-  color: var(--color-text);
+  background-color: var(--color-bg, #ffffff);
+  color: var(--color-text, #0e181f);
+  font-family: "Inter", "Roboto", Arial, Helvetica, sans-serif;
 }
 
 /* Stops images from overflowing their box */

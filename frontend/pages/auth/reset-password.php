@@ -1,10 +1,15 @@
+<?php
+declare(strict_types=1);
+
+$email = trim((string)($_GET['email'] ?? ''));
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Account Recovery — LC Attends</title>
-  <link rel="stylesheet" href="./assets/css/layout.css">
+  <title>Create New Password — LC Attends</title>
+  <link rel="stylesheet" href="../../assets/css/layout.css">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -21,7 +26,6 @@
       font-family: "TASA Orbiter", sans-serif;
     }
 
-    /* Top bar */
     .recovery-topbar {
       display: flex;
       align-items: center;
@@ -50,7 +54,6 @@
       background-color: #b2ed1d;
     }
 
-    /* Center section */
     .recovery-main {
       display: flex;
       flex-direction: column;
@@ -75,7 +78,6 @@
       text-transform: uppercase;
     }
 
-    /* White recovery card */
     .recovery-card {
       position: relative;
       width: 100%;
@@ -87,7 +89,6 @@
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
     }
 
-    /* Top-left and bottom-right lime accent lines from Figma */
     .recovery-card::before,
     .recovery-card::after {
       content: "";
@@ -117,11 +118,15 @@
     }
 
     .recovery-card__subtitle {
-      margin: 0 0 22px;
+      margin: 0 0 20px;
       text-align: center;
       font-size: 11.5px;
       line-height: 1.45;
       color: #5b6c74;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
     }
 
     .recovery-label {
@@ -152,11 +157,18 @@
       border-color: #d93025;
     }
 
+    .recovery-hint {
+      margin: 5px 0 0;
+      color: #5b6c74;
+      font-size: 10.5px;
+      line-height: 1.35;
+    }
+
     .recovery-error {
       display: none;
       align-items: center;
       gap: 5px;
-      margin-top: 6px;
+      margin: 10px 0 0;
       color: #d93025;
       font-size: 11px;
       font-weight: 500;
@@ -168,7 +180,7 @@
 
     .recovery-btn {
       display: block;
-      width: 180px;
+      width: 190px;
       margin: 20px auto 14px;
       padding: 10px 16px;
       border: 0;
@@ -199,38 +211,6 @@
       text-decoration: underline;
     }
 
-    /* Success state */
-    .recovery-success {
-      display: none;
-      text-align: center;
-      padding: 8px 4px;
-    }
-
-    .recovery-success.is-visible {
-      display: block;
-    }
-
-    .recovery-success__icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
-      color: #0e181f;
-    }
-
-    .recovery-next-link {
-      display: inline-block;
-      margin-top: 14px;
-      padding: 8px 14px;
-      border-radius: 6px;
-      background-color: #0e181f;
-      color: #b2ed1d;
-      font-size: 11.5px;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    /* Bottom bar */
     .recovery-footer {
       display: flex;
       align-items: center;
@@ -265,55 +245,65 @@
   </header>
 
   <main class="recovery-main">
-    <img src="./assets/images/LCLogo.svg" alt="Life Choices" class="recovery-logo">
+    <img src="../../assets/images/LCLogo.svg" alt="Life Choices" class="recovery-logo">
     <p class="recovery-kicker">ACCOUNT RECOVERY</p>
 
-    <section class="recovery-card" aria-live="polite">
-      <!-- State 1 & 2: Form + Error State -->
-      <div id="recoveryFormView">
-        <h1 class="recovery-card__title">Forgot your password?</h1>
-        <p class="recovery-card__subtitle">
-          Enter your registered email address and we'll send you instructions to reset your password.
-        </p>
+    <section class="recovery-card">
+      <h1 class="recovery-card__title">Create New Password</h1>
+      <p class="recovery-card__subtitle">
+        Enter your registered email address and choose a strong new password.
+      </p>
 
-        <form id="forgotPasswordForm" novalidate>
-          <label for="recoveryEmail" class="recovery-label">Email address</label>
+      <form id="resetPasswordForm" action="../backend/reset-password.php" method="POST" novalidate>
+        <div class="form-group">
+          <label for="reset_email" class="recovery-label">Email address</label>
           <input
             type="email"
-            id="recoveryEmail"
+            id="reset_email"
             name="email"
             class="recovery-input"
             placeholder="name@example.com"
+            value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>"
             required
             autocomplete="email"
           >
-          <p id="recoveryError" class="recovery-error" role="alert">
-            &#9888; Please enter a valid email address.
-          </p>
-
-          <button type="submit" class="recovery-btn">Send Reset Link</button>
-        </form>
-
-        <a href="./login.php" class="recovery-back">&larr; Back to Login</a>
-      </div>
-
-      <!-- State 3: Check your email! -->
-      <div id="recoverySuccessView" class="recovery-success">
-        <div class="recovery-success__icon" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-          </svg>
         </div>
-        <h2 class="recovery-card__title">Check your email!</h2>
-        <p class="recovery-card__subtitle">
-          We've sent a password reset link to your registered email address. Follow the instructions in the email to create a new password.
-        </p>
-        <a href="./login.php" class="recovery-back">&larr; Back to Login</a>
-        <div>
-          <a id="proceedResetLink" href="./reset-password.php" class="recovery-next-link">Continue to Create New Password &rarr;</a>
+
+        <div class="form-group">
+          <label for="new_password" class="recovery-label">New password</label>
+          <input
+            type="password"
+            id="new_password"
+            name="new_password"
+            class="recovery-input"
+            placeholder="Enter new password"
+            required
+            minlength="8"
+            autocomplete="new-password"
+          >
+          <p class="recovery-hint">At least 8 characters, with uppercase, lowercase, and a number.</p>
         </div>
-      </div>
+
+        <div class="form-group">
+          <label for="confirm_password" class="recovery-label">Confirm new password</label>
+          <input
+            type="password"
+            id="confirm_password"
+            name="confirm_password"
+            class="recovery-input"
+            placeholder="Confirm new password"
+            required
+            minlength="8"
+            autocomplete="new-password"
+          >
+        </div>
+
+        <p id="resetError" class="recovery-error" role="alert"></p>
+
+        <button type="submit" class="recovery-btn">Save New Password</button>
+      </form>
+
+      <a href="../../login.php" class="recovery-back">&larr; Back to Login</a>
     </section>
   </main>
 
@@ -324,37 +314,46 @@
 
   <script>
     (function () {
-      const form = document.getElementById('forgotPasswordForm');
-      const emailInput = document.getElementById('recoveryEmail');
-      const errorMsg = document.getElementById('recoveryError');
-      const formView = document.getElementById('recoveryFormView');
-      const successView = document.getElementById('recoverySuccessView');
-      const proceedLink = document.getElementById('proceedResetLink');
+      const form = document.getElementById('resetPasswordForm');
+      const emailInput = document.getElementById('reset_email');
+      const passInput = document.getElementById('new_password');
+      const confirmInput = document.getElementById('confirm_password');
+      const errorBox = document.getElementById('resetError');
+
+      function showError(message, field) {
+        [emailInput, passInput, confirmInput].forEach(el => el.classList.remove('is-invalid'));
+        if (field) field.classList.add('is-invalid');
+        errorBox.textContent = '\u26A0 ' + message;
+        errorBox.classList.add('is-visible');
+        if (field) field.focus();
+      }
 
       form.addEventListener('submit', function (event) {
         event.preventDefault();
-        const email = emailInput.value.trim();
-        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
-        if (!isValid) {
-          emailInput.classList.add('is-invalid');
-          errorMsg.classList.add('is-visible');
-          emailInput.focus();
+        const email = emailInput.value.trim();
+        const password = passInput.value;
+        const confirm = confirmInput.value;
+        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        const strongEnough = password.length >= 8 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /\d/.test(password);
+
+        if (!emailValid) {
+          showError('Please enter a valid email address.', emailInput);
           return;
         }
 
-        emailInput.classList.remove('is-invalid');
-        errorMsg.classList.remove('is-visible');
-        proceedLink.href = './reset-password.php?email=' + encodeURIComponent(email);
-        formView.style.display = 'none';
-        successView.classList.add('is-visible');
-      });
-
-      emailInput.addEventListener('input', function () {
-        if (errorMsg.classList.contains('is-visible')) {
-          emailInput.classList.remove('is-invalid');
-          errorMsg.classList.remove('is-visible');
+        if (!strongEnough) {
+          showError('Password must be at least 8 characters with uppercase, lowercase, and a number.', passInput);
+          return;
         }
+
+        if (password !== confirm) {
+          showError('New password and confirmation password do not match.', confirmInput);
+          return;
+        }
+
+        // Redirect back to login page upon frontend completion
+        window.location.href = '../../login.php?reset=success';
       });
     })();
   </script>
