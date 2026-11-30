@@ -15,9 +15,10 @@ For local UI development without a session or database:
 Local demo accounts (no database required):
 
 ```text
-staff1@example.com / Password123!   (staff)
-manager@example.com / Password123!  (manager)
-admin@test.com / Admin123!          (admin)
+staff1@example.com / Password123!       (staff)
+manager@example.com / Password123!      (manager)
+admin@test.com / Admin123!              (admin -> onsite dashboard)
+intern@lifechoices.test / LCAttends2026! (QA staff account)
 ```
 
 The page loads its data from its own API route:

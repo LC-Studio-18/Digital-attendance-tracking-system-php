@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
       submitBtn.textContent = 'Signing in...';
     }
 
-    fetch('pages/staff/dashboard.php?api=login', {
+    fetch('/pages/staff/dashboard.php?api=login', {
       method: 'POST',
       headers: {
         'Accept': 'application/json',
@@ -131,8 +131,13 @@ document.addEventListener('DOMContentLoaded', () => {
           throw new Error(payload.message || 'Login failed. Please check your details.');
         }
 
-        // Successful login sets the PHP session cookie.
-        window.location.assign('pages/staff/dashboard.php');
+        // Successful login sets the PHP session cookie. Send admins to the
+        // onsite dashboard and everyone else to the employee dashboard.
+        const role = payload && payload.staff ? payload.staff.role : '';
+        const destination = role === 'admin'
+          ? '/dashboard-admin.php'
+          : '/pages/staff/dashboard.php';
+        window.location.assign(destination);
       })
       .catch((error) => {
         if (passwordError) {

@@ -108,6 +108,15 @@ if ($isLoginApi) {
             ['id' => 2, 'email' => 'staff2@example.com', 'number' => 'EMP002', 'name' => 'Other Staff', 'role' => 'staff', 'aliases' => ['staff2', 'other staff'], 'hash' => $hash],
             ['id' => 3, 'email' => 'manager@example.com', 'number' => 'EMP900', 'name' => 'Test Manager', 'role' => 'manager', 'aliases' => ['manager', 'test manager'], 'hash' => $hash],
             [
+                'id' => 5,
+                'email' => 'intern@lifechoices.test',
+                'number' => 'QA-TEST-001',
+                'name' => 'QA Intern',
+                'role' => 'staff',
+                'aliases' => ['intern', 'qa intern'],
+                'hash' => '$2y$12$rsIeijfTtyPgg5Baf8hJMeM.HUjlYWUWJ6MtzMpZIjKP1K1ugS2TW',
+            ],
+            [
                 'id' => 4,
                 'email' => 'admin@test.com',
                 'number' => 'QA-TEST-002',
@@ -143,7 +152,7 @@ if ($isLoginApi) {
         http_response_code(401);
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid username or password. Demo: staff1@example.com / Password123! or admin@test.com / Admin123!',
+            'message' => 'Invalid username or password. Demo: staff1@example.com / Password123!, admin@test.com / Admin123!, or intern@lifechoices.test / LCAttends2026!',
         ]);
         exit;
     }
