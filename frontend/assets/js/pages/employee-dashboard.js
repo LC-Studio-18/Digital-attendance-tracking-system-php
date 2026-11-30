@@ -435,7 +435,7 @@ function renderFooter() {
           theteam@lcstudio.co.za<br>
           www.lcstudio.co.za
         </address>
-        <span class="pf-footer__small">Employee access only ┬╖ LC Attends System</span>
+        <span class="pf-footer__small">Employee access only - LC Attends System</span>
       </div>
     </div>
   `;
@@ -511,6 +511,8 @@ window.DashboardUI = {
 
   var PREVIEW = config.preview === true;
   var ENDPOINT = config.endpoint || 'dashboard.php?api=dashboard';
+  var LOGOUT_ENDPOINT = config.logoutEndpoint || 'dashboard.php?api=logout';
+  var LOGIN_URL = config.loginUrl || '/login.php';
   var DEBUG = config.debug === true;
   var TIMEOUT_MS = Number(config.timeoutMs) || 10000;
   var REFRESH_INTERVAL_MS = Number(config.refreshIntervalMs) || 30000;
@@ -801,6 +803,28 @@ window.DashboardUI = {
 
   document.addEventListener('visibilitychange', function () {
     if (!PREVIEW && !document.hidden) loadDashboard();
+  });
+
+  /* ---------- Logout ---------- */
+
+  document.querySelectorAll('[data-logout]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      link.setAttribute('aria-disabled', 'true');
+
+      fetch(LOGOUT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        credentials: 'same-origin'
+      })
+        .then(function () {
+          window.location.href = LOGIN_URL;
+        })
+        .catch(function () {
+          // If the AJAX call fails, the normal link still clears the session.
+          window.location.href = LOGOUT_ENDPOINT;
+        });
+    });
   });
 
   window.EmployeeDashboard = {

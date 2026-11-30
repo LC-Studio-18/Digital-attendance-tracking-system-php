@@ -18,11 +18,43 @@ require_once $root . '/backend/includes/functions.php';
 require_once $root . '/backend/includes/session.php';
 
 $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
-$isDashboardApi = str_ends_with($requestPath, '/pages/staff/dashboard.php')
-    && (($_GET['api'] ?? '') === 'dashboard');
+$isStaffPage = str_ends_with($requestPath, '/pages/staff/dashboard.php');
+$isDashboardApi = $isStaffPage && (($_GET['api'] ?? '') === 'dashboard');
+$isLogoutApi = $isStaffPage && (($_GET['api'] ?? '') === 'logout');
 
 $localPreview = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
     && isset($_GET['preview']);
+
+// Logout is handled here so the dashboard does not depend on index.php.
+if ($isLogoutApi) {
+    startSession();
+
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+        $cookie = session_get_cookie_params();
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $cookie['path'],
+            $cookie['domain'],
+            $cookie['secure'],
+            $cookie['httponly']
+        );
+    }
+
+    session_destroy();
+
+    // A direct link lands on the login page; AJAX gets JSON.
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        redirectTo('/login.php');
+    }
+
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['success' => true]);
+    exit;
+}
 
 // The page is its own API front controller. The implementation stays in backend/.
 if ($isDashboardApi) {
@@ -44,6 +76,8 @@ $pageConfig = [
     'debug'            => APP_DEBUG,
     'staffName'        => $staffName,
     'endpoint'         => 'dashboard.php?api=dashboard' . ($localPreview ? '&preview=1' : ''),
+    'logoutEndpoint'   => 'dashboard.php?api=logout',
+    'loginUrl'         => '/login.php',
     'timeoutMs'        => 10000,
     'refreshIntervalMs'=> 30000,
     'refreshEvents'    => [
@@ -76,7 +110,11 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
 
             <nav class="pf-sidebar__nav" aria-label="Staff navigation">
                 <a href="dashboard.php" class="pf-sidebar__link pf-sidebar__link--active">Dashboard</a>
+                <a href="../../attendance-history.html" class="pf-sidebar__link">Attendance log</a>
                 <a href="../../check-in.php" class="pf-sidebar__link">QR check-in</a>
+                <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+                    <a href="../../dashboard-admin.php" class="pf-sidebar__link">Onsite staff</a>
+                <?php endif; ?>
             </nav>
 
             <div class="pf-sidebar__access">
@@ -88,7 +126,7 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
 
             <div class="pf-sidebar-user" id="sidebar-user"></div>
 
-            <a href="../../login.php" class="pf-sidebar__logout">Login</a>
+            <a href="dashboard.php?api=logout" class="pf-sidebar__logout" data-logout>Logout</a>
         </aside>
 
         <div class="pf-main">
@@ -134,6 +172,6 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
     </div>
 
     <script type="application/json" id="dashboard-config"><?php echo json_encode($pageConfig, $jsonFlags); ?></script>
-    <script src="../../assets/js/pages/employee-dashboard.js" defer></script>
+    <script src="../../assets/js/pages/employee-dashboard.js?v=2" defer></script>
 </body>
 </html>
