@@ -1,3 +1,4 @@
+
 <?php
 // Dummy data for S2-16b. Timestamps are generated relative to "now" so the page always looks live.
 // Elijah's real endpoint must return the same JSON shape.
@@ -10,20 +11,30 @@ function ts(string $when): ?string
 }
 
 $rows = [
-    [1, 'Thandi Mbeki', 'LC Studio', 'present', 'today 08:30', ''],
-    [2, 'Sipho Msinqa', 'LC Studio', 'present', 'today 08:15', ''],
-    [3, 'Zizipho Centi', 'HR', 'present', 'today 08:15', ''],
-    [4, 'Luvo Cala', 'Placements', 'present', 'today 08:15', ''],
-    [5, 'Siphamandla Msindo', 'Placements', 'present', 'yesterday 08:15', ''],
-    [6, 'Siphamandla Msindo', 'LCA', 'absent', '', ''],
-    [7, 'Siphamandla Msindo', 'LCA', 'absent', '', ''],
-    [8, 'Siphamandla Msindo', 'Finance', 'absent', '', ''],
-    [9, 'Aphiwe Ndlovu', 'Finance', 'away', 'today 08:05', ''],
-    [10, 'Kagiso Mokoena', 'HR', 'not_checked_in', '', ''],
+    [1, 'LC-322', 'Thandi Mbeki', 'LC Studio', 'present', 'today 08:30', ''],
+    [2, 'LC-210', 'Sipho Msinqa', 'LC Studio', 'present', 'today 08:15', ''],
+    [3, 'LC-105', 'Zizipho Centi', 'HR', 'present', 'today 08:15', ''],
+    [4, 'LC-118', 'Luvo Cala', 'Placements', 'present', 'today 08:15', ''],
+    [5, 'LC-125', 'Siphamandla Msindo', 'Placements', 'present', 'yesterday 08:15', ''],
+    [6, 'LC-130', 'Siphamandla Msindo', 'LCA', 'absent', '', ''],
+    [7, 'LC-145', 'Siphamandla Msindo', 'LCA', 'absent', '', ''],
+    [8, 'LC-155', 'Siphamandla Msindo', 'Finance', 'absent', '', ''],
+    [9, 'LC-165', 'Aphiwe Ndlovu', 'Finance', 'away', 'today 08:05', ''],
+    [10, 'LC-175', 'Kagiso Mokoena', 'HR', 'not_checked_in', '', ''],
 ];
+
 $staff = [];
+
 foreach ($rows as $r) {
-    $staff[] = ['id' => $r[0], 'name' => $r[1], 'department' => $r[2], 'status' => $r[3], 'clock_in' => ts($r[4]), 'clock_out' => ts($r[5])];
+    $staff[] = [
+        'id' => $r[0],
+        'employee_id' => $r[1],
+        'name' => $r[2],
+        'department' => $r[3],
+        'status' => $r[4],
+        'clock_in' => ts($r[5]),
+        'clock_out' => ts($r[6])
+    ];
 }
 
 $activity = [];

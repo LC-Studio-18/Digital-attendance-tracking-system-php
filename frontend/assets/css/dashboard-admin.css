@@ -1220,3 +1220,288 @@
     }
 }
 
+
+
+
+/* MOBILE BOTTOM NAVIGATION */
+@media (max-width: 768px) {
+
+    .f4-dashboard-admin__bn {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        width: 100%;
+        min-height: 80px;
+        padding: 8px 20px 12px;
+        background: #071922;
+        border-radius: 0 ;
+        box-sizing: border-box;
+    }
+
+    .f4-dashboard-admin__bn-link {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        height: 68px;
+        text-decoration: none;
+        color: #ffffff;
+    }
+
+    .f4-dashboard-admin__bn-link svg {
+        width: 42px;
+        height: 42px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .f4-dashboard-admin__bn-link.f4-dashboard-admin__link--active {
+        color: #ffffff;
+    }
+
+    .f4-dashboard-admin__bn-link.f4-dashboard-admin__link--active::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 22%;
+        width: 56%;
+        height: 6px;
+        border-radius: 10px;
+        background: #b5f51a;
+    }
+
+}
+
+ 
+
+.f4-dashboard-admin__live-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #ef4444;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
+}
+
+/* Logout Lime Styling */
+.f4-dashboard-admin__logout {
+    color: #b5f51a;
+}
+
+.f4-dashboard-admin__logout svg {
+    stroke: #b5f51a;
+}
+
+.f4-dashboard-admin__logout:hover {
+    color: #d0ff4f;
+}
+
+/* Mobile header (Figma). The date stays visible. */
+.f4-dashboard-admin__mhead {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .f4-dashboard-admin__top {
+        display: none;
+    }
+
+    .f4-dashboard-admin__hide-m {
+        display: none;
+    }
+
+    .f4-dashboard-admin__date {
+        display: block;
+        margin: 0 0 6px;
+    }
+
+    .f4-dashboard-admin__mhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: #0b1a22;
+    }
+
+    .f4-dashboard-admin__mhead .f4-dashboard-admin__brand-icon {
+        height: 38px;
+    }
+
+    .f4-dashboard-admin__mhead .f4-dashboard-admin__brand-text {
+        font-size: 24px;
+    }
+
+    .f4-dashboard-admin__mhead .f4-dashboard-admin__av {
+        width: 46px;
+        height: 36px;
+        background: #32707c;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .f4-dashboard-admin h1 {
+        margin: 0 0 2px;
+    }
+
+    .f4-dashboard-admin__sub > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .f4-dashboard-admin__sub .f4-dashboard-admin__btn {
+        padding: 7px 16px;
+        border-radius: 99px;
+    }
+}
+
+@media (max-width: 480px) {
+    .f4-dashboard-admin__mhead .f4-dashboard-admin__brand-icon {
+        height: 34px;
+    }
+
+    .f4-dashboard-admin__mhead .f4-dashboard-admin__brand-text {
+        font-size: 21px;
+    }
+}
+
+/* Mobile header: full width, no white edges */
+body {
+    margin: 0;
+    padding: 0;
+    background: #eef3f4;
+}
+
+@media (max-width: 900px) {
+    .f4-dashboard-admin__mhead {
+        margin: -14px -14px 14px;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 14px;
+        border-radius: 0 0 18px 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .f4-dashboard-admin__mhead {
+        margin: -12px -12px 14px;
+    }
+}
+
+/* Remove white edges around the dashboard */
+html,
+body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #eef3f4 !important;
+}
+
+.f4-dashboard-admin {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+@media (max-width: 900px) {
+    .f4-dashboard-admin {
+        overflow-x: hidden;
+    }
+}
+
+/* Mobile header: flush with the bottom nav edges */
+@media (max-width: 900px) {
+    .f4-dashboard-admin__main {
+        padding-top: 0;
+    }
+
+    .f4-dashboard-admin__mhead {
+        margin: 0 calc(50% - 50vw) 14px;
+        border-radius: 0;
+        padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    }
+}
+
+/* Profile panel: opens from the AD avatar on mobile */
+.f4-dashboard-admin__profile-btn {
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+}
+
+.f4-dashboard-admin__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.f4-dashboard-admin__profile {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: min(320px, 88vw);
+    padding: calc(60px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    background: #0f1b21;
+    color: #fff;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.4);
+}
+
+.f4-dashboard-admin__profile-close {
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #14262f;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.f4-dashboard-admin__profile .f4-dashboard-admin__btn {
+    text-align: center;
+}
+
+.f4-dashboard-admin__profile[hidden],
+.f4-dashboard-admin__backdrop[hidden] {
+    display: none !important;
+}
+
+@media (min-width: 901px) {
+    .f4-dashboard-admin__profile,
+    .f4-dashboard-admin__backdrop {
+        display: none !important;
+    }
+}
+
+.f4-dashboard-admin__member-details {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.f4-dashboard-admin__member-name {
+    font-weight: 600;
+}
+
+.f4-dashboard-admin__employee-id {
+    font-size: 11px;
+    color: #8b9aa0;
+    letter-spacing: 0.5px;
+}

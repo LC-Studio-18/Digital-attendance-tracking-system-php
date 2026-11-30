@@ -47,6 +47,13 @@ $dataUrl   = 'assets/data/onsite-dummy.php';
  </aside>
 
  <main class="f4-dashboard-admin__main">
+    <header class="f4-dashboard-admin__mhead">
+        <div class="f4-dashboard-admin__brand">
+            <img class="f4-dashboard-admin__brand-icon" src="assets/img/lc-attends-icon.png" alt="">
+            <span class="f4-dashboard-admin__brand-text"><span class="f4-dashboard-admin__brand-lc">LC</span> <span class="f4-dashboard-admin__brand-attends">Attends</span></span>
+        </div>
+        <button type="button" class="f4-dashboard-admin__av f4-dashboard-admin__profile-btn" id="f4-dashboard-admin-profile-btn" aria-label="Open profile" aria-expanded="false" aria-controls="f4-dashboard-admin-profile"><?= $initials ?></button>
+    </header>
     <div class="f4-dashboard-admin__top">
    <span class="f4-dashboard-admin__crumb">Workspace / Overview</span>
    <button class="f4-dashboard-admin__bell" aria-label="Notifications"><svg class="f4-dashboard-admin__ic" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4l2-2zM10 21h4"/></svg></button>
@@ -56,7 +63,10 @@ $dataUrl   = 'assets/data/onsite-dummy.php';
   <h1 id="f4-dashboard-admin-greet"><span id="f4-dashboard-admin-greet-text">Good morning</span>, <?= $adminName ?>.</h1> 
   <div class="f4-dashboard-admin__sub">
    <p id="f4-dashboard-admin-lead">All systems are operational. You have 4 pending approvals and 2 new user sign-ups today</p>
-   <div><a class="f4-dashboard-admin__btn" href="#f4-dashboard-admin-staff">View Staff Attendance</a> <a class="f4-dashboard-admin__btn f4-dashboard-admin__button--secondary" href="attendance-log.php">Attendance Log</a></div>
+   <div>
+    <a class="f4-dashboard-admin__btn" href="attendance-log.php">View Staff<span class="f4-dashboard-admin__hide-m"> Attendance</span></a>
+    <a class="f4-dashboard-admin__btn" href="attendance-log.php">Attendance<span class="f4-dashboard-admin__hide-m"> Log</span></a>
+   </div>
   </div>
 
   <div id="f4-dashboard-admin-banner" class="f4-dashboard-admin__banner" role="status" hidden></div>
@@ -84,7 +94,13 @@ $dataUrl   = 'assets/data/onsite-dummy.php';
     </div>
    </section>
    <section class="f4-dashboard-admin__card" aria-labelledby="f4-dashboard-admin-h-act">
-    <h2 id="f4-dashboard-admin-h-act">Recent Activity <span class="f4-dashboard-admin__tag" id="f4-dashboard-admin-live-tag" title="Not updated yet">Live</span></h2>
+    <h2 id="f4-dashboard-admin-h-act">
+    Recent Activity
+    <span class="f4-dashboard-admin__tag" title="Not updated yet">
+        <span class="f4-dashboard-admin__live-dot"></span>
+        Live
+    </span>
+</h2>
     <ul class="f4-dashboard-admin__feed" id="f4-dashboard-admin-feed"></ul>
     <div id="f4-dashboard-admin-feed-state" class="f4-dashboard-admin__state" hidden>No activity yet today.</div>
    </section>
@@ -121,7 +137,51 @@ $dataUrl   = 'assets/data/onsite-dummy.php';
    <div class="f4-dashboard-admin__fr"><h4>VISIT OR CONTACT US</h4><p>314 Imam Haron Rd, Lansdowne,<br>Cape Town, 7780</p><p>+27 (0) 21 696 4157</p><p>theteam@lcstudio.co.za</p><p>www.lcstudio.co.za</p><small>Admin access only - LC Attends System</small></div>
   </footer>
  </main>
- <nav class="f4-dashboard-admin__bn" aria-label="Main mobile"><a class="f4-dashboard-admin__link--active" href="dashboard-admin.php">Dashboard</a><a href="attendance-log.php">Attendance</a><a href="staff-directory.php">Staff</a></nav>
+ 
+<nav class="f4-dashboard-admin__bn" aria-label="Main mobile">
+
+    <a class="f4-dashboard-admin__bn-link f4-dashboard-admin__link--active"
+       href="dashboard-admin.php"
+       aria-label="Dashboard"
+       aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+    </a>
+
+    <a class="f4-dashboard-admin__bn-link"
+       href="attendance-log.php"
+       aria-label="Attendance">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        </svg>
+    </a>
+
+    <a class="f4-dashboard-admin__bn-link"
+       href="staff-directory.php"
+       aria-label="Staff">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5"/>
+            <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>
+            <circle cx="17" cy="7" r="3"/>
+            <path d="M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>
+        </svg>
+    </a>
+
+</nav>
+
+<div class="f4-dashboard-admin__backdrop" id="f4-dashboard-admin-profile-backdrop" hidden></div>
+<div class="f4-dashboard-admin__profile" id="f4-dashboard-admin-profile" role="dialog" aria-modal="true" aria-label="Profile details" hidden>
+    <button type="button" class="f4-dashboard-admin__profile-close" id="f4-dashboard-admin-profile-close" aria-label="Close profile">&times;</button>
+    <div class="f4-dashboard-admin__access"><b>Admin Access</b><br><strong>Admin</strong><br>Life Choices Lansdowne<br><span class="f4-dashboard-admin__live">Live</span></div>
+    <a class="f4-dashboard-admin__btn" href="add-employee.php">+ Add Employee</a>
+    <div class="f4-dashboard-admin__me"><span class="f4-dashboard-admin__av"><?= $initials ?></span><span><?= $adminName ?><br><small style="color:#9fb3b8">Admin</small></span></div>
+    <a class="f4-dashboard-admin__logout" href="logout.php"><svg class="f4-dashboard-admin__ic" viewBox="0 0 24 24"><path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</a>
+</div>
 </div>
     <script>window.F4_ONSITE_URL = <?= json_encode($dataUrl) ?>;</script>
     <script src="assets/js/dashboard-admin.js"></script>

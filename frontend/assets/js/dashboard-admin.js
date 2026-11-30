@@ -1,3 +1,4 @@
+
 // S2-16b Live Onsite Dashboard: fetch, 30s refresh, loading/empty/error states.
 const DATA_URL = window.F4_ONSITE_URL || 'assets/data/onsite-dummy.json';
 const REFRESH_MS = 30000, TIMEOUT_MS = 10000;
@@ -37,8 +38,22 @@ function renderRows(){
   list.forEach(s => {
     const prev = onsite(s) && isPrevDay(s.clock_in);
     const tr = h('tr', prev ? 'f4-dashboard-admin__row--previous-day' : '');
-    const m = h('td'); const w = h('div','f4-dashboard-admin__member'); const a = h('span','f4-dashboard-admin__av',initials(s.name));
-    a.style.background = COLORS[s.id % COLORS.length]; w.append(a, h('span',null,s.name)); m.append(w);
+
+    const m = h('td');
+    const w = h('div','f4-dashboard-admin__member');
+    const a = h('span','f4-dashboard-admin__av',initials(s.name));
+
+    a.style.background = COLORS[s.id % COLORS.length];
+
+    // Employee name and ID
+    const details = h('div', 'f4-dashboard-admin__member-details');
+    const name = h('span', 'f4-dashboard-admin__member-name', s.name);
+    const employeeId = h('small', 'f4-dashboard-admin__employee-id', s.employee_id || '');
+
+    details.append(name, employeeId);
+    w.append(a, details);
+    m.append(w);
+
     const st = h('td'); st.append(h('span','f4-dashboard-admin__pill f4-dashboard-admin__pill--' + s.status, LABEL[s.status] || s.status));
     const inn = h('td', null, hhmm(s.clock_in));
     if (prev){ const f = h('span','f4-dashboard-admin__flag','Previous day'); f.title = 'Clocked in ' + new Date(s.clock_in).toLocaleDateString('en-ZA',{day:'numeric',month:'short'}) + ' and not clocked out'; inn.append(f); }
@@ -150,3 +165,29 @@ $('tabs').addEventListener('click', e => {
 });
 header(); load();
 setInterval(() => { header(); load(); }, REFRESH_MS);
+
+(function () {
+    var btn = document.getElementById('f4-dashboard-admin-profile-btn');
+    var panel = document.getElementById('f4-dashboard-admin-profile');
+    var backdrop = document.getElementById('f4-dashboard-admin-profile-backdrop');
+    var close = document.getElementById('f4-dashboard-admin-profile-close');
+    if (!btn || !panel || !backdrop || !close) return;
+
+    function setOpen(open) {
+        panel.hidden = !open;
+        backdrop.hidden = !open;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        document.body.style.overflow = open ? 'hidden' : '';
+        (open ? close : btn).focus();
+    }
+
+    btn.addEventListener('click', function () { setOpen(panel.hidden); });
+    close.addEventListener('click', function () { setOpen(false); });
+    backdrop.addEventListener('click', function () { setOpen(false); });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !panel.hidden) setOpen(false);
+    });
+    window.matchMedia('(min-width: 901px)').addEventListener('change', function (e) {
+        if (e.matches) setOpen(false);
+    });
+})();
