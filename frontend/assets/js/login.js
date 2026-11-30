@@ -23,7 +23,7 @@
         var username = form.elements.username ? form.elements.username.value.trim() : '';
         var password = form.elements.password ? form.elements.password.value : '';
 
-        fetch('/api/login', {
+        fetch('index.php?api=login', {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
