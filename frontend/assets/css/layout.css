@@ -181,7 +181,7 @@
 /* Row 1: status card (a little wider) beside the Clocked Out card */
 .pf-row--status {
   display: grid;
-  grid-template-columns: 1.28fr 1fr;
+  grid-template-columns: 1.16fr 1fr;
   gap: 24px;
 }
 
@@ -195,7 +195,7 @@
 .pf-row--overview,
 .pf-row--history {
   display: grid;
-  grid-template-columns: 2.7fr 1fr;
+  grid-template-columns: 2.3fr 1fr;
   gap: 24px;
 }
 
@@ -280,5 +280,25 @@
   .pf-sidebar__logout .pf-icon {
     width: 18px;
     height: 18px;
+  }
+}
+
+/* ---------- Desktop: the sidebar stays in place while the page scrolls ---------- */
+@media (min-width: 769px) {
+  .pf-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+  }
+}
+
+/* ---------- Medium windows: stack the paired cards so nothing gets squeezed ---------- */
+@media (max-width: 1200px) {
+  .pf-row--status,
+  .pf-row--overview,
+  .pf-row--history {
+    grid-template-columns: 1fr;
   }
 }
