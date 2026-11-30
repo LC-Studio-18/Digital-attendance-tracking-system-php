@@ -45,8 +45,15 @@ const initials = (n) => { const p = n.trim().split(/\s+/); return (p[0][0] + p[p
 const AVATARS = { "LC-322": "#8f1d1d", "LC-245": "#2d3a7a", "LC-298": "#3b8a2a", "LC-320": "#f08a1a", "LC-210": "#5b5bd6", "LC-324": "#b02ab0", "LC-213": "#b0182a", "LC-145": "#e5333a" };
 const colour = (id) => AVATARS[id] || COLOURS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLOURS.length];
 
+// S2-17b: small clock icon for the Late Onsite pill.
+const CLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
 function statusCell(r) {
-  if (r.status === "onsite") return '<span class="pill">Onsite</span>';
+  if (r.status === "onsite") {
+    // S2-17b: any onsite record with late: true gets the red Late Onsite pill.
+    if (r.late) return '<span class="pill late-onsite">' + CLOCK_ICON + "Late Onsite</span>";
+    return '<span class="pill">Onsite</span>';
+  }
   if (r.status === "offsite") return '<span class="pill off">Offsite</span>';
   return '<span class="muted">Not Checked In</span>';
 }
@@ -54,7 +61,8 @@ function statusCell(r) {
 function render() {
   const rows = USE_DUMMY ? applyFilters(data.records) : data.records;
   $("records").innerHTML = rows.map((r) => {
-    const inTime = r.clock_in ? (r.late ? '<span class="late">' + esc(r.clock_in) + "</span>" : esc(r.clock_in)) : "&mdash;";
+    // S2-17b: the clock-in time stays in the normal text style, late or not.
+    const inTime = r.clock_in ? esc(r.clock_in) : "&mdash;";
     const recordId = esc(r.record_id ?? "");
     const editButton = '<button class="edit-time-row-button" type="button" data-edit-time-open data-record-id="' + recordId + '"' +
       ' data-edit-time-staff-name="' + esc(r.name) + '"' +
