@@ -1,0 +1,139 @@
+<?php
+
+/**
+ * Team 3 / S2-23: Employee dashboard page.
+ *
+ * This page proxies its own JSON request to backend/api/employee/dashboard.php
+ * so backend/ does not need to be publicly reachable. All dashboard code lives
+ * in the Team 3 files: this page, employee-dashboard.css and
+ * employee-dashboard.js.
+ */
+
+declare(strict_types=1);
+
+$root = dirname(__DIR__, 3);
+
+require_once $root . '/backend/config/config.php';
+require_once $root . '/backend/includes/functions.php';
+require_once $root . '/backend/includes/session.php';
+
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+$isDashboardApi = str_ends_with($requestPath, '/pages/staff/dashboard.php')
+    && (($_GET['api'] ?? '') === 'dashboard');
+
+$localPreview = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
+    && isset($_GET['preview']);
+
+// The page is its own API front controller. The implementation stays in backend/.
+if ($isDashboardApi) {
+    $dashboardPreview = $localPreview;
+    require $root . '/backend/api/employee/dashboard.php';
+    exit;
+}
+
+if (!$localPreview) {
+    requireLogin();
+} else {
+    startSession();
+}
+
+$staffName = (string) ($_SESSION['name'] ?? $_SESSION['staff_name'] ?? 'Staff Member');
+
+$pageConfig = [
+    'preview'          => $localPreview,
+    'debug'            => APP_DEBUG,
+    'staffName'        => $staffName,
+    'endpoint'         => 'dashboard.php?api=dashboard' . ($localPreview ? '&preview=1' : ''),
+    'timeoutMs'        => 10000,
+    'refreshIntervalMs'=> 30000,
+    'refreshEvents'    => [
+        'attendance:clock-updated',
+        'attendance:clock-success',
+        'attendance:clocked-in',
+        'attendance:clocked-out',
+    ],
+];
+
+$jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+
+$e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Employee Dashboard | <?php echo $e(APP_NAME); ?></title>
+
+    <link rel="stylesheet" href="../../assets/css/variables.css">
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/pages/employee-dashboard.css">
+</head>
+<body>
+    <div class="pf-app">
+        <aside class="pf-sidebar">
+            <div class="pf-sidebar__logo">LC Attends</div>
+
+            <nav class="pf-sidebar__nav" aria-label="Staff navigation">
+                <a href="dashboard.php" class="pf-sidebar__link pf-sidebar__link--active">Dashboard</a>
+                <a href="../../check-in.php" class="pf-sidebar__link">QR check-in</a>
+            </nav>
+
+            <div class="pf-sidebar__access">
+                <span class="pf-sidebar__access-pill">Employee Access</span>
+                <span class="pf-sidebar__access-role">Employee</span>
+                <span class="pf-sidebar__access-place">Life Choices Lansdowne</span>
+                <span class="pf-sidebar__live"><span class="pf-sidebar__live-dot"></span>Live</span>
+            </div>
+
+            <div class="pf-sidebar-user" id="sidebar-user"></div>
+
+            <a href="../../login.php" class="pf-sidebar__logout">Login</a>
+        </aside>
+
+        <div class="pf-main">
+            <header class="pf-topbar">
+                <span id="today-date"></span>
+                <span id="last-updated" hidden></span>
+                <span id="user-chip"></span>
+            </header>
+
+            <main class="pf-dashboard" id="dashboard" aria-busy="true">
+                <section id="greeting"></section>
+
+                <div id="dashboard-loading" data-component="LoadingState" role="status" aria-live="polite">
+                    <p id="dashboard-loading-message">Loading attendance data&hellip;</p>
+                </div>
+                <div id="dashboard-error" data-component="ErrorState" role="alert" hidden>
+                    <p id="dashboard-error-message">Something went wrong.</p>
+                    <button type="button" id="dashboard-retry" data-feedback-action="retry">Try again</button>
+                </div>
+
+                <div id="dashboard-content" hidden>
+                    <div class="pf-row pf-row--status">
+                        <section id="status-badge"></section>
+                        <section id="clocked-out"></section>
+                    </div>
+
+                    <section id="hours-summary"></section>
+
+                    <div class="pf-row pf-row--overview">
+                        <section id="attendance-chart"></section>
+                        <section id="week-summary"></section>
+                    </div>
+
+                    <div class="pf-row pf-row--history">
+                        <section id="recent-records"></section>
+                        <section id="help-card"></section>
+                    </div>
+                </div>
+            </main>
+
+            <footer class="pf-site-footer" id="site-footer" hidden></footer>
+        </div>
+    </div>
+
+    <script type="application/json" id="dashboard-config"><?php echo json_encode($pageConfig, $jsonFlags); ?></script>
+    <script src="../../assets/js/pages/employee-dashboard.js" defer></script>
+</body>
+</html>

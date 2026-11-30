@@ -17,27 +17,21 @@ function getDatabaseConnection(): PDO
         return $pdo;
     }
 
+    $credentials = require __DIR__ . '/../../config/credentials.php';
+
+    // All timestamps in the system are SAST (Africa/Johannesburg, UTC+2, no DST)
+    $timezone = $credentials['timezone'] ?? 'Africa/Johannesburg';
+    date_default_timezone_set($timezone);
+    $offset = (new DateTime('now', new DateTimeZone($timezone)))->format('P'); // e.g. +02:00
+
+    $dsn = sprintf(
+        'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
+        $credentials['host'],
+        (int)($credentials['port'] ?? 3306),
+        $credentials['database']
+    );
+
     try {
-        $credentialsFile = __DIR__ . '/../../config/credentials.php';
-        if (!is_file($credentialsFile)) {
-            throw new RuntimeException('Database credentials file is missing.');
-        }
-
-        /** @var array<string, mixed> $credentials */
-        $credentials = require $credentialsFile;
-
-        // All timestamps in the system are SAST (Africa/Johannesburg, UTC+2, no DST)
-        $timezone = $credentials['timezone'] ?? 'Africa/Johannesburg';
-        date_default_timezone_set($timezone);
-        $offset = (new DateTime('now', new DateTimeZone($timezone)))->format('P'); // e.g. +02:00
-
-        $dsn = sprintf(
-            'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
-            $credentials['host'],
-            (int)($credentials['port'] ?? 3306),
-            $credentials['database']
-        );
-
         $pdo = new PDO(
             $dsn,
             $credentials['username'],
@@ -54,10 +48,10 @@ function getDatabaseConnection(): PDO
         $pdo->exec('SET time_zone = ' . $pdo->quote($offset));
 
         return $pdo;
-    } catch (Throwable $exception) {
+    } catch (PDOException $exception) {
         error_log('Database connection failed: ' . $exception->getMessage());
 
-        // Let the caller decide how to report it (JSON for APIs, HTML for pages).
-        throw new RuntimeException('A database error occurred.', 0, $exception);
+        http_response_code(500);
+        exit('A database error occurred.');
     }
 }

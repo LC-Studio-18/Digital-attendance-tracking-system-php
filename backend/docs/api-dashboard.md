@@ -1,86 +1,107 @@
 # GET /api/dashboard
 
-Owner: Team 3 (frontend) and Backend 3. All times are SAST (`Africa/Johannesburg`),
-formatted as `YYYY-MM-DD HH:mm:ss` with no timezone suffix.
+Owner: Migcobo (Backend). All times are SAST (Africa/Johannesburg), with no timezone suffix.
+Response header: `Content-Type: application/json`.
+`staff_id` comes only from the PHP session. Nothing is read from the URL or body.
 
-The endpoint is served through the front controller:
+## Stub test cases (temporary)
 
-```text
-GET /index.php?api=dashboard
-GET /api/dashboard          (when the web server rewrites /api/* to index.php)
-```
+The `?case=` parameter works on the stub only. The real endpoint reads nothing from the URL, so delete this section when the real endpoint replaces the stub.
 
-`staff_id` is read only from the PHP session. Nothing is read from the URL or body.
-Responses are `Content-Type: application/json` and `Cache-Control: no-store`.
+| URL | State |
+|---|---|
+| `/api/dashboard.php?case=in` | IN, open shift, one corrected record |
+| `/api/dashboard.php?case=out` | OUT, completed shift, no corrections |
+| `/api/dashboard.php?case=empty` | OUT, no records |
 
-## Successful response
+### `?case=in`
 
 ```json
 {
-  "staff": { "first_name": "Test", "last_name": "Staff" },
   "status": "IN",
   "hours": { "today": 4.5, "week": 22.25 },
-  "days_present": 18,
-  "attendance_rate": 90.0,
-  "week_days_present": 5,
-  "week_working_days": 5,
-  "week_attendance_rate": 100.0,
-  "chart": {
-    "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    "hours": [4.5, 6, 5.25, 7.5, 4, 0, 0]
-  },
   "recent_records": [
     {
       "record_id": 4,
       "clock_in": "2026-11-25 08:00:00",
       "clock_out": null,
       "hours": null,
-      "is_corrected": false,
-      "attendance_status": "Present"
+      "is_corrected": false
+    },
+    {
+      "record_id": 3,
+      "clock_in": "2026-11-24 08:05:00",
+      "clock_out": "2026-11-24 16:30:00",
+      "hours": 8.42,
+      "is_corrected": true
     }
   ],
   "generated_at": "2026-11-25 12:30:00"
 }
 ```
 
-| Field | Type | Notes |
-|---|---|---|
-| `staff` | object | First and last name of the signed-in staff member |
-| `status` | string | `IN` when the newest record is open, otherwise `OUT` |
-| `hours.today`, `hours.week` | number | Decimal hours, 2 d.p. Open shifts count up to now; overnight shifts are split by calendar day. Week starts Monday |
-| `days_present` | integer | Distinct days with a clock-in this month |
-| `attendance_rate` | number | `days_present` / weekdays so far this month, capped at 100 |
-| `week_days_present` | integer | Distinct days with a clock-in this week |
-| `week_working_days` | integer | Mon-Fri days from Monday up to today |
-| `week_attendance_rate` | number | Weekly percentage, capped at 100 |
-| `chart` | object | Seven labels (Mon-Sun) and matching hours for the current week |
-| `recent_records` | array | Max 10, newest first by `clock_in`, `[]` if none |
-| `record_id` | integer | |
-| `clock_in` | string | Never null |
-| `clock_out` | string or null | `null` means the shift is still open |
-| `hours` | number or null | `null` while the shift is open |
-| `is_corrected` | boolean | `true` when an audit log exists for the record |
-| `attendance_status` | string | `Late` when clock-in is after 08:00:00, otherwise `Present` |
-| `generated_at` | string | Time the response was built |
+### `?case=out`
 
-Whole-number hours may arrive without decimals (`8` rather than `8.0`); format
-them in the UI. The frontend converts `chart` to `{ label, value }` points and
-uses `week_*` fields for the "This Week" card.
+```json
+{
+  "status": "OUT",
+  "hours": { "today": 8, "week": 30.5 },
+  "recent_records": [
+    {
+      "record_id": 5,
+      "clock_in": "2026-11-25 07:30:00",
+      "clock_out": "2026-11-25 15:30:00",
+      "hours": 8,
+      "is_corrected": false
+    }
+  ],
+  "generated_at": "2026-11-25 12:30:00"
+}
+```
+
+### `?case=empty`
+
+```json
+{
+  "status": "OUT",
+  "hours": { "today": 0, "week": 0 },
+  "recent_records": [],
+  "generated_at": "2026-11-25 12:30:00"
+}
+```
+
+Whole-number hours may arrive without a decimal point (`8`, not `8.0`), because PHP's `json_encode` drops it. Format with `toFixed(2)` in the UI rather than relying on the raw value.
 
 ## Errors
 
 Always `{ "error": "message" }`, never raw PHP output.
 
+```json
+{ "error": "Not authenticated" }
+```
+
 | HTTP code | When | `error` |
 |---|---|---|
-| 401 | No valid session and not a loopback preview | `Not authenticated` |
-| 405 | Method other than GET | `Method not allowed` |
-| 500 | Query, configuration or database failure | `Something went wrong. Please try again.` |
+| 401 | No valid session | `"Not authenticated"` |
+| 405 | Method other than GET | `"Method not allowed"` |
+| 500 | Query or database failure | `"Something went wrong"` |
 
-A 405 response also includes `Allow: GET`.
+## Fields
 
-## Local preview
+| Field | Type | Notes |
+|---|---|---|
+| `status` | string | Only `"IN"` or `"OUT"` |
+| `hours.today`, `hours.week` | number | Decimal hours, 2 d.p. Never null, `0` if nothing worked |
+| `recent_records` | array | Max 10, newest first by `clock_in`, `[]` if none |
+| `record_id` | number | |
+| `clock_in` | string | `"YYYY-MM-DD HH:mm:ss"`. Never null |
+| `clock_out` | string or null | `null` means the shift is still open |
+| `hours` (per record) | number or null | `null` for an open shift |
+| `is_corrected` | boolean | `true` if the record has an audit log. Always present, never omitted |
+| `generated_at` | string | SAST, same format |
 
-`index.php?api=dashboard&preview=1` from `127.0.0.1` or `::1` returns the sample
-payload above without requiring a session or database connection. This is for
-UI development only; remote clients cannot enable it.
+## Notes on calculations (pending Vuvu's confirmation)
+
+- `hours.today` and `hours.week`: whether the running time of an open shift is included is TBC with Vuvu.
+- Shifts crossing midnight: counting rule TBC with Vuvu.
+- Week start day: TBC with Vuvu.

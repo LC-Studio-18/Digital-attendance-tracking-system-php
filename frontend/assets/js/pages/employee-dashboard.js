@@ -122,15 +122,15 @@ function renderHoursSummary(hours) {
 
 // Helper: turns "2026-11-25 08:00:00" into "Wed, 25 Nov 2026"
 function formatRecordDate(dateTime) {
-  if (typeof dateTime !== "string") return "—";
+  if (typeof dateTime !== "string") return "ΓÇö";
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const parts = dateTime.split(" ")[0].split("-").map(Number);
   if (parts.length !== 3 || parts.some(function (part) { return !Number.isFinite(part); })) {
-    return "—";
+    return "ΓÇö";
   }
   const [year, month, day] = parts;
-  if (month < 1 || month > 12 || day < 1 || day > 31) return "—";
+  if (month < 1 || month > 12 || day < 1 || day > 31) return "ΓÇö";
   // Date.UTC avoids timezone surprises when working out the weekday
   const weekday = weekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
   return `${weekday}, ${day} ${months[month - 1]} ${year}`;
@@ -241,7 +241,7 @@ function renderGreeting(fullName, today) {
 
   document.getElementById("greeting").innerHTML = `
     <h1 class="pf-greeting__title">Good ${part}, ${escapeHtml(firstName)}.</h1>
-    <p class="pf-greeting__sub">Here’s your attendance overview for today.</p>
+    <p class="pf-greeting__sub">HereΓÇÖs your attendance overview for today.</p>
   `;
   document.getElementById("today-date").innerHTML = `
     ${icon("calendar", 20)}<span>${escapeHtml(dateText)}</span>
@@ -435,7 +435,7 @@ function renderFooter() {
           theteam@lcstudio.co.za<br>
           www.lcstudio.co.za
         </address>
-        <span class="pf-footer__small">Employee access only · LC Attends System</span>
+        <span class="pf-footer__small">Employee access only ┬╖ LC Attends System</span>
       </div>
     </div>
   `;
@@ -492,22 +492,322 @@ window.DashboardUI = {
   }
 };
 
-// ---------- Demo data for dashboard.php ----------
-if (!window.DASHBOARD_MANUAL_RENDER) {
-  window.DashboardUI.render({
-    fullName: "Phelisa Fani",
-    today: new Date(),
-    status: "IN",
-    clockInDisplay: "09:15 AM",
-    clockInDateDisplay: "Today, 24 Mar 2025",
-    clockOutDisplay: null,
-    lastUpdatedDisplay: "24 Mar 2025, 09:15 AM",
+/* ---------- Employee dashboard controller ---------- */
+/* Loads GET dashboard.php?api=dashboard and renders the JSON above. */
+
+(function () {
+  'use strict';
+
+  var configEl = document.getElementById('dashboard-config');
+  var config = {};
+
+  if (configEl) {
+    try {
+      config = JSON.parse(configEl.textContent || '{}');
+    } catch (error) {
+      config = {};
+    }
+  }
+
+  var PREVIEW = config.preview === true;
+  var ENDPOINT = config.endpoint || 'dashboard.php?api=dashboard';
+  var DEBUG = config.debug === true;
+  var TIMEOUT_MS = Number(config.timeoutMs) || 10000;
+  var REFRESH_INTERVAL_MS = Number(config.refreshIntervalMs) || 30000;
+  var STAFF_NAME = config.staffName || 'Staff Member';
+  var REFRESH_EVENTS = Array.isArray(config.refreshEvents)
+    ? config.refreshEvents
+    : ['attendance:clock-updated', 'attendance:clock-success', 'attendance:clocked-in', 'attendance:clocked-out'];
+
+  // Sample data for local UI development and as a safe fallback.
+  var DUMMY_DATA = {
+    staff: { first_name: 'Test', last_name: 'Staff' },
+    status: 'IN',
     hours: { today: 4.5, week: 22.25 },
-    records: [
-      { record_id: 4, clock_in: "2026-11-24 09:15:00", clock_out: null, hours: null, is_corrected: false, status: "Late" },
-      { record_id: 3, clock_in: "2026-11-23 08:30:00", clock_out: "2026-11-23 16:30:00", hours: 8, is_corrected: true, status: "Present" },
-      { record_id: 2, clock_in: "2026-11-22 08:25:00", clock_out: "2026-11-22 16:30:00", hours: 8.08, is_corrected: false, status: "Present" },
-      { record_id: 1, clock_in: "2026-11-21 09:10:00", clock_out: "2026-11-21 16:30:00", hours: 7.33, is_corrected: false, status: "Late" }
-    ]
+    days_present: 18,
+    attendance_rate: 90.0,
+    week_days_present: 5,
+    week_working_days: 5,
+    week_attendance_rate: 100.0,
+    chart: {
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      hours: [4.5, 6.0, 5.25, 7.5, 4.0, 0.0, 0.0]
+    },
+    recent_records: [
+      { record_id: 4, clock_in: '2026-11-25 08:00:00', clock_out: null, hours: null, is_corrected: false, attendance_status: 'Present' },
+      { record_id: 3, clock_in: '2026-11-24 08:15:00', clock_out: '2026-11-24 16:30:00', hours: 8.25, is_corrected: true, attendance_status: 'Late' },
+      { record_id: 2, clock_in: '2026-11-23 07:55:00', clock_out: '2026-11-23 16:30:00', hours: 8.58, is_corrected: false, attendance_status: 'Present' }
+    ],
+    generated_at: '2026-11-25 12:30:00'
+  };
+
+  var dashboard = document.getElementById('dashboard');
+  var contentEl = document.getElementById('dashboard-content');
+  var lastUpdatedEl = document.getElementById('last-updated');
+  var loadingEl = document.getElementById('dashboard-loading');
+  var loadingMessageEl = document.getElementById('dashboard-loading-message');
+  var errorEl = document.getElementById('dashboard-error');
+  var errorMessageEl = document.getElementById('dashboard-error-message');
+  var retryBtn = document.getElementById('dashboard-retry');
+
+  var lastData = null;
+  var activeController = null;
+  var refreshTimer = null;
+  var retryHandler = null;
+
+  if (!window.SharedFeedback || typeof window.SharedFeedback.showLoading !== 'function') {
+    window.SharedFeedback = {
+      onRetry: function (handler) { retryHandler = handler; },
+      showLoading: function (message) {
+        if (loadingEl) loadingEl.hidden = false;
+        if (errorEl) errorEl.hidden = true;
+        if (message && loadingMessageEl) loadingMessageEl.textContent = message;
+      },
+      showError: function (message) {
+        if (loadingEl) loadingEl.hidden = true;
+        if (errorEl) errorEl.hidden = false;
+        if (errorMessageEl) errorMessageEl.textContent = message || 'Something went wrong.';
+      },
+      hide: function () {
+        if (loadingEl) loadingEl.hidden = true;
+        if (errorEl) errorEl.hidden = true;
+      }
+    };
+  }
+
+  var feedback = window.SharedFeedback;
+
+  if (retryBtn) {
+    retryBtn.addEventListener('click', function () {
+      if (typeof retryHandler === 'function') retryHandler();
+    });
+  }
+  feedback.onRetry(function () { loadDashboard(); });
+
+  function apiErrorMessage(body, fallback) {
+    if (typeof body === 'string' && body !== '') return body;
+    if (body && typeof body === 'object') {
+      if (typeof body.error === 'string' && body.error !== '') return body.error;
+      if (body.error && typeof body.error.message === 'string' && body.error.message !== '') {
+        return body.error.message;
+      }
+      if (typeof body.message === 'string' && body.message !== '') return body.message;
+    }
+    return fallback || 'Something went wrong.';
+  }
+
+  function firstClock(records, field) {
+    for (var i = 0; i < records.length; i += 1) {
+      if (records[i] && records[i][field]) return records[i][field];
+    }
+    return null;
+  }
+
+  // Maps the employee dashboard JSON to the shape used by the renderer.
+  function normalise(raw) {
+    var data = raw && typeof raw === 'object' ? raw : {};
+    var hours = data.hours || {};
+    var records = Array.isArray(data.recent_records)
+      ? data.recent_records
+      : (Array.isArray(data.records) ? data.records : []);
+    var status = String(data.status || '').toUpperCase() === 'IN' ? 'IN' : 'OUT';
+    var chart = data.chart || {};
+    var chartPoints = [];
+
+    // The API sends { labels: [], hours: [] }; the renderer expects
+    // [{ label, value }]. Accept both shapes so older mocks still work.
+    if (Array.isArray(chart)) {
+      chartPoints = chart.filter(function (point) {
+        return point && point.label !== undefined;
+      }).map(function (point) {
+        return { label: String(point.label), value: Number(point.value) || 0 };
+      });
+    } else if (Array.isArray(chart.labels) && Array.isArray(chart.hours)) {
+      chartPoints = chart.labels.map(function (label, index) {
+        return { label: String(label), value: Number(chart.hours[index]) || 0 };
+      });
+    }
+
+    var staff = data.staff || {};
+    var staffName = [staff.first_name, staff.last_name]
+      .filter(function (part) { return Boolean(part); })
+      .join(' ')
+      .trim();
+
+    return {
+      status: status,
+      hours: {
+        today: Number(hours.today) || 0,
+        week: Number(hours.week) || 0
+      },
+      records: records.slice(0, 10).map(function (record) {
+        var copy = Object.assign({}, record);
+        copy.status = record.attendance_status || record.status || '';
+        return copy;
+      }),
+      clockInAt: firstClock(records, 'clock_in'),
+      clockOutAt: firstClock(records, 'clock_out'),
+      generatedAt: data.generated_at || data.generatedAt || null,
+      chart: chartPoints,
+      staffName: staffName,
+      daysPresent: data.week_days_present != null ? Number(data.week_days_present) : null,
+      workingDays: data.week_working_days != null ? Number(data.week_working_days) : null,
+      attendanceRate: data.week_attendance_rate != null ? Number(data.week_attendance_rate) : null
+    };
+  }
+
+  function formatDateTime(value) {
+    if (typeof value !== 'string') return '';
+    return formatRecordDate(value) + ', ' + formatRecordTime(value);
+  }
+
+  function setState(state, message) {
+    if (dashboard) dashboard.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+
+    if (state === 'loading') {
+      feedback.showLoading(message);
+    } else if (state === 'error') {
+      feedback.showError(message);
+    } else {
+      feedback.hide();
+    }
+  }
+
+  function showDashboard(data, isSample) {
+    lastData = data;
+
+    if (!window.DashboardUI || typeof window.DashboardUI.render !== 'function') {
+      setState('error', 'The dashboard renderer is unavailable.');
+      return;
+    }
+
+    window.DashboardUI.render({
+      fullName: data.staffName || STAFF_NAME,
+      today: new Date(),
+      status: data.status,
+      clockInDisplay: data.clockInDisplay || (data.clockInAt ? formatRecordTime(data.clockInAt) : '--:--'),
+      clockInDateDisplay: data.clockInDateDisplay || (data.clockInAt ? formatRecordDate(data.clockInAt) : ''),
+      clockOutDisplay: data.clockOutDisplay || (data.clockOutAt ? formatRecordTime(data.clockOutAt) : null),
+      lastUpdatedDisplay: data.lastUpdatedDisplay || (data.generatedAt ? formatDateTime(data.generatedAt) : 'just now'),
+      hours: data.hours,
+      records: data.records,
+      chart: data.chart,
+      daysPresent: data.daysPresent,
+      workingDays: data.workingDays,
+      attendanceRate: data.attendanceRate
+    });
+
+    if (contentEl) contentEl.hidden = false;
+    setState('ready');
+
+    if (isSample && lastUpdatedEl) {
+      lastUpdatedEl.textContent += ' (sample data)';
+    }
+
+    var footer = document.getElementById('site-footer');
+    if (footer) footer.hidden = false;
+  }
+
+  function loadDashboard() {
+    if (PREVIEW) {
+      showDashboard(normalise(DUMMY_DATA), true);
+      return Promise.resolve(lastData);
+    }
+
+    if (activeController) activeController.abort();
+
+    var controller = new AbortController();
+    var timedOut = false;
+    activeController = controller;
+
+    var timer = window.setTimeout(function () {
+      timedOut = true;
+      controller.abort();
+    }, TIMEOUT_MS);
+
+    if (contentEl) contentEl.hidden = true;
+    setState('loading', 'Loading attendance dataâ€¦');
+
+    return fetch(ENDPOINT, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: controller.signal
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          var status = response.status;
+          return response.json().catch(function () { return null; }).then(function (body) {
+            var error = new Error(apiErrorMessage(body, 'HTTP ' + status));
+            error.useFallback = status === 404 || status === 501;
+            throw error;
+          });
+        }
+        return response.json();
+      })
+      .then(function (json) {
+        if (!json || typeof json !== 'object') {
+          var error = new Error('Invalid dashboard response');
+          error.useFallback = true;
+          throw error;
+        }
+        if (json.error) {
+          throw new Error(apiErrorMessage(json, 'Could not load dashboard data.'));
+        }
+
+        showDashboard(normalise(json), false);
+        return lastData;
+      })
+      .catch(function (error) {
+        if (controller.signal.aborted && !timedOut) return null;
+
+        if (error && error.useFallback) {
+          showDashboard(normalise(DUMMY_DATA), true);
+          return lastData;
+        }
+
+        var message = timedOut
+          ? 'The request timed out. Please try again.'
+          : (error && error.message ? error.message : 'Could not load dashboard data.');
+
+        setState('error', DEBUG ? message : 'Could not load dashboard data. Please try again.');
+        return null;
+      })
+      .then(function (result) {
+        window.clearTimeout(timer);
+        if (activeController === controller) activeController = null;
+        return result;
+      });
+  }
+
+  function scheduleRefresh() {
+    window.clearTimeout(refreshTimer);
+    refreshTimer = window.setTimeout(loadDashboard, 150);
+  }
+
+  REFRESH_EVENTS.forEach(function (eventName) {
+    window.addEventListener(eventName, scheduleRefresh);
   });
-}
+
+  window.addEventListener('storage', function (event) {
+    if (event.key && REFRESH_EVENTS.indexOf(event.key) !== -1) scheduleRefresh();
+  });
+
+  // Live refresh while the tab is visible.
+  window.setInterval(function () {
+    if (!PREVIEW && !document.hidden && !activeController) loadDashboard();
+  }, REFRESH_INTERVAL_MS);
+
+  document.addEventListener('visibilitychange', function () {
+    if (!PREVIEW && !document.hidden) loadDashboard();
+  });
+
+  window.EmployeeDashboard = {
+    refresh: loadDashboard,
+    eventNames: REFRESH_EVENTS,
+    get data() { return lastData; }
+  };
+
+  loadDashboard();
+}());
