@@ -122,15 +122,15 @@ function renderHoursSummary(hours) {
 
 // Helper: turns "2026-11-25 08:00:00" into "Wed, 25 Nov 2026"
 function formatRecordDate(dateTime) {
-  if (typeof dateTime !== "string") return "ΓÇö";
+  if (typeof dateTime !== "string") return "--";
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const parts = dateTime.split(" ")[0].split("-").map(Number);
   if (parts.length !== 3 || parts.some(function (part) { return !Number.isFinite(part); })) {
-    return "ΓÇö";
+    return "--";
   }
   const [year, month, day] = parts;
-  if (month < 1 || month > 12 || day < 1 || day > 31) return "ΓÇö";
+  if (month < 1 || month > 12 || day < 1 || day > 31) return "--";
   // Date.UTC avoids timezone surprises when working out the weekday
   const weekday = weekdays[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
   return `${weekday}, ${day} ${months[month - 1]} ${year}`;
@@ -241,7 +241,7 @@ function renderGreeting(fullName, today) {
 
   document.getElementById("greeting").innerHTML = `
     <h1 class="pf-greeting__title">Good ${part}, ${escapeHtml(firstName)}.</h1>
-    <p class="pf-greeting__sub">HereΓÇÖs your attendance overview for today.</p>
+    <p class="pf-greeting__sub">Here's your attendance overview for today.</p>
   `;
   document.getElementById("today-date").innerHTML = `
     ${icon("calendar", 20)}<span>${escapeHtml(dateText)}</span>
@@ -726,7 +726,7 @@ window.DashboardUI = {
     }, TIMEOUT_MS);
 
     if (contentEl) contentEl.hidden = true;
-    setState('loading', 'Loading attendance dataâ€¦');
+    setState('loading', 'Loading attendance data...');
 
     return fetch(ENDPOINT, {
       method: 'GET',
