@@ -18,3 +18,5 @@ ADD COLUMN site_id    INT UNSIGNED NULL AFTER staff_id,
 ADD COLUMN qr_code_id INT UNSIGNED NULL AFTER site_id,
 ADD COLUMN method     VARCHAR(20)  NOT NULL DEFAULT 'MANUAL' AFTER qr_code_id,
 ADD INDEX idx_attendance_qr_lookup (staff_id, clock_out, method);
+
+

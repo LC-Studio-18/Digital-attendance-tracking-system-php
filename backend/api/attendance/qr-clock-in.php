@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../services/QrClockInService.php';
+require_once __DIR__ . '/../../services/qr-clock-in-service.php';
 
 header('Content-Type: application/json; charset=utf-8');
 

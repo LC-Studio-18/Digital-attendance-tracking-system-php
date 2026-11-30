@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/QrTokenService.php';
+require_once __DIR__ . '/qr-token-service.php';
 
 /**
  * Orchestrates QR clock-in flow using injectable session, token lookup,
