@@ -483,6 +483,26 @@ header('Cache-Control: no-store');
                     : '';
             }
 
+            // APIs in this repo use both { error: "text" } and
+            // { error: { code, message } }. Never print the raw object.
+            function apiErrorMessage(body, fallback) {
+                if (typeof body === 'string' && body !== '') {
+                    return body;
+                }
+                if (body && typeof body === 'object') {
+                    if (typeof body.error === 'string' && body.error !== '') {
+                        return body.error;
+                    }
+                    if (body.error && typeof body.error.message === 'string' && body.error.message !== '') {
+                        return body.error.message;
+                    }
+                    if (typeof body.message === 'string' && body.message !== '') {
+                        return body.message;
+                    }
+                }
+                return fallback || 'Something went wrong.';
+            }
+
             function firstClock(records, field) {
                 for (var i = 0; i < records.length; i += 1) {
                     if (records[i] && records[i][field]) {
@@ -769,7 +789,7 @@ header('Cache-Control: no-store');
                         if (!response.ok) {
                             var status = response.status;
                             return response.json().catch(function () { return null; }).then(function (body) {
-                                var error = new Error(body && body.error ? body.error : 'HTTP ' + status);
+                                var error = new Error(apiErrorMessage(body, 'HTTP ' + status));
                                 error.useFallback = status === 404 || status === 501;
                                 throw error;
                             });
@@ -783,7 +803,7 @@ header('Cache-Control: no-store');
                             throw error;
                         }
                         if (json.error) {
-                            throw new Error(json.error);
+                            throw new Error(apiErrorMessage(json, 'Could not load dashboard data.'));
                         }
 
                         showDashboard(normalise(json), false);
@@ -863,7 +883,7 @@ header('Cache-Control: no-store');
                             return response.json().catch(function () { return {}; })
                                 .then(function (body) {
                                     if (!response.ok) {
-                                        throw new Error(body.error || body.message || ('HTTP ' + response.status));
+                                        throw new Error(apiErrorMessage(body, 'HTTP ' + response.status));
                                     }
                                     return body;
                                 });
