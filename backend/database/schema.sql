@@ -25,6 +25,21 @@ CREATE TABLE IF NOT EXISTS staff (
   CONSTRAINT uq_staff_email           UNIQUE (email)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  token_id    BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  staff_id    INT UNSIGNED NOT NULL,
+  token_hash  CHAR(64) NOT NULL,
+  expires_at  DATETIME NOT NULL,
+  used_at     DATETIME NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT uq_password_reset_tokens_hash UNIQUE (token_hash),
+  CONSTRAINT fk_password_reset_tokens_staff
+    FOREIGN KEY (staff_id) REFERENCES staff (staff_id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  INDEX idx_password_reset_tokens_staff_expiry (staff_id, expires_at),
+  INDEX idx_password_reset_tokens_expiry (expires_at)
+) ENGINE=InnoDB;
+
 -- clock_out IS NULL means the shift is still open (status = IN)
 CREATE TABLE IF NOT EXISTS attendance (
   record_id   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -62,24 +77,3 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   INDEX idx_audit_record     (record_id),
   INDEX idx_audit_changed_by (changed_by)
 ) ENGINE=InnoDB;
-
-ALTER TABLE `attendance_db`.`audit_logs` 
-DROP FOREIGN KEY `fk_audit_attendance`,
-DROP FOREIGN KEY `fk_audit_changed_by`;
-ALTER TABLE `attendance_db`.`audit_logs` 
-CHANGE COLUMN `changed_at` `modified_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `new_clock_out`,
-CHANGE COLUMN `audit_id` `id` INT UNSIGNED NOT NULL AUTO_INCREMENT ,
-CHANGE COLUMN `record_id` `attendance_id` INT UNSIGNED NOT NULL ,
-CHANGE COLUMN `changed_by` `admin_id` INT UNSIGNED NOT NULL ,
-CHANGE COLUMN `reason` `reason_modified` VARCHAR(800) NOT NULL ;
-ALTER TABLE `attendance_db`.`audit_logs` 
-ADD CONSTRAINT `fk_audit_attendance`
-  FOREIGN KEY (`attendance_id`)
-  REFERENCES `attendance_db`.`attendance` (`record_id`)
-  ON DELETE CASCADE
-  ON UPDATE CASCADE,
-ADD CONSTRAINT `fk_audit_changed_by`
-  FOREIGN KEY (`admin_id`)
-  REFERENCES `attendance_db`.`staff` (`staff_id`)
-  ON DELETE RESTRICT
-  ON UPDATE CASCADE;
