@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/AttendanceModel.php';
-
-session_start();
 
 function respond(int $status, array $body): never
 {
@@ -15,13 +14,14 @@ function respond(int $status, array $body): never
     exit;
 }
 
-// TEMP STAND-IN (S2-05 / S2-06 not finished): replace with the shared "logged in" check.
-$staffId = (int) ($_SESSION['staff_id'] ?? 0);
-
-// TEMP STAND-IN (S2-13B not finished): replace with the standard error format.
-if ($staffId <= 0) {
-    respond(401, ['success' => false, 'error' => ['code' => 'UNAUTHENTICATED', 'message' => 'You must be logged in to clock out.']]);
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
+    respond(405, ['success' => false, 'error' => ['code' => 'METHOD_NOT_ALLOWED', 'message' => 'Use POST to clock out.']]);
 }
+
+// Shared login check (S2-05 / S2-06): starts the session and returns 401 if not logged in.
+requireLogin();
+$staffId = (int) $_SESSION['staff_id'];
 
 // The server decides the clock-out time, never the client.
 $now = new DateTimeImmutable('now', new DateTimeZone('Africa/Johannesburg'));

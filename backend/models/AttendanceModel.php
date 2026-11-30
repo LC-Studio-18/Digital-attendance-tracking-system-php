@@ -30,18 +30,24 @@ final class AttendanceModel
 
         $clockOut = $now->format('Y-m-d H:i:s');
         $clockIn = new DateTimeImmutable($active['clock_in'], $now->getTimezone());
-        $duration = $now->getTimestamp() - $clockIn->getTimestamp();
+        $duration = max(0, $now->getTimestamp() - $clockIn->getTimestamp());
 
-        $update = $this->pdo->prepare(
+                $update = $this->pdo->prepare(
             'UPDATE attendance
              SET clock_out = :clock_out, duration_seconds = :duration
-             WHERE record_id = :record_id'
+             WHERE record_id = :record_id AND clock_out IS NULL'
         );
+        
         $update->execute([
             'clock_out' => $clockOut,
             'duration'  => $duration,
             'record_id' => $active['record_id'],
         ]);
+
+        // Another request closed this session between our SELECT and UPDATE.
+        if ($update->rowCount() === 0) {
+            return null;
+        }
 
         return [
             'record_id'        => (int) $active['record_id'],

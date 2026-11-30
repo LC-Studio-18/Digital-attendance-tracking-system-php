@@ -29,7 +29,7 @@ foreach (['schema.sql', 's2-09b_add_duration_seconds.sql'] as $file) {
     $pdo->exec(str_replace('attendance_db', 'attendance_test', file_get_contents(__DIR__ . '/../database/' . $file)));
 }
 $pdo->exec("INSERT INTO staff (employee_number, first_name, last_name, email, password_hash)
-            VALUES ('T1', 'A', 'One', 'a@test.local', 'x'), ('T2', 'B', 'Two', 'b@test.local', 'x')");
+            VALUES ('T1', 'A', 'One', 'a@test.local', 'x'), ('T2', 'B', 'Two', 'b@test.local', 'x'), ('T3', 'C', 'Three', 'c@test.local', 'x')");
 
 $failed = 0;
 function check(string $label, bool $ok): void
@@ -57,9 +57,37 @@ check('duplicate clock-out leaves the record unchanged', $row['clock_out'] === '
 // Missing active session (staff 2 never clocked in)
 check('user with no clock-in returns null', $model->clockOut(2, $now) === null);
 
-// Unauthorized: run the real controller with no logged-in session
-$output = (string) shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/../backend/controllers/clock-out.php') . ' 2>&1');
-check('no login returns UNAUTHENTICATED (401)', str_contains($output, '"code":"UNAUTHENTICATED"'));
+
+// Race: another request closes the session between our SELECT and UPDATE
+class RacingPDO extends PDO
+{
+    public function prepare(string $query, array $options = []): PDOStatement|false
+    {
+        if (str_starts_with($query, 'UPDATE attendance')) {
+            $this->exec("UPDATE attendance SET clock_out = '2026-11-26 16:00:00', duration_seconds = 1 WHERE staff_id = 3");
+        }
+        return parent::prepare($query, $options);
+    }
+}
+$pdo->exec("INSERT INTO attendance (staff_id, clock_in) VALUES (3, '2026-11-26 09:00:00')");
+$racing = new RacingPDO(
+    sprintf('mysql:host=%s;port=%d;dbname=attendance_test;charset=utf8mb4', getenv('TEST_DB_HOST') ?: '127.0.0.1', (int) (getenv('TEST_DB_PORT') ?: 3306)),
+    getenv('TEST_DB_USER') ?: 'root',
+    getenv('TEST_DB_PASS') ?: '',
+    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+);
+check('lost race returns null', (new AttendanceModel($racing))->clockOut(3, $now) === null);
+$row = $pdo->query('SELECT clock_out FROM attendance WHERE staff_id = 3')->fetch();
+check('lost race does not overwrite the winner', $row['clock_out'] === '2026-11-26 16:00:00');
+
+// Controller, run in a separate PHP process as an API request with no login
+function runController(string $method): string
+{
+    $code = '$_SERVER["REQUEST_METHOD"] = "' . $method . '"; $_SERVER["HTTP_ACCEPT"] = "application/json"; require ' . var_export(__DIR__ . '/../backend/controllers/clock-out.php', true) . ';';
+    return (string) shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code) . ' 2>&1');
+}
+check('POST without login returns 401', str_contains(runController('POST'), 'Unauthenticated'));
+check('GET returns 405', str_contains(runController('GET'), 'METHOD_NOT_ALLOWED'));
 
 $pdo->exec('DROP DATABASE attendance_test');
 echo PHP_EOL . ($failed === 0 ? 'All tests passed.' : "$failed test(s) FAILED.") . PHP_EOL;
