@@ -20,6 +20,7 @@ function requireLogin(): void
         !is_string($_SESSION['role']) ||
         trim($_SESSION['role']) === ''
     ) {
+        // Redirect users who are not logged in.
         redirectTo('/login.php');
     }
 }

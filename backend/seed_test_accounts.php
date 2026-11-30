@@ -8,6 +8,24 @@ if (PHP_SAPI !== 'cli') {
     exit('Access denied. This script can only be run from the command line.');
 }
 
+// Require an explicit non-production environment before loading the DB connection.
+$credentialsPath = __DIR__ . '/../config/credentials.php';
+if (!is_file($credentialsPath)) {
+    fwrite(STDERR, "Seeder refused: configure config/credentials.php with environment set to local or qa.\n");
+    exit(1);
+}
+
+$credentials = require $credentialsPath;
+if (
+    !is_array($credentials) ||
+    !isset($credentials['environment']) ||
+    !is_string($credentials['environment']) ||
+    !in_array($credentials['environment'], ['local', 'qa'], true)
+) {
+    fwrite(STDERR, "Seeder refused: credentials environment must be explicitly set to local or qa.\n");
+    exit(1);
+}
+
 // Load the shared database connection function.
 require_once __DIR__ . '/config/database.php';
 
