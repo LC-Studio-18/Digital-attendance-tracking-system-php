@@ -20,19 +20,22 @@ if (!$pdo instanceof PDO) {
 
 $accounts = [
   // active staff
-  ['email' => 'intern@lifechoices.test', 'password' => 'LCAttends2026!', 'role' => 'staff', 'is_active' => 1],
+  ['employee_number' => 'QA-TEST-001', 'first_name' => 'QA Intern', 'last_name' => 'Testaccount', 'email' => 'intern@lifechoices.test', 'password' => 'LCAttends2026!', 'role' => 'staff', 'is_active' => 1],
   // active admin
-  ['email' => 'admin@test.com', 'password' => 'Admin123!', 'role' => 'admin', 'is_active' => 1],
+  ['employee_number' => 'QA-TEST-002', 'first_name' => 'QA Admin', 'last_name' => 'Testaccount', 'email' => 'admin@test.com', 'password' => 'Admin123!', 'role' => 'admin', 'is_active' => 1],
   // deactivated
-  ['email' => 'deactivated@test.com', 'password' => 'Deactivated123!', 'role' => 'staff', 'is_active' => 0],
+  ['employee_number' => 'QA-TEST-003', 'first_name' => 'QA Deactivated', 'last_name' => 'Testaccount', 'email' => 'deactivated@test.com', 'password' => 'Deactivated123!', 'role' => 'staff', 'is_active' => 0],
 ];
 
-$sql = "INSERT INTO staff (email, password_hash, role, is_active) VALUES (:email, :password_hash, :role, :is_active) ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), role = VALUES(role), is_active = VALUES(is_active)";
+$sql = "INSERT INTO staff (employee_number, first_name, last_name, email, password_hash, role, is_active) VALUES (:employee_number, :first_name, :last_name, :email, :password_hash, :role, :is_active) ON DUPLICATE KEY UPDATE employee_number = VALUES(employee_number), first_name = VALUES(first_name), last_name = VALUES(last_name), password_hash = VALUES(password_hash), role = VALUES(role), is_active = VALUES(is_active)";
 
 $stmt = $pdo->prepare($sql);
 
 foreach ($accounts as $acc) {
   $stmt->execute([
+    ':employee_number' => $acc['employee_number'],
+    ':first_name' => $acc['first_name'],
+    ':last_name' => $acc['last_name'],
     ':email' => $acc['email'],
     ':password_hash' => password_hash($acc['password'], PASSWORD_DEFAULT),
 
