@@ -254,7 +254,7 @@ $email = trim((string)($_GET['email'] ?? ''));
         Enter your registered email address and choose a strong new password.
       </p>
 
-      <form id="resetPasswordForm" action="../backend/reset-password.php" method="POST" novalidate>
+      <form id="resetPasswordForm" action="./reset-password-submit.php" method="POST" novalidate>
         <div class="form-group">
           <label for="reset_email" class="recovery-label">Email address</label>
           <input
@@ -352,8 +352,6 @@ $email = trim((string)($_GET['email'] ?? ''));
           return;
         }
 
-        // Redirect back to login page upon frontend completion
-        window.location.href = './login.php?reset=success';
       });
     })();
   </script>
