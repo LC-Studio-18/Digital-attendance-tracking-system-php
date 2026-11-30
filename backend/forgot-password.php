@@ -61,7 +61,7 @@ try {
     }
 
     require_once $autoloadPath;
-    if (!class_exists(\PHPMailer\PHPMailer\PHPMailer::class)) {
+    if (!class_exists('PHPMailer\\PHPMailer\\PHPMailer')) {
         error_log('Password reset email dependency is unavailable.');
         $redirectWithGenericMessage();
     }
@@ -89,7 +89,8 @@ try {
         ':token_hash' => $tokenHash,
     ]);
 
-    $mailer = new \PHPMailer\PHPMailer\PHPMailer(true);
+    $mailerClass = 'PHPMailer\\PHPMailer\\PHPMailer';
+    $mailer = new $mailerClass(true);
     $mailer->isSMTP();
     $mailer->SMTPDebug = 0;
     $mailer->Host = trim((string)$smtp['host']);
@@ -98,8 +99,8 @@ try {
     $mailer->Password = (string)$smtp['password'];
     $mailer->Port = (int)$smtp['port'];
     $mailer->SMTPSecure = strtolower((string)$smtp['encryption']) === 'ssl'
-        ? \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS
-        : \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+           ? 'ssl'
+           : 'tls';
     $mailer->CharSet = 'UTF-8';
     $mailer->setFrom((string)$smtp['from_email'], (string)($smtp['from_name'] ?? 'LC Attends'));
     $mailer->addAddress($email);
