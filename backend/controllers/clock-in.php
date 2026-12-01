@@ -4,58 +4,92 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/AttendanceModel.php';
-
-session_start();
-
-function respond(int $status, array $body): never
-{
-    http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($body);
-    exit;
-}
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/error-handler.php';
+require_once __DIR__ . '/../includes/IdempotencyService.php';
 
 // Clock-in only accepts POST requests.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    respond(405, [
-        'success' => false,
-        'error' => [
-            'code' => 'METHOD_NOT_ALLOWED',
-            'message' => 'Only POST requests are allowed.'
-        ]
+    sendJsonError(
+        405,
+        'Only POST requests are allowed.',
+        'METHOD_NOT_ALLOWED'
+    );
+}
+
+// Verify that the employee is authenticated.
+requireLogin();
+
+// Get the authenticated employee's ID from the session.
+$staffId = (int) $_SESSION['staff_id'];
+
+// Read the JSON request body.
+$input = json_decode(file_get_contents('php://input'), true);
+
+// Extract the request token.
+$requestToken = is_array($input) && isset($input['request_token'])
+    && is_string($input['request_token'])
+        ? $input['request_token']
+        : null;
+
+// Connect to the database.
+$pdo = getDatabaseConnection();
+
+// Initialize the idempotency service.
+$idempotency = new IdempotencyService($pdo);
+
+// Check whether this request token has already been processed.
+$tokenCheck = $idempotency->inspectToken($staffId, $requestToken);
+
+// Return the original record if this is a retry.
+if ($tokenCheck['status'] === 'replay') {
+    sendIdempotencyResponse([
+        'ok' => true,
+        'replayed' => true,
+        'record' => $tokenCheck['record'],
+        'code' => 'CLOCK_ALREADY_RECORDED',
+        'message' => 'Attendance already recorded for this request.'
     ]);
 }
 
-
-// TEMP STAND-IN (S2-05 / S2-06 not finished): replace with the shared "logged in" check.
-$staffId = (int) ($_SESSION['staff_id'] ?? 0);
-
-// TEMP STAND-IN (S2-13B not finished): replace with the standard error format.
-if ($staffId <= 0) {
-    respond(401, [
-        'success' => false,
-        'error' => [
-            'code' => 'UNAUTHENTICATED',
-            'message' => 'You must be logged in to clock in.'
-        ]
+// Handle invalid tokens and tokens belonging to another employee.
+if (
+    $tokenCheck['status'] === 'invalid' ||
+    $tokenCheck['status'] === 'mismatch'
+) {
+    sendIdempotencyResponse([
+        'ok' => false,
+        'replayed' => false,
+        'record' => null,
+        'code' => $tokenCheck['code'],
+        'message' => $tokenCheck['message']
     ]);
 }
 
-// The server decides the clock-in time, never the client.
-$now = new DateTimeImmutable('now', new DateTimeZone('Africa/Johannesburg'));
+// Check whether the employee already has an active session.
+$model = new AttendanceModel($pdo);
+$activeSession = $model->getActiveSession($staffId);
 
-$record = (new AttendanceModel(getDatabaseConnection()))->clockIn($staffId, $now);
-
-// An active session already exists.
-if ($record === null) {
-    respond(409, [
-        'success' => false,
-        'error' => [
-            'code' => 'ALREADY_CLOCKED_IN',
-            'message' => 'You already have an active clock-in session.'
-        ]
-    ]);
+if ($activeSession !== null) {
+    sendJsonError(
+        409,
+        'You already have an active clock-in session.',
+        'ALREADY_CLOCKED_IN'
+    );
 }
 
-respond(201, ['success' => true, 'data' => $record]);
+// The server determines the clock-in time.
+$now = new DateTimeImmutable(
+    'now',
+    new DateTimeZone('Africa/Johannesburg')
+);
 
+// Create the attendance record using the idempotency service.
+$result = $idempotency->createAttendanceWithToken(
+    $staffId,
+    $requestToken,
+    $now->format('Y-m-d H:i:s')
+);
+
+// Return the standard API response.
+sendIdempotencyResponse($result);
