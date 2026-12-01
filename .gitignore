@@ -17,3 +17,7 @@ storage/logs/*
 .DS_Store
 Thumbs.db
 **/credentials.php
+
+# Ignore generated database backups
+backend/backups/*.sql.gz
+!backend/backups/.gitkeep
