@@ -174,21 +174,28 @@
   // Returns "IN" or "OUT", or throws a user-friendly Error.
   async function loadStatus() {
     const data = await requestJson(STATUS_ENDPOINT);
-
+    if (data.status !== "IN" && data.status !== "OUT") {
+      throw fail("We could not read your attendance status.");
+    }
     return data.status;
   }
 
-  // The request run by Team 6's action runner. The clock-out API takes no token or body.
-  async function sendClockOut() {
+  // The request run by Team 6's action runner. The runner supplies the token.
+  async function sendClockOut({ token }) {
     state.busy = true;
     render();
 
     try {
-      const data = await requestJson(CLOCK_OUT_ENDPOINT, { method: "POST" });
+        const data = await requestJson(CLOCK_OUT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ request_token: token }),
+      });
 
-      state.clockedOutAt = parseServerTime(data.clock_out);
-      state.durationSeconds = Number.isFinite(Number(data.duration_seconds))
-        ? Number(data.duration_seconds)
+       const record = data.record || data;
+      state.clockedOutAt = parseServerTime(record.clock_out);
+      state.durationSeconds = Number.isFinite(Number(record.duration_seconds))
+        ? Number(record.duration_seconds)
         : null;
       state.view = "clockedOut";
     } catch (error) {

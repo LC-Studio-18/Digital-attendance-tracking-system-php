@@ -54,8 +54,8 @@ $employeeName = htmlspecialchars((string) $statement->fetchColumn(), ENT_QUOTES,
                  <span class="success-tick" aria-hidden="true">✓</span>
                  <div id="success-box"></div>
                  <p>Thank you for your time</p>
-+                <p><time id="clock-out-time"></time></p>
-+                <p class="shift-duration">Shift duration: <span id="shift-duration"></span></p>
+                <p><time id="clock-out-time"></time></p>
+                <p class="shift-duration">Shift duration: <span id="shift-duration"></span></p>
              </section>
  
               <a id="dashboard-link" class="dashboard-link" href="index.php" hidden>Back to Dashboard</a>
