@@ -6,12 +6,22 @@ declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 
+
 // Admin roles sub task
 
-require_once__DIR__.'/../includes/session.php'; //Start user session
+// Start the user session
+require_once __DIR__ . '/../includes/session.php';
 startSession();
 
-if (!isset($_SESSION['staff_id'], $_SESSION['role'])){
+
+// Admin roles sub task
+
+// Start the user session
+require_once __DIR__ . '/../includes/session.php';
+startSession();
+
+// Check whether the user is logged in
+if (!isset($_SESSION['staff_id'], $_SESSION['role'])) {
     http_response_code(401);
 
     echo json_encode([
@@ -20,19 +30,20 @@ if (!isset($_SESSION['staff_id'], $_SESSION['role'])){
     ]);
 
     exit;
-
-    //Check whether a user is administrator
-
-    if(!isset($_SESSION['role'] !== 'admin')) {
-        http_response_code(403);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Admin access required'
-        ]);
-        
-    }
 }
+
+// Check whether the user is an administrator
+if ($_SESSION['role'] !== 'admin') {
+    http_response_code(403);
+
+    echo json_encode([
+        'success' => false,
+        'message' => 'Admin access required'
+    ]);
+
+    exit;
+}
+
 
 
 require_once __DIR__ . '/../config/database.php';
