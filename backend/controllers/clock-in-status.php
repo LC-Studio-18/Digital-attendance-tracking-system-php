@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/AttendanceModel.php';
+require_once __DIR__ . '/../includes/functions.php';
 
-session_start();
+
 
 function respond(int $status, array $body): never
 {
@@ -26,19 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     ]);
 }
 
-// TEMP STAND-IN (S2-05 / S2-06 not finished): replace with shared logged-in check.
-$staffId = (int) ($_SESSION['staff_id'] ?? 0);
+requireLogin();
 
-// TEMP STAND-IN (S2-13B not finished): replace with standard error format.
-if ($staffId <= 0) {
-    respond(401, [
-        'success' => false,
-        'error' => [
-            'code' => 'UNAUTHENTICATED',
-            'message' => 'You must be logged in to check your attendance status.'
-        ]
-    ]);
-}
+// Get the authenticated employee's ID from the session.
+$staffId = (int) $_SESSION['staff_id'];
 
 // Retrieve the employee's active attendance record.
 $model = new AttendanceModel(getDatabaseConnection());
