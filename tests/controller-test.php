@@ -2,12 +2,8 @@
 
 declare(strict_types=1);
 
-// session_start();
-// $_SESSION['staff_id'] = 4;
-
-// // Close the session so the controller can start it again.
-// session_write_close();
-
 $_SERVER['REQUEST_METHOD'] = 'POST';
+$_SERVER['REQUEST_URI'] = '/backend/api/clock-in';
+$_SERVER['HTTP_ACCEPT'] = 'application/json';
 
-require __DIR__ . '/../backend/controllers/clock-in-status.php';
+require __DIR__ . '/../backend/controllers/clock-in.php';
