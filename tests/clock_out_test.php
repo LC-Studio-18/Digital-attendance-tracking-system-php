@@ -94,7 +94,7 @@ check('lost race does not overwrite the winner', fetchRecord($pdo, $id)['clock_o
 echo PHP_EOL . 'Endpoint tests' . PHP_EOL;
 
 $root = sys_get_temp_dir() . '/s2-09b-' . bin2hex(random_bytes(4));
-foreach (['backend/api', 'backend/controllers', 'backend/models', 'backend/includes', 'backend/config', 'config', 'sessions'] as $dir) {
+foreach (['backend/api', 'backend/controllers', 'backend/models', 'backend/includes', 'backend/config', 'config'] as $dir) {
     mkdir("$root/$dir", 0700, true);
 }
 foreach (['api/clock-out.php', 'controllers/clock-out.php', 'models/AttendanceModel.php', 'includes/error-handler.php', 'includes/functions.php', 'includes/session.php', 'config/config.php', 'config/database.php'] as $file) {
@@ -108,7 +108,7 @@ file_put_contents("$root/config/credentials.php", '<?php return ' . var_export([
 file_put_contents("$root/backend/test-login.php", '<?php require __DIR__ . "/includes/session.php"; startAuthenticatedSession(["staff_id" => (int) $_GET["id"], "role" => "staff"]);');
 
 $server = proc_open(
-    [PHP_BINARY, '-d', "session.save_path=$root/sessions", '-S', "127.0.0.1:$httpPort", '-t', "$root/backend"],
+    [PHP_BINARY, '-S', "127.0.0.1:$httpPort", '-t', "$root/backend"],
     [1 => ['file', "$root/server.log", 'a'], 2 => ['file', "$root/server.log", 'a']],
     $pipes
 );
@@ -193,6 +193,10 @@ try {
 } finally {
     proc_terminate($server);
     proc_close($server);
+    if ($failed > 0) {
+        // Show PHP's errors before the temporary folder is deleted.
+        echo PHP_EOL . 'Test server log (last 20 lines):' . PHP_EOL . implode('', array_slice(file("$root/server.log") ?: [], -20));
+    }
     $items = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
     foreach ($items as $item) {
         $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
