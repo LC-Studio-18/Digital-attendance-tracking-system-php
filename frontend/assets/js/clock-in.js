@@ -1,8 +1,7 @@
 (() => {
-  // TEMP stand-ins for S2-08B. When the real backend is ready, use:
-  //   '../backend/controllers/clock-in.php' and '../backend/controllers/clock-in-status.php'
-  const CLOCK_IN_ENDPOINT = "temp/clock-in.temp.php";
-  const STATUS_ENDPOINT = "temp/clock-in-status.temp.php";
+
+  const CLOCK_IN_ENDPOINT = "clock-in-submit.php";
+  const STATUS_ENDPOINT = "clock-in-status.php";
   const TIME_ZONE = "Africa/Johannesburg";
   const REQUEST_TIMEOUT = 15000;
 
@@ -246,7 +245,6 @@
     }
   }
 
-  button.addEventListener("click", clockIn);
   button.addEventListener("click", () => {
     state.view = "confirming";
     render();

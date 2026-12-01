@@ -22,12 +22,13 @@ $employeeName = htmlspecialchars((string) $statement->fetchColumn(), ENT_QUOTES,
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/layout.css">
     <link rel="stylesheet" href="assets/css/component.css">
+    <link rel="stylesheet" href="assets/css/pages/clock-in.css">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/header.php'; ?>
 
     <main class="clock-page">
-        d<!-- Used by both the "Checking Status" and "Clocked In" screens -->
+        <!-- Used by both the "Checking Status" and "Clocked In" screens -->
          <div id="split-view" class="split-view">
              <section class="hero">
                  <h1 class="hero-greeting js-greeting">Good day!</h1>
@@ -66,12 +67,12 @@ $employeeName = htmlspecialchars((string) $statement->fetchColumn(), ENT_QUOTES,
                 </svg>
                 <div class="welcome-copy">
                     <p class="greeting js-greeting">Good day!</p>
-+                   <h1>Welcome, <span><?php echo $employeeName; ?></span></h1>
+                   <h1>Welcome, <span><?php echo $employeeName; ?></span></h1>
                     <p class="date-line" id="date-line"></p>
                 </div>
             </div>
 
-            <div class="status-panel" aria-hidden="true"></div>
+            <!-- Status card: owned by another team -->
         </section>
 
         <section class="clock-action" aria-label="Clock-in control">
