@@ -104,6 +104,21 @@ $assetBase = rtrim(BASE_URL, '/');
                 <!-- Feedback is written with textContent by JavaScript, so a
                      scanned code is never injected as HTML. -->
                 <p class="qr-checkin-result" data-checkin-result data-state="idle" role="status" aria-live="polite" hidden></p>
+
+                <!-- Confirmed check-ins get a stronger, structured confirmation
+                     than a text-only status line: the title comes from the API
+                     when supplied, and the server timestamp is shown separately. -->
+                <section class="qr-checkin-confirmation" data-checkin-confirmation data-state="success" role="status" aria-live="polite" hidden>
+                    <span class="qr-checkin-confirmation__icon" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" width="20" height="20" focusable="false">
+                            <path d="M4.5 10.5l3.4 3.4 7.6-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                    </span>
+                    <div class="qr-checkin-confirmation__body">
+                        <h3 class="qr-checkin-confirmation__title" data-checkin-confirmation-title>You're clocked in</h3>
+                        <p class="qr-checkin-confirmation__detail" data-checkin-confirmation-detail hidden></p>
+                    </div>
+                </section>
             </section>
         </section>
 

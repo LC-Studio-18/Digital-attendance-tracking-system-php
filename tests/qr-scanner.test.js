@@ -105,6 +105,34 @@ test('stop() releases camera tracks and cancels pending frames', async () => {
     assert.equal(harness.frames.pending(), 0);
 });
 
+test('stopping during permission releases the late camera stream', async () => {
+    let resolvePermission;
+    let permissionRequested;
+    const requested = new Promise((resolve) => { permissionRequested = resolve; });
+
+    const harness = createScannerHarness({
+        getUserMedia: () => {
+            permissionRequested();
+            return new Promise((resolve) => { resolvePermission = resolve; });
+        }
+    });
+
+    const starting = harness.scanner.start();
+    await requested;
+    harness.scanner.stop();
+    resolvePermission(harness.stream);
+    await starting;
+
+    assert.equal(harness.getUserMediaCalls(), 1);
+    assert.equal(harness.stream.tracks[0].stopped, true);
+    assert.equal(harness.video.srcObject, null);
+    assert.deepEqual(states(harness), [
+        { state: 'requesting', reason: undefined },
+        { state: 'stopped', reason: undefined }
+    ]);
+    assert.equal(harness.frames.pending(), 0);
+});
+
 test('the same code is not reported twice inside the duplicate window', async () => {
     const harness = createScannerHarness({
         detectionResults: [{ rawValue: 'STAFF-1' }]

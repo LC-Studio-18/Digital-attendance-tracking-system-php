@@ -7,7 +7,8 @@
  *  - places a scanned QR token into the manual form for user confirmation,
  *  - accepts either a raw token or the clock-in URL encoded in the QR code,
  *  - offers manual entry whenever the camera cannot be used,
- *  - POSTs the token to the configured check-in route and maps API errors.
+ *  - POSTs the token to the configured check-in route and maps API errors,
+ *  - shows a structured confirmation only after the backend confirms success.
  *
  * It is loaded after qr-scanner.js and creates one QrScanner instance. The
  * scanner never submits data itself: this file is the only place that decides
@@ -31,6 +32,9 @@
     const codeInput = document.querySelector('[data-checkin-code]');
     const submitButton = document.querySelector('[data-checkin-submit]');
     const result = document.querySelector('[data-checkin-result]');
+    const confirmation = document.querySelector('[data-checkin-confirmation]');
+    const confirmationTitle = document.querySelector('[data-checkin-confirmation-title]');
+    const confirmationDetail = document.querySelector('[data-checkin-confirmation-detail]');
 
     // All user-facing scanner messages live here so wording stays consistent.
     // Keys match the states/reasons emitted by QrScanner.
@@ -56,18 +60,33 @@
     // `message` too, but a known code always wins so wording stays consistent.
     // The older manual-code codes are kept for the draft contract in docs/.
     const ERROR_MESSAGES = {
+        // S2-11B QR flow and the documented manual-code fallback.
         INVALID_QR: 'This QR code is invalid. Check the code and try again.',
         EXPIRED_QR: 'This QR code has expired. Ask for a new one.',
         UNAUTHORIZED: 'Please log in first, then try your QR code again.',
         ALREADY_CLOCKED_IN: 'You are already clocked in.',
         ALREADY_CHECKED_IN: 'You are already checked in.',
-        INVALID_REQUEST: "Something went wrong with the request. Please try again.",
+        INVALID_REQUEST: 'Something went wrong with the request. Please try again.',
         INVALID_CODE: "That code doesn't look right. Check it and try again.",
-        DUPLICATE_SCAN: "That code was just scanned. Please wait a moment before trying again.",
+        DUPLICATE_SCAN: 'That code was just scanned. Please wait a moment before trying again.',
+        DUPLICATE_REQUEST: 'This check-in request was already processed. Please check your attendance status.',
         UNKNOWN_CODE: "We couldn't find that code. Ask your supervisor to check it.",
         RATE_LIMITED: 'Too many attempts. Please wait a moment and try again.',
-        SERVER_ERROR: "We couldn't clock you in right now. Please try again later."
+        SERVER_ERROR: "We couldn't clock you in right now. Please try again later.",
+        METHOD_NOT_ALLOWED: 'That check-in method is not supported. Please try again.',
+
+        // S2-13B shared API/error-handler codes.
+        INTERNAL_SERVER_ERROR: "We couldn't clock you in right now. Please try again later.",
+        REQUEST_FAILED: "We couldn't clock you in right now. Please try again later.",
+        INVALID_REQUEST_TOKEN: 'The request could not be verified. Please try again.',
+        TOKEN_USER_MISMATCH: 'This request belongs to a different user. Please try again.',
+        CLOCK_ALREADY_RECORDED: 'You are already clocked in.',
+        ATTENDANCE_RECORDED: "You're already recorded for this shift."
     };
+
+    // Raw exception text must never become a user-facing message, even if an
+    // endpoint has not adopted the S2-13B sanitising helper yet.
+    const TECHNICAL_MESSAGE = /(SQLSTATE|PDOException|Exception:|stack\s*trace|password\s*=|passwd\s*=)/i;
 
     // scanner is created at the end of this file; hasCapturedCode lets the
     // "stopped" event know whether to say "captured" or "camera stopped".
@@ -77,7 +96,8 @@
     let submitting = false;
 
     if (!status || !video || !placeholder || !cameraButton || !stopButton || !manualButton ||
-        !fallback || !fallbackMessage || !form || !codeInput || !submitButton || !result) {
+        !fallback || !fallbackMessage || !form || !codeInput || !submitButton || !result ||
+        !confirmation || !confirmationTitle || !confirmationDetail) {
         return;
     }
 
@@ -92,6 +112,26 @@
         result.textContent = message;
         result.dataset.state = state;
         result.hidden = false;
+    }
+
+    /** Hides the structured confirmation when a new action starts. */
+    function hideConfirmation() {
+        confirmation.hidden = true;
+        confirmationDetail.hidden = true;
+        confirmationDetail.textContent = '';
+    }
+
+    /** Shows the confirmed check-in with its timestamp kept separate. */
+    function showConfirmation(message, clockInTime) {
+        confirmationTitle.textContent = message || "You're clocked in.";
+        if (clockInTime) {
+            confirmationDetail.textContent = 'Clock-in time: ' + clockInTime;
+            confirmationDetail.hidden = false;
+        } else {
+            confirmationDetail.hidden = true;
+        }
+        confirmation.hidden = false;
+        result.hidden = true;
     }
 
     /** Opens manual entry and updates the toggle label. */
@@ -180,14 +220,18 @@
         return data.clock_in_utc || data.clocked_in_at_utc || data.clock_in_time || '';
     }
 
-    /** Announces a confirmed clock-in so live status badges can refresh. */
+    /**
+     * Announces a confirmed clock-in so live status badges/stores can refresh.
+     * Emits both event names for compatibility until S2-08a/store owners confirm
+     * the canonical refresh event; consumers should treat either as a refresh hint.
+     */
     function announceClockIn(clockInTime) {
         if (typeof window.CustomEvent !== 'function' || typeof window.dispatchEvent !== 'function') {
             return;
         }
-        window.dispatchEvent(new window.CustomEvent('attendance:clock-success', {
-            detail: { action: 'clock-in', clockInTime: clockInTime }
-        }));
+        const detail = { action: 'clock-in', clockInTime: clockInTime };
+        window.dispatchEvent(new window.CustomEvent('attendance:clock-success', { detail: detail }));
+        window.dispatchEvent(new window.CustomEvent('attendance:clock-updated', { detail: detail }));
     }
 
     /** Handles a scanned QR value: stop the camera, fill the form, ask to confirm. */
@@ -200,6 +244,7 @@
         // textContent (not innerHTML) is used everywhere for scanned values.
         codeInput.value = extractQrToken(code);
         result.hidden = true;
+        hideConfirmation();
         showFallback(MESSAGES.captured);
         setStatus(MESSAGES.captured, 'success');
         codeInput.focus();
@@ -213,6 +258,7 @@
 
         hasCapturedCode = false;
         result.hidden = true;
+        hideConfirmation();
 
         try {
             const started = scanner.start();
@@ -258,33 +304,32 @@
             body: JSON.stringify({ qrToken: qrToken })
         });
 
-        // A non-JSON reply is treated as an empty body; the response status is
-        // still authoritative for success or failure.
-        const body = await response.json().catch(function () {
-            return null;
-        });
+        // The contract promises JSON. An HTML 200 from a proxy or a 404 page
+        // must not be treated as a successful check-in.
+        let body = null;
+        try {
+            body = await response.json();
+        } catch (error) {
+            body = null;
+        }
 
         const reportedFailure = body && (body.ok === false || body.status === 'error');
 
-        if (!response.ok || reportedFailure) {
+        if (!response.ok || reportedFailure || !body || typeof body !== 'object') {
             const error = new Error(
-                (body && body.message) || 'Check-in failed. Please try again.'
+                (!TECHNICAL_MESSAGE.test((body && body.message) || '') && body && body.message) ||
+                'Check-in failed. Please try again.'
             );
-            error.code = (body && body.code) || '';
-            error.retryAfter = (body && body.retryAfter) || null;
+            error.code = (body && body.code) || (!response.ok ? '' : 'SERVER_ERROR');
+            const data = (body && body.data) || {};
+            error.retryAfter = (body && body.retryAfter) || data.retryAfter || null;
             error.httpStatus = response.status;
             throw error;
         }
 
-        const clockInTime = clockInTimeFrom(body);
-        let message = (body && body.message) || 'Clocked in successfully.';
-        if (clockInTime && !(body && body.message)) {
-            message += ' Clock-in time: ' + clockInTime + '.';
-        }
-
         return {
-            message: message,
-            clockInTime: clockInTime,
+            message: body.message || "You're clocked in.",
+            clockInTime: clockInTimeFrom(body),
             pending: false
         };
     }
@@ -292,8 +337,9 @@
     /** Turns an API error into a safe, consistent user-facing message. */
     function messageForError(error) {
         const code = String((error && error.code) || '');
+        const backendMessage = (error && error.message) || '';
         let message = ERROR_MESSAGES[code] ||
-            (error && error.message) ||
+            (!TECHNICAL_MESSAGE.test(backendMessage) && backendMessage) ||
             'Check-in failed. Please try again.';
 
         const retryAfter = Number(error && error.retryAfter);
@@ -326,6 +372,7 @@
     // Clear old feedback once the user edits the code.
     codeInput.addEventListener('input', function () {
         result.hidden = true;
+        hideConfirmation();
     });
 
     // Form submission: validate locally, ignore repeat submits while a request
@@ -346,6 +393,7 @@
 
         submitting = true;
         submitButton.disabled = true;
+        hideConfirmation();
         setResult('Checking in…', 'idle');
 
         try {
@@ -353,7 +401,7 @@
             if (response.pending) {
                 setResult('Code ready. Backend check-in will be connected in the next task.', 'idle');
             } else {
-                setResult(response.message, 'success');
+                showConfirmation(response.message, response.clockInTime);
                 announceClockIn(response.clockInTime);
             }
         } catch (error) {
@@ -365,8 +413,13 @@
     });
 
     // Browsers keep the camera indicator on until tracks stop, so release it
-    // when navigating away.
+    // when navigating away or when the tab goes into the background.
     window.addEventListener('pagehide', stopCamera);
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+            stopCamera();
+        }
+    });
 
     // Final wiring: construct the scanner if the component file loaded,
     // otherwise disable the camera button and go straight to manual entry.

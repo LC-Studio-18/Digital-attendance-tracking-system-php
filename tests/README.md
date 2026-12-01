@@ -9,7 +9,7 @@ new and only exercises the QR check-in files; no other contributor's code is tou
 |---|---|
 | `fake-dom.js` | Dependency-free stand-ins for the browser APIs used by our scripts. Loads the real browser files in Node's `vm` so we do not need jsdom or a bundler. |
 | `qr-scanner.test.js` | Unit tests for `frontend/assets/js/qr-scanner.js`: support detection, permission errors, camera lifecycle, frame decoding, duplicate suppression and detector failures. |
-| `check-in.test.js` | Component tests for `frontend/assets/js/check-in.js`: fallback UI, scan-to-form behaviour, local validation, POST hook, backend error display and camera cleanup. |
+| `check-in.test.js` | Component tests for `frontend/assets/js/check-in.js`: fallback UI, scan-to-form behaviour, local validation, POST hook, success confirmation, backend error-code mapping and camera cleanup. |
 | `../frontend/tests/camera-check.html` | Manual QA page to run on a real phone with the real camera component. |
 | `../frontend/tests/camera-check.js` | Controller for that page; reports environment facts and scanner events. |
 
@@ -23,12 +23,16 @@ From the project root:
 node --test tests/*.test.js
 ```
 
-Current result: 29 tests, all passing. They cover the QR-token POST shape, both
-supported response envelopes, QR-specific error codes, clock-in URL/query
-pre-fill, duplicate submit protection, malformed/empty tokens, non-JSON replies,
-and the badge-refresh event detail, in addition to the camera behaviour. The
-tests use fake cameras and fake detector results, so they are deterministic and
-never ask for real permission.
+Current result: 36+ tests, all passing (run the command above for the exact
+count). They cover the QR-token POST shape, both supported response envelopes,
+the success confirmation card and timestamp, QR/S2-13B error-code mapping,
+`retryAfter`, technical-detail filtering, clock-in URL/query pre-fill, duplicate
+submit protection, malformed/empty tokens, non-JSON replies, and the
+compatibility badge-refresh events (`attendance:clock-success` and
+`attendance:clock-updated`) with the same detail payload, in addition to the
+camera behaviour: page-hide/tab-hide cleanup and stopping during the permission
+prompt. The tests use fake cameras and fake detector results, so they are
+deterministic and never ask for real permission.
 
 ## What the automated tests do not cover
 
@@ -60,7 +64,10 @@ They cannot prove that a physical camera works. For that, use the mobile page.
    again. The log should show `error: permission-denied` and a clear message.
 8. Open `../check-in.php` on the phone and confirm that blocking the camera
    reveals the manual-entry form with a readable explanation.
+9. Fill in **Record your result** on the QA page and tap **Copy report**. Paste
+   the report into the ticket with the phone model, OS version and browser.
 
-Record the phone model, OS version and browser for each run so failures can be
-reproduced. If BarcodeDetector is unsupported, that is expected on some browsers;
-the manual-entry fallback is the intended behaviour there.
+If BarcodeDetector is unsupported, that is expected on some browsers; the
+manual-entry fallback is the intended behaviour there. The generated report
+includes the environment facts, pass/fail choices and the full scanner log so a
+failure can be reproduced without guessing.

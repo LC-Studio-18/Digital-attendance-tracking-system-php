@@ -268,7 +268,10 @@ const SELECTORS = {
     form: '[data-checkin-form]',
     codeInput: '[data-checkin-code]',
     submitButton: '[data-checkin-submit]',
-    result: '[data-checkin-result]'
+    result: '[data-checkin-result]',
+    confirmation: '[data-checkin-confirmation]',
+    confirmationTitle: '[data-checkin-confirmation-title]',
+    confirmationDetail: '[data-checkin-confirmation-detail]'
 };
 
 /**
@@ -296,6 +299,9 @@ function createControllerHarness(options = {}) {
     elements.status.dataset.state = 'idle';
     elements.result.dataset.state = 'idle';
     elements.result.hidden = true;
+    elements.confirmation.dataset.state = 'success';
+    elements.confirmation.hidden = true;
+    elements.confirmationDetail.hidden = true;
     elements.fallback.hidden = true;
     elements.stopButton.hidden = true;
     elements.form.dataset.checkinEndpoint = endpoint;
@@ -343,12 +349,17 @@ function createControllerHarness(options = {}) {
     };
 
     const windowEvents = {};
+    const documentEvents = {};
     const dispatchedEvents = [];
 
     const sandbox = {
         console,
         document: {
-            querySelector: (selector) => bySelector.get(selector) || null
+            hidden: false,
+            querySelector: (selector) => bySelector.get(selector) || null,
+            addEventListener: (type, handler) => {
+                documentEvents[type] = handler;
+            }
         },
         fetch: fetchStub,
         location: { search: search },
@@ -374,7 +385,7 @@ function createControllerHarness(options = {}) {
     vm.createContext(sandbox);
     vm.runInContext(CONTROLLER_SOURCE, sandbox);
 
-    return { elements, scanners, fetchCalls, windowEvents, dispatchedEvents, sandbox };
+    return { elements, scanners, fetchCalls, windowEvents, documentEvents, dispatchedEvents, sandbox };
 }
 
 module.exports = {

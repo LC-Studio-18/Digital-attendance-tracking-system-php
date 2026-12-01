@@ -28,10 +28,16 @@
     const stopButton = byId('qr-checkin-test-stop');
     const codeEl = byId('qr-checkin-test-code');
     const logEl = byId('qr-checkin-test-log');
+    const deviceEl = byId('qr-checkin-test-device');
+    const notesEl = byId('qr-checkin-test-notes');
+    const copyButton = byId('qr-checkin-test-copy');
+    const copyStatusEl = byId('qr-checkin-test-copy-status');
+    const reportEl = byId('qr-checkin-test-report');
 
     if (!secureEl || !detectorEl || !formatsEl || !permissionEl || !browserEl ||
         !warningEl || !statusEl || !video || !placeholderEl ||
-        !startButton || !stopButton || !codeEl || !logEl) {
+        !startButton || !stopButton || !codeEl || !logEl ||
+        !deviceEl || !notesEl || !copyButton || !copyStatusEl || !reportEl) {
         return;
     }
 
@@ -59,6 +65,60 @@
         const entry = document.createElement('li');
         entry.textContent = new Date().toLocaleTimeString() + ' — ' + message;
         logEl.prepend(entry);
+    }
+
+    /** Reads one pass/fail group from the record-your-result panel. */
+    function choice(name) {
+        const selected = document.querySelector('input[name="' + name + '"]:checked');
+        return selected ? selected.value : 'not recorded';
+    }
+
+    /** Builds a copyable report from the environment, checklist and live log. */
+    function buildReport() {
+        const entries = [...logEl.children].map((entry) => entry.textContent);
+        return [
+            'QR check-in mobile camera test',
+            'Date: ' + new Date().toISOString(),
+            'Device / OS / browser: ' + (deviceEl.value || 'not recorded'),
+            'Secure context: ' + secureEl.textContent,
+            'BarcodeDetector: ' + detectorEl.textContent,
+            'Formats: ' + formatsEl.textContent,
+            'Camera permission: ' + permissionEl.textContent,
+            'User agent: ' + browserEl.textContent,
+            '',
+            'Environment facts usable: ' + choice('qr-checkin-test-environment'),
+            'Rear camera preview appears: ' + choice('qr-checkin-test-preview'),
+            'QR code decodes correctly: ' + choice('qr-checkin-test-decode'),
+            'Stop releases camera indicator: ' + choice('qr-checkin-test-stop'),
+            'Denied permission reveals manual entry: ' + choice('qr-checkin-test-permission-fallback'),
+            'Notes: ' + (notesEl.value || 'none'),
+            '',
+            'Scanner log:',
+            ...entries
+        ].join('\n');
+    }
+
+    /** Reveals and selects the report when clipboard access is unavailable. */
+    function showReport(report) {
+        reportEl.value = report;
+        reportEl.hidden = false;
+        reportEl.focus();
+        reportEl.select();
+    }
+
+    async function copyReport() {
+        const report = buildReport();
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+                await navigator.clipboard.writeText(report);
+                copyStatusEl.textContent = 'Report copied. Paste it into the ticket.';
+                return;
+            } catch (error) {
+                // Fall through: the visible textarea is still a usable report.
+            }
+        }
+        showReport(report);
+        copyStatusEl.textContent = 'Clipboard blocked. The report is shown below — select and copy it.';
     }
 
     /** Fills in the environment panel and shows a warning if scanning cannot work. */
@@ -143,6 +203,7 @@
     });
 
     stopButton.addEventListener('click', () => scanner.stop());
+    copyButton.addEventListener('click', copyReport);
 
     // Release the camera when leaving the page so the indicator turns off.
     window.addEventListener('pagehide', () => scanner.stop());

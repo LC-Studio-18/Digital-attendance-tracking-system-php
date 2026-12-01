@@ -69,6 +69,9 @@
             this.frameId = null;
             this.running = false;
             this.starting = false;
+            // Invalidates an in-flight start when stop() or _fail() runs before
+            // getUserMedia resolves, so a late stream cannot restart scanning.
+            this.generation = 0;
             this.scanningInProgress = false;
             this.lastScanAt = 0;
             this.lastResultAt = 0;
@@ -106,17 +109,22 @@
             }
 
             this.starting = true;
+            const generation = ++this.generation;
             this._emit('requesting');
 
             try {
-                await this._start();
+                await this._start(generation);
             } finally {
                 this.starting = false;
             }
         }
 
-        /** Performs the actual start sequence; see start() for the public guard. */
-        async _start() {
+        /**
+         * Performs the actual start sequence; see start() for the public guard.
+         * Every await is followed by a generation check so a stop during the
+         * permission prompt can never leave the camera running afterwards.
+         */
+        async _start(generation) {
             // Cameras require a secure context. localhost counts as secure.
             if (!global.isSecureContext) {
                 this._fail('insecure-context');
@@ -132,6 +140,9 @@
             // Some implementations omit getSupportedFormats(); if the list is
             // known, make sure it actually contains 'qr_code'.
             const formats = await QrScanner.getSupportedFormats();
+            if (generation !== this.generation || !this.starting) {
+                return;
+            }
             if (formats.length > 0 && formats.indexOf(this.format) === -1) {
                 this._fail('unsupported-format');
                 return;
@@ -156,7 +167,17 @@
                     }
                 });
             } catch (error) {
-                this._fail(QrScanner._cameraErrorReason(error));
+                if (generation === this.generation && this.starting) {
+                    this._fail(QrScanner._cameraErrorReason(error));
+                }
+                return;
+            }
+
+            // stop() may have run while the permission prompt was open. Release
+            // this late stream instead of attaching it and restarting scanning.
+            if (generation !== this.generation || !this.starting) {
+                this.stream.getTracks().forEach((track) => track.stop());
+                this.stream = null;
                 return;
             }
 
@@ -182,7 +203,9 @@
 
         /** Stops detection, closes the camera, and notifies the page. */
         stop() {
-            const wasRunning = this.running;
+            const wasActive = this.running || this.starting;
+            this.generation += 1;
+            this.starting = false;
             this.running = false;
 
             if (this.frameId !== null) {
@@ -194,7 +217,7 @@
             this.detector = null;
             this.scanningInProgress = false;
 
-            if (wasRunning) {
+            if (wasActive) {
                 this._emit('stopped');
             }
         }
@@ -210,6 +233,8 @@
 
         /** Cleans up after a failed start/detection and reports the reason. */
         _fail(reason) {
+            this.generation += 1;
+            this.starting = false;
             this.running = false;
             if (this.frameId !== null) {
                 global.cancelAnimationFrame(this.frameId);

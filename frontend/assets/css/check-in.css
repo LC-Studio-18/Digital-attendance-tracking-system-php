@@ -321,6 +321,50 @@
     color: var(--qr-checkin-success);
 }
 
+/* Success confirmation: a distinct card so a confirmed check-in is not
+   mistaken for another status message. The check icon also communicates the
+   result without relying on colour alone. */
+.qr-checkin-confirmation {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid #86efac;
+    border-left: 4px solid var(--qr-checkin-success);
+    border-radius: 0.5rem;
+    background: #f0fdf4;
+    color: var(--qr-checkin-success);
+}
+
+.qr-checkin-confirmation__icon {
+    display: grid;
+    flex: 0 0 1.75rem;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--qr-checkin-success);
+    color: #ffffff;
+}
+
+.qr-checkin-confirmation__body {
+    min-width: 0;
+}
+
+.qr-checkin-confirmation__title {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.qr-checkin-confirmation__detail {
+    margin: 0.25rem 0 0;
+    overflow-wrap: anywhere;
+    color: #166534;
+    font-size: 0.9375rem;
+}
+
 /* Footer reassurance that manual entry is always available. */
 .qr-checkin-footer {
     margin-top: 1rem;

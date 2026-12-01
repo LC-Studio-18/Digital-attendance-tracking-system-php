@@ -163,6 +163,54 @@
             margin-top: 0.75rem;
             color: #1d4ed8;
         }
+
+        .qr-checkin-test-results {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .qr-checkin-test-results label,
+        .qr-checkin-test-results fieldset {
+            display: grid;
+            gap: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .qr-checkin-test-results input[type="text"],
+        .qr-checkin-test-results textarea {
+            width: 100%;
+            padding: 0.55rem 0.65rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.4rem;
+            font: inherit;
+        }
+
+        .qr-checkin-test-results textarea {
+            min-height: 7rem;
+            resize: vertical;
+        }
+
+        .qr-checkin-test-results fieldset {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+        }
+
+        .qr-checkin-test-results legend {
+            font-weight: 600;
+        }
+
+        .qr-checkin-test-results .qr-checkin-test-choices {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .qr-checkin-test-copy-status {
+            min-height: 1.4rem;
+            margin: 0;
+            color: #475569;
+            font-size: 0.9rem;
+        }
     </style>
 </head>
 <body class="qr-checkin-test-page">
@@ -222,6 +270,67 @@
                 <li>Open the real check-in screen and confirm manual entry appears when the camera is blocked.</li>
             </ol>
             <a class="qr-checkin-test-link" href="../check-in.php">Open the real check-in screen</a>
+        </section>
+
+        <!-- Testers record each check on the phone itself, then copy a report
+             that includes the environment facts and scanner log. -->
+        <section class="qr-checkin-test-panel" aria-labelledby="qr-checkin-test-results-heading">
+            <h2 id="qr-checkin-test-results-heading">Record your result</h2>
+            <div class="qr-checkin-test-results">
+                <label>
+                    Phone / OS / browser
+                    <input type="text" id="qr-checkin-test-device" placeholder="e.g. Pixel 7, Android 15, Chrome 131">
+                </label>
+
+                <fieldset>
+                    <legend>Environment facts are usable</legend>
+                    <div class="qr-checkin-test-choices">
+                        <label><input type="radio" name="qr-checkin-test-environment" value="pass"> Pass</label>
+                        <label><input type="radio" name="qr-checkin-test-environment" value="fail"> Fail</label>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Rear camera preview appears</legend>
+                    <div class="qr-checkin-test-choices">
+                        <label><input type="radio" name="qr-checkin-test-preview" value="pass"> Pass</label>
+                        <label><input type="radio" name="qr-checkin-test-preview" value="fail"> Fail</label>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>QR code decodes correctly</legend>
+                    <div class="qr-checkin-test-choices">
+                        <label><input type="radio" name="qr-checkin-test-decode" value="pass"> Pass</label>
+                        <label><input type="radio" name="qr-checkin-test-decode" value="fail"> Fail</label>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Stop releases the camera indicator</legend>
+                    <div class="qr-checkin-test-choices">
+                        <label><input type="radio" name="qr-checkin-test-stop" value="pass"> Pass</label>
+                        <label><input type="radio" name="qr-checkin-test-stop" value="fail"> Fail</label>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Denied permission reveals manual entry</legend>
+                    <div class="qr-checkin-test-choices">
+                        <label><input type="radio" name="qr-checkin-test-permission-fallback" value="pass"> Pass</label>
+                        <label><input type="radio" name="qr-checkin-test-permission-fallback" value="fail"> Fail</label>
+                    </div>
+                </fieldset>
+
+                <label>
+                    Notes / failures
+                    <textarea id="qr-checkin-test-notes" placeholder="Describe what happened, including any browser messages."></textarea>
+                </label>
+
+                <button class="qr-checkin-test-button" type="button" id="qr-checkin-test-copy">Copy report</button>
+                <p class="qr-checkin-test-copy-status" id="qr-checkin-test-copy-status" role="status" aria-live="polite"></p>
+                <textarea id="qr-checkin-test-report" aria-label="Generated test report" hidden readonly></textarea>
+            </div>
         </section>
     </main>
 

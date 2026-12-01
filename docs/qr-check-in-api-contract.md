@@ -65,8 +65,9 @@ Notes:
 - This is the shape returned by `processQrClockIn()` in the backend service.
 - `clock_in_utc` (ISO 8601) and `clock_in_time` are also read from `data`, so the
   proposed `{ "status": "success", "data": { ... } }` envelope keeps working.
-- A top-level `message`, when present, is shown verbatim. Otherwise the UI shows
-  a generic confirmation plus the clock-in time from `data`.
+- A top-level `message`, when present, is shown as the confirmation title.
+  Otherwise the UI uses "You're clocked in." The clock-in time from `data` is
+  rendered separately in the confirmation card's detail line.
 
 ## 4. Error responses
 
@@ -121,11 +122,26 @@ If `body.code` is known, the UI uses these messages; otherwise it falls back to
 | `UNKNOWN_CODE` | "We couldn't find that code. Ask your supervisor to check it." |
 | `RATE_LIMITED` | "Too many attempts. Please wait a moment and try again." |
 | `SERVER_ERROR` | "We couldn't clock you in right now. Please try again later." |
+| `METHOD_NOT_ALLOWED` | "That check-in method is not supported. Please try again." |
+| `INTERNAL_SERVER_ERROR` | "We couldn't clock you in right now. Please try again later." |
+| `REQUEST_FAILED` | "We couldn't clock you in right now. Please try again later." |
+| `INVALID_REQUEST_TOKEN` | "The request could not be verified. Please try again." |
+| `TOKEN_USER_MISMATCH` | "This request belongs to a different user. Please try again." |
+| `CLOCK_ALREADY_RECORDED` | "You are already clocked in." |
+| `ATTENDANCE_RECORDED` | "You're already recorded for this shift." |
+| `DUPLICATE_REQUEST` | "This check-in request was already processed. Please check your attendance status." |
 
-After a confirmed clock-in, the UI dispatches `attendance:clock-success` so the
-live status badges from S2-12A refresh. Its detail is
+Technical detail from a backend `message` (for example `SQLSTATE`, stack traces,
+or password text) is never displayed; it is replaced with the generic message
+for the mapped code. `retryAfter` is accepted at the top level or inside `data`.
+
+After a confirmed clock-in, the UI dispatches both `attendance:clock-success`
+and `attendance:clock-updated` as a compatibility bridge so live status
+badges/stores can refresh while the S2-08a/S2-12A event name is still being
+agreed. Both events carry the same detail:
 `{ action: 'clock-in', clockInTime }`, so consumers do not need to parse the
-confirmation text.
+confirmation text. This is a refresh hint only; the canonical S2-08a global
+store API/integration is still owned by the store owner.
 
 ## 7. Example
 

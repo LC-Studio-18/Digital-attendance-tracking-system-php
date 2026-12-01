@@ -54,14 +54,20 @@ test('a configured endpoint receives a JSON POST with the QR token', async () =>
     assert.equal(harness.fetchCalls[0].url, '/api/check-in.php');
     assert.equal(harness.fetchCalls[0].init.method, 'POST');
     assert.deepEqual(JSON.parse(harness.fetchCalls[0].init.body), { qrToken: 'STAFF-42' });
-    assert.match(harness.elements.result.textContent, /Clocked in successfully/);
-    assert.match(harness.elements.result.textContent, /2026-11-27 08:00:00/);
-    assert.equal(harness.elements.result.dataset.state, 'success');
+    assert.equal(harness.elements.confirmation.hidden, false);
+    assert.match(harness.elements.confirmationTitle.textContent, /clocked in/i);
+    assert.match(harness.elements.confirmationDetail.textContent, /2026-11-27 08:00:00/);
+    assert.equal(harness.elements.result.hidden, true);
     assert.equal(harness.elements.submitButton.disabled, false);
-    assert.equal(harness.dispatchedEvents.length, 1);
-    assert.equal(harness.dispatchedEvents[0].type, 'attendance:clock-success');
+    // Compatibility bridge: emit both names until S2-08a/store owners confirm the canonical event.
+    assert.equal(harness.dispatchedEvents.length, 2);
+    assert.deepEqual(harness.dispatchedEvents.map((event) => event.type), [
+        'attendance:clock-success',
+        'attendance:clock-updated'
+    ]);
     assert.equal(harness.dispatchedEvents[0].detail.action, 'clock-in');
     assert.equal(harness.dispatchedEvents[0].detail.clockInTime, '2026-11-27 08:00:00');
+    assert.deepEqual(harness.dispatchedEvents[1].detail, harness.dispatchedEvents[0].detail);
 });
 
 test('the proposed status/data envelope is also accepted', async () => {
@@ -79,9 +85,9 @@ test('the proposed status/data envelope is also accepted', async () => {
 
     await harness.elements.form.emit('submit');
 
-    assert.equal(harness.elements.result.dataset.state, 'success');
-    assert.match(harness.elements.result.textContent, /Clocked in successfully/);
-    assert.match(harness.elements.result.textContent, /2026-11-27T08:00:00Z/);
+    assert.equal(harness.elements.confirmation.hidden, false);
+    assert.match(harness.elements.confirmationTitle.textContent, /clocked in/i);
+    assert.match(harness.elements.confirmationDetail.textContent, /2026-11-27T08:00:00Z/);
 });
 
 test('a backend error message is shown instead of a fake success', async () => {
@@ -107,7 +113,14 @@ test('QR-specific error codes map to friendly messages', async () => {
         ['INVALID_QR', 400, /invalid/i],
         ['EXPIRED_QR', 400, /expired/i],
         ['UNAUTHORIZED', 401, /log in first/i],
-        ['ALREADY_CLOCKED_IN', 409, /already clocked in/i]
+        ['ALREADY_CLOCKED_IN', 409, /already clocked in/i],
+        ['METHOD_NOT_ALLOWED', 405, /not supported/i],
+        ['INTERNAL_SERVER_ERROR', 500, /try again later/i],
+        ['REQUEST_FAILED', 500, /couldn't clock you in/i],
+        ['INVALID_REQUEST_TOKEN', 400, /could not be verified/i],
+        ['TOKEN_USER_MISMATCH', 403, /different user/i],
+        ['CLOCK_ALREADY_RECORDED', 409, /already clocked in/i],
+        ['DUPLICATE_REQUEST', 409, /already processed|attendance status/i]
     ];
 
     for (const [code, status, pattern] of cases) {
@@ -220,6 +233,15 @@ test('leaving the page releases the camera', () => {
     assert.equal(harness.scanners[0].stopCount, 1);
 });
 
+test('hiding the tab releases the camera', () => {
+    const harness = createControllerHarness();
+
+    harness.sandbox.document.hidden = true;
+    harness.documentEvents.visibilitychange();
+
+    assert.equal(harness.scanners[0].stopCount, 1);
+});
+
 test('a missing scanner component disables camera use and offers manual entry', () => {
     const harness = createControllerHarness({ scannerAvailable: false });
 
@@ -275,8 +297,10 @@ test('a server success message is shown instead of the generic text', async () =
 
     await harness.elements.form.emit('submit');
 
-    assert.match(harness.elements.result.textContent, /Welcome back, Alice/);
-    assert.doesNotMatch(harness.elements.result.textContent, /Clocked in successfully/);
+    assert.equal(harness.elements.confirmation.hidden, false);
+    assert.match(harness.elements.confirmationTitle.textContent, /Welcome back, Alice/);
+    assert.match(harness.elements.confirmationDetail.textContent, /2026-11-27 08:00:00/);
+    assert.equal(harness.elements.result.hidden, true);
 });
 
 test('a non-JSON error reply falls back to a generic message', async () => {
@@ -294,4 +318,88 @@ test('a non-JSON error reply falls back to a generic message', async () => {
 
     assert.equal(harness.elements.result.dataset.state, 'error');
     assert.match(harness.elements.result.textContent, /Check-in failed/);
+});
+
+test('a pending endpoint shows no confirmation and dispatches no refresh event', async () => {
+    const harness = createControllerHarness();
+    harness.elements.codeInput.value = 'STAFF-7';
+
+    await harness.elements.form.emit('submit');
+
+    assert.equal(harness.elements.confirmation.hidden, true);
+    assert.match(harness.elements.result.textContent, /Backend check-in will be connected/);
+    assert.equal(harness.dispatchedEvents.length, 0);
+});
+
+test('a non-JSON success reply is treated as a failure with a friendly message', async () => {
+    const harness = createControllerHarness({
+        endpoint: '/api/check-in.php',
+        fetchImpl: async () => ({
+            ok: true,
+            status: 200,
+            json: async () => { throw new Error('not JSON'); }
+        })
+    });
+    harness.elements.codeInput.value = 'token';
+
+    await harness.elements.form.emit('submit');
+
+    assert.equal(harness.elements.result.dataset.state, 'error');
+    assert.match(harness.elements.result.textContent, /couldn't clock you in/i);
+    assert.equal(harness.elements.confirmation.hidden, true);
+    assert.equal(harness.dispatchedEvents.length, 0);
+});
+
+test('technical backend details never become user-facing messages', async () => {
+    const harness = createControllerHarness({
+        endpoint: '/api/check-in.php',
+        fetchImpl: async () => ({
+            ok: false,
+            status: 500,
+            json: async () => ({
+                ok: false,
+                code: 'SERVER_ERROR',
+                message: 'SQLSTATE[HY000]: PDOException: password=secret'
+            })
+        })
+    });
+    harness.elements.codeInput.value = 'token';
+
+    await harness.elements.form.emit('submit');
+
+    assert.match(harness.elements.result.textContent, /couldn't clock you in/i);
+    assert.doesNotMatch(harness.elements.result.textContent, /SQLSTATE|PDOException|password=/i);
+});
+
+test('retryAfter inside data is shown in the rate-limit message', async () => {
+    const harness = createControllerHarness({
+        endpoint: '/api/check-in.php',
+        fetchImpl: async () => ({
+            ok: false,
+            status: 429,
+            json: async () => ({
+                ok: false,
+                code: 'RATE_LIMITED',
+                message: 'Too many attempts.',
+                data: { retryAfter: 8 }
+            })
+        })
+    });
+    harness.elements.codeInput.value = 'token';
+
+    await harness.elements.form.emit('submit');
+
+    assert.match(harness.elements.result.textContent, /Try again in 8 seconds/);
+});
+
+test('editing the code hides a previous confirmation', async () => {
+    const harness = createControllerHarness({ endpoint: '/api/check-in.php' });
+    harness.elements.codeInput.value = 'token';
+    await harness.elements.form.emit('submit');
+    assert.equal(harness.elements.confirmation.hidden, false);
+
+    await harness.elements.codeInput.emit('input');
+
+    assert.equal(harness.elements.confirmation.hidden, true);
+    assert.equal(harness.elements.confirmationDetail.textContent, '');
 });
