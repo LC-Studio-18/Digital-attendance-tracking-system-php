@@ -1,9 +1,8 @@
 
 (() => {
     const dialog = document.querySelector("[data-edit-time-dialog]");
-    const form = document.getElementById("editTimeForm");
     const notice = document.querySelector("[data-edit-time-notice]");
-    const submitButton = form.querySelector('[type="submit"]');
+    const submitButton = dialog.querySelector('[type="submit"]');
     const attendanceId = document.getElementById("attendanceId");
     const clockInInput = document.getElementById("clockInInput");
     const clockOutInput = document.getElementById("clockOutInput");
@@ -104,47 +103,6 @@
         if (activeEditTrigger) {
             activeEditTrigger.focus();
             activeEditTrigger = null;
-        }
-    });
-
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const recordId = attendanceId.value;
-        if (!recordId) {
-            showNotice("This sample row has no record ID yet, so it cannot be saved.", true);
-            return;
-        }
-
-        submitButton.disabled = true;
-        notice.hidden = true;
-
-        try {
-            const response = await fetch("/api/admin/correct-attendance.php", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    record_id: recordId,
-                    new_clock_in: clockInInput.value,
-                    new_clock_out: clockOutInput.value,
-                }),
-            });
-            let result;
-            try {
-                result = await response.json();
-            } catch {
-                throw new Error("The corrections API returned an invalid response.");
-            }
-
-            if (!response.ok || result.status !== "success") {
-                throw new Error(result.message || `The corrections API returned HTTP ${response.status}.`);
-            }
-
-            window.EditTime.applySuccessfulCorrection(recordId, clockInInput.value, clockOutInput.value);
-        } catch (error) {
-            showNotice(error instanceof Error ? error.message : "Could not save the attendance correction.", true);
-            submitButton.disabled = false;
         }
     });
 
