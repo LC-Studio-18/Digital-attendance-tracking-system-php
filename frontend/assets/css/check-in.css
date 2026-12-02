@@ -116,6 +116,32 @@
     color: var(--qr-checkin-error);
 }
 
+/* Live attendance status (S2-12B). StatusStates renders its own inner card
+   when available; these rules only provide the page-level container. */
+.qr-checkin-live-status {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--qr-checkin-border);
+    border-radius: 1rem;
+    background: var(--qr-checkin-surface);
+}
+
+.qr-checkin-live-status__title {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+}
+
+.qr-checkin-live-status__hint {
+    margin: 0;
+    color: var(--qr-checkin-muted);
+    font-size: 0.9375rem;
+}
+
+/* Container for the shared S2-13A loading/error/retry card. */
+.qr-checkin-feedback {
+    margin-top: 1rem;
+}
+
 /* Camera viewport: a fixed aspect ratio reserves space before the stream
    starts, so the page does not jump when the video appears. */
 .qr-checkin-scanner-frame {

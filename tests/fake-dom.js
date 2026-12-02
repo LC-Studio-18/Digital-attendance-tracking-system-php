@@ -271,7 +271,9 @@ const SELECTORS = {
     result: '[data-checkin-result]',
     confirmation: '[data-checkin-confirmation]',
     confirmationTitle: '[data-checkin-confirmation-title]',
-    confirmationDetail: '[data-checkin-confirmation-detail]'
+    confirmationDetail: '[data-checkin-confirmation-detail]',
+    feedback: '[data-checkin-feedback]',
+    liveStatus: '[data-checkin-live-status]'
 };
 
 /**
@@ -283,7 +285,8 @@ function createControllerHarness(options = {}) {
         scannerAvailable = true,
         endpoint = '',
         search = '',
-        fetchImpl = null
+        fetchImpl = null,
+        statusEndpoint = ''
     } = options;
 
     const bySelector = new Map();
@@ -305,7 +308,10 @@ function createControllerHarness(options = {}) {
     elements.fallback.hidden = true;
     elements.stopButton.hidden = true;
     elements.form.dataset.checkinEndpoint = endpoint;
+    elements.feedback.hidden = true;
+    elements.liveStatus.dataset.statusEndpoint = statusEndpoint;
 
+    let uuidCounter = 0;
     const scanners = [];
 
     class StubScanner {
@@ -354,6 +360,12 @@ function createControllerHarness(options = {}) {
 
     const sandbox = {
         console,
+        crypto: {
+            randomUUID: () => {
+                uuidCounter += 1;
+                return 'request-token-' + uuidCounter;
+            }
+        },
         document: {
             hidden: false,
             querySelector: (selector) => bySelector.get(selector) || null,

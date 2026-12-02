@@ -35,6 +35,11 @@
     const confirmation = document.querySelector('[data-checkin-confirmation]');
     const confirmationTitle = document.querySelector('[data-checkin-confirmation-title]');
     const confirmationDetail = document.querySelector('[data-checkin-confirmation-detail]');
+    // Optional shared-component hooks (S2-13A). They are looked up but not
+    // required, so the page still works before the shared assets land.
+    const feedback = document.querySelector('[data-checkin-feedback]');
+    const liveStatus = document.querySelector('[data-checkin-live-status]');
+    const statusStates = (typeof window !== 'undefined' && window.StatusStates) || null;
 
     // All user-facing scanner messages live here so wording stays consistent.
     // Keys match the states/reasons emitted by QrScanner.
@@ -94,11 +99,42 @@
     let hasCapturedCode = false;
     // Guards against a second POST while the first one is still in flight.
     let submitting = false;
+    // Stable idempotency key for the current check-in action. It is reused when
+    // the user retries and replaced only after a successful response.
+    let requestToken = null;
 
     if (!status || !video || !placeholder || !cameraButton || !stopButton || !manualButton ||
         !fallback || !fallbackMessage || !form || !codeInput || !submitButton || !result ||
         !confirmation || !confirmationTitle || !confirmationDetail) {
         return;
+    }
+
+    /** True when the shared S2-13A loading/error/retry component is available. */
+    function hasSharedStates() {
+        return Boolean(feedback && statusStates && typeof statusStates.renderState === 'function');
+    }
+
+    /** Creates the idempotency key, preferring the shared S2-13A generator. */
+    function makeRequestToken() {
+        if (statusStates && typeof statusStates.makeToken === 'function') {
+            return statusStates.makeToken();
+        }
+        if (typeof window !== 'undefined' && window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
+        return String(Date.now()) + '-' + Math.random().toString(36).slice(2, 10);
+    }
+
+    /** Draws a submit state through StatusStates, or returns false when absent. */
+    function renderSharedState(options) {
+        if (!hasSharedStates()) {
+            return false;
+        }
+        if (options.state === 'loading' || options.state === 'error' || options.state === 'offline') {
+            feedback.hidden = false;
+        }
+        statusStates.renderState(feedback, options);
+        return true;
     }
 
     /** Updates the live status text and its styling state. */
@@ -132,6 +168,9 @@
         }
         confirmation.hidden = false;
         result.hidden = true;
+        if (feedback) {
+            feedback.hidden = true;
+        }
     }
 
     /** Opens manual entry and updates the toggle label. */
@@ -217,7 +256,109 @@
     /** Finds a clock-in timestamp in either supported success envelope. */
     function clockInTimeFrom(body) {
         const data = (body && body.data) || {};
-        return data.clock_in_utc || data.clocked_in_at_utc || data.clock_in_time || '';
+        const record = data.record || {};
+        const attendance = data.attendance || {};
+        return data.timestamp || data.clock_in_utc || data.clocked_in_at_utc || data.clock_in_time ||
+            data.clock_in || record.clock_in || attendance.clock_in || '';
+    }
+
+    /**
+     * Accepts the canonical S2-12B envelope
+     * `{ status, message, code, data: { status, timestamp } }`, the direct
+     * `{ status, timestamp }` shape, and the older dashboard shape
+     * `{ success, data: { status, attendance: { clock_in } } }`.
+     */
+    function attendanceStatusFrom(body) {
+        const data = (body && body.data) || {};
+        const attendance = data.attendance || {};
+        let current = data.status;
+
+        if (current !== 'IN' && current !== 'OUT') {
+            current = body && body.status;
+        }
+        if (current !== 'IN' && current !== 'OUT') {
+            current = 'OUT';
+        }
+
+        return {
+            status: current,
+            timestamp: data.timestamp || (body && body.timestamp) ||
+                attendance.clock_in || data.clock_in || ''
+        };
+    }
+
+    /** Renders the live IN/OUT panel, using StatusStates for loading/error. */
+    function renderLiveStatus(message, state, onRetry) {
+        if (!liveStatus) {
+            return;
+        }
+
+        if (statusStates && typeof statusStates.renderState === 'function') {
+            if (state === 'loading' || state === 'success' || state === 'error') {
+                statusStates.renderState(liveStatus, {
+                    state: state,
+                    loadingText: message,
+                    successText: message,
+                    errorText: message,
+                    retryLabel: 'Try again',
+                    onRetry: onRetry
+                });
+                return;
+            }
+        }
+
+        liveStatus.textContent = message;
+    }
+
+    /** Fetches the signed-in staff member's current attendance status. */
+    async function loadLiveStatus() {
+        if (!liveStatus || !liveStatus.dataset.statusEndpoint) {
+            return;
+        }
+
+        const endpoint = liveStatus.dataset.statusEndpoint;
+        renderLiveStatus('Checking your attendance status…', 'loading');
+
+        try {
+            const response = await fetch(endpoint, {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' }
+            });
+
+            let body = null;
+            try {
+                body = await response.json();
+            } catch (error) {
+                body = null;
+            }
+
+            if (!response.ok || !body || typeof body !== 'object' ||
+                body.status === 'error' || body.ok === false) {
+                throw new Error('Status unavailable');
+            }
+
+            const attendance = attendanceStatusFrom(body);
+            if (attendance.status === 'IN') {
+                renderLiveStatus(
+                    attendance.timestamp
+                        ? 'You are clocked in. Clock-in time: ' + attendance.timestamp
+                        : 'You are clocked in.',
+                    'success'
+                );
+            } else {
+                renderLiveStatus(
+                    'You are not currently clocked in. Scan a QR code to check in.',
+                    'idle'
+                );
+            }
+        } catch (error) {
+            renderLiveStatus(
+                'Your attendance status is unavailable right now. Please try again.',
+                'error',
+                loadLiveStatus
+            );
+        }
     }
 
     /**
@@ -237,6 +378,7 @@
     /** Handles a scanned QR value: stop the camera, fill the form, ask to confirm. */
     function handleScan(code) {
         hasCapturedCode = true;
+        requestToken = null;
         if (scanner) {
             scanner.stop();
         }
@@ -257,6 +399,7 @@
         }
 
         hasCapturedCode = false;
+        requestToken = null;
         result.hidden = true;
         hideConfirmation();
 
@@ -287,7 +430,7 @@
      * well so the UI keeps working if that shape is adopted later. An empty
      * endpoint returns { pending: true } so no fake success is shown.
      */
-    async function submitCheckIn(qrToken) {
+    async function submitCheckIn(qrToken, token) {
         const endpoint = form.dataset.checkinEndpoint;
 
         if (!endpoint) {
@@ -301,7 +444,7 @@
                 'Accept': 'application/json',
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ qrToken: qrToken })
+            body: JSON.stringify({ qrToken: qrToken, request_token: token })
         });
 
         // The contract promises JSON. An HTML 200 from a proxy or a 404 page
@@ -350,6 +493,79 @@
         return message;
     }
 
+    /** Shows the in-flight state through StatusStates when available. */
+    function showCheckingIn() {
+        if (renderSharedState({
+            state: 'loading',
+            loadingText: 'Checking you in…',
+            slowText: 'This is taking longer than usual. Please keep this page open.'
+        })) {
+            result.hidden = true;
+            return;
+        }
+
+        setResult('Checking in…', 'idle');
+    }
+
+    /** Shows a retryable error through StatusStates, or the inline result. */
+    function showCheckInError(message, onRetry) {
+        if (renderSharedState({
+            state: 'error',
+            errorText: message,
+            retryLabel: 'Try again',
+            onRetry: onRetry
+        })) {
+            result.hidden = true;
+            return;
+        }
+
+        setResult(message, 'error');
+    }
+
+    /**
+     * Runs one check-in attempt. `requestToken` is created once per action and
+     * reused for every retry; it is discarded only after a confirmed success.
+     */
+    async function performCheckIn(qrToken, isRetry) {
+        if (submitting) {
+            return;
+        }
+
+        submitting = true;
+        submitButton.disabled = true;
+        hideConfirmation();
+
+        if (!requestToken) {
+            requestToken = makeRequestToken();
+        }
+        const activeToken = requestToken;
+
+        showCheckingIn();
+
+        try {
+            const response = await submitCheckIn(qrToken, activeToken);
+
+            if (response.pending) {
+                requestToken = null;
+                setResult('Code ready. Backend check-in will be connected in the next task.', 'idle');
+            } else {
+                // Success replaces the token so the next check-in gets a new one.
+                requestToken = null;
+                showConfirmation(response.message, response.clockInTime);
+                announceClockIn(response.clockInTime);
+                loadLiveStatus();
+            }
+        } catch (error) {
+            // The failed token is intentionally kept for the retry button.
+            showCheckInError(messageForError(error), function () {
+                performCheckIn(extractQrToken(codeInput.value), true);
+            });
+        } finally {
+            submitting = false;
+            submitButton.disabled = false;
+        }
+    }
+
     // Camera controls.
     cameraButton.addEventListener('click', startCamera);
     stopButton.addEventListener('click', function () {
@@ -369,10 +585,15 @@
         }
     });
 
-    // Clear old feedback once the user edits the code.
+    // Clear old feedback once the user edits the code. A changed QR value is a
+    // new action, so the idempotency key is replaced as well.
     codeInput.addEventListener('input', function () {
         result.hidden = true;
         hideConfirmation();
+        if (feedback) {
+            feedback.hidden = true;
+        }
+        requestToken = null;
     });
 
     // Form submission: validate locally, ignore repeat submits while a request
@@ -391,25 +612,7 @@
             return;
         }
 
-        submitting = true;
-        submitButton.disabled = true;
-        hideConfirmation();
-        setResult('Checking in…', 'idle');
-
-        try {
-            const response = await submitCheckIn(qrToken);
-            if (response.pending) {
-                setResult('Code ready. Backend check-in will be connected in the next task.', 'idle');
-            } else {
-                showConfirmation(response.message, response.clockInTime);
-                announceClockIn(response.clockInTime);
-            }
-        } catch (error) {
-            setResult(messageForError(error), 'error');
-        } finally {
-            submitting = false;
-            submitButton.disabled = false;
-        }
+        await performCheckIn(qrToken, false);
     });
 
     // Browsers keep the camera indicator on until tracks stop, so release it
@@ -433,6 +636,14 @@
         setStatus(MESSAGES.unsupported, 'error');
         showFallback(MESSAGES.manual);
     }
+
+    // Live IN/OUT status from S2-12B, and refresh hooks emitted after a
+    // confirmed check-in so the panel reflects the new state immediately.
+    if (liveStatus && liveStatus.dataset.statusEndpoint) {
+        loadLiveStatus();
+    }
+    window.addEventListener('attendance:clock-success', loadLiveStatus);
+    window.addEventListener('attendance:clock-updated', loadLiveStatus);
 
     // The token issuer encodes .../clock-in?qrToken=<token> in the QR code.
     // Opening that link pre-fills the token for confirmation; it never submits

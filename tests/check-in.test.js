@@ -53,7 +53,9 @@ test('a configured endpoint receives a JSON POST with the QR token', async () =>
     assert.equal(harness.fetchCalls.length, 1);
     assert.equal(harness.fetchCalls[0].url, '/api/check-in.php');
     assert.equal(harness.fetchCalls[0].init.method, 'POST');
-    assert.deepEqual(JSON.parse(harness.fetchCalls[0].init.body), { qrToken: 'STAFF-42' });
+    const sentBody = JSON.parse(harness.fetchCalls[0].init.body);
+    assert.equal(sentBody.qrToken, 'STAFF-42');
+    assert.equal(sentBody.request_token, 'request-token-1');
     assert.equal(harness.elements.confirmation.hidden, false);
     assert.match(harness.elements.confirmationTitle.textContent, /clocked in/i);
     assert.match(harness.elements.confirmationDetail.textContent, /2026-11-27 08:00:00/);
@@ -402,4 +404,154 @@ test('editing the code hides a previous confirmation', async () => {
 
     assert.equal(harness.elements.confirmation.hidden, true);
     assert.equal(harness.elements.confirmationDetail.textContent, '');
+});
+
+test('a failed request reuses its request_token on retry and replaces it after success', async () => {
+    let attempt = 0;
+    const harness = createControllerHarness({
+        endpoint: '/api/check-in.php',
+        fetchImpl: async () => {
+            attempt += 1;
+            if (attempt === 1) {
+                return {
+                    ok: false,
+                    status: 500,
+                    json: async () => ({
+                        status: 'error',
+                        code: 'REQUEST_FAILED',
+                        message: 'Unable to process your request right now.'
+                    })
+                };
+            }
+            return {
+                ok: true,
+                status: 201,
+                json: async () => ({
+                    status: 'success',
+                    code: 'CLOCKED_IN',
+                    message: 'You have been clocked in successfully.',
+                    data: { clock_in: '2026-11-27 08:00:00' }
+                })
+            };
+        }
+    });
+    harness.elements.codeInput.value = 'token';
+
+    await harness.elements.form.emit('submit');
+    const first = JSON.parse(harness.fetchCalls[0].init.body);
+    assert.equal(first.request_token, 'request-token-1');
+
+    // No edit between attempts: the retry must reuse the same key.
+    await harness.elements.form.emit('submit');
+    const second = JSON.parse(harness.fetchCalls[1].init.body);
+    assert.equal(second.request_token, 'request-token-1');
+
+    // A new action after success gets a fresh key.
+    harness.elements.codeInput.value = 'another-token';
+    await harness.elements.form.emit('submit');
+    const third = JSON.parse(harness.fetchCalls[2].init.body);
+    assert.equal(third.request_token, 'request-token-2');
+});
+
+test('editing the QR value after a failure starts a new request_token', async () => {
+    const harness = createControllerHarness({
+        endpoint: '/api/check-in.php',
+        fetchImpl: async () => ({
+            ok: false,
+            status: 500,
+            json: async () => ({ status: 'error', code: 'REQUEST_FAILED', message: 'Try again.' })
+        })
+    });
+    harness.elements.codeInput.value = 'token';
+    await harness.elements.form.emit('submit');
+    assert.equal(JSON.parse(harness.fetchCalls[0].init.body).request_token, 'request-token-1');
+
+    harness.elements.codeInput.value = 'different-token';
+    await harness.elements.codeInput.emit('input');
+    await harness.elements.form.emit('submit');
+
+    assert.equal(JSON.parse(harness.fetchCalls[1].init.body).request_token, 'request-token-2');
+});
+
+test('the live status panel treats canonical data.status IN as clocked in', async () => {
+    const harness = createControllerHarness({
+        statusEndpoint: '/api/clock-status',
+        fetchImpl: async () => ({
+            ok: true,
+            status: 200,
+            json: async () => ({
+                status: 'success',
+                message: 'Attendance status retrieved successfully.',
+                code: 'ATTENDANCE_STATUS_RETRIEVED',
+                data: {
+                    status: 'IN',
+                    timestamp: '2026-11-26T08:00:00+02:00'
+                }
+            })
+        })
+    });
+
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.equal(harness.fetchCalls[0].url, '/api/clock-status');
+    assert.equal(harness.fetchCalls[0].init.method, 'GET');
+    assert.match(harness.elements.liveStatus.textContent, /clocked in/i);
+    assert.match(harness.elements.liveStatus.textContent, /2026-11-26T08:00:00\+02:00/);
+});
+
+test('the live status panel also reads the legacy attendance shape', async () => {
+    const harness = createControllerHarness({
+        statusEndpoint: '/api/clock-status',
+        fetchImpl: async () => ({
+            ok: true,
+            status: 200,
+            json: async () => ({
+                success: true,
+                data: {
+                    status: 'IN',
+                    attendance: { clock_in: '2026-11-27 08:00:00' }
+                }
+            })
+        })
+    });
+
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.match(harness.elements.liveStatus.textContent, /clocked in/i);
+    assert.match(harness.elements.liveStatus.textContent, /2026-11-27 08:00:00/);
+});
+
+test('an OUT status does not claim the user is clocked in', async () => {
+    const harness = createControllerHarness({
+        statusEndpoint: '/api/clock-status',
+        fetchImpl: async () => ({
+            ok: true,
+            status: 200,
+            json: async () => ({
+                status: 'success',
+                code: 'ATTENDANCE_STATUS_RETRIEVED',
+                data: { status: 'OUT', timestamp: null }
+            })
+        })
+    });
+
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.match(harness.elements.liveStatus.textContent, /not currently clocked in/i);
+    assert.doesNotMatch(harness.elements.liveStatus.textContent, /clock-in time/i);
+});
+
+test('a failed status request shows a retryable unavailable message', async () => {
+    const harness = createControllerHarness({
+        statusEndpoint: '/api/clock-status',
+        fetchImpl: async () => ({
+            ok: false,
+            status: 401,
+            json: async () => ({ status: 'error', message: 'Not authenticated' })
+        })
+    });
+
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.match(harness.elements.liveStatus.textContent, /unavailable/i);
 });
