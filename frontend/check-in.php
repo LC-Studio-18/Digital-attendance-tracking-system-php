@@ -3,6 +3,10 @@
 /**
  * QR check-in landing screen.
  *
+ * Ticket: S2-11A
+ * Team: frontend6
+ * Feature branch: s2-11a-frontend6-feature/qr-check-in
+ * Tasks: 1 (screen and scanner), 2 (API hook), 3 (success confirmation)
  * Route: /check-in.php (served from the frontend/ web root).
  *
  * This is primarily a presentational page: it renders the scanner UI and

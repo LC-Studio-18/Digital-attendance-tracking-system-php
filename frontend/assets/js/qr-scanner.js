@@ -1,6 +1,9 @@
 /**
  * QrScanner — a small browser component that reads QR codes from a camera.
  *
+ * Ticket: S2-11A | Team: frontend6 | Feature: s2-11a-frontend6-feature/qr-check-in
+ * Task: 1 (camera scanner with permission fallback)
+ *
  * What it does:
  *  1. Checks that the page is secure (HTTPS or localhost) and that the browser
  *     supports BarcodeDetector and getUserMedia.
@@ -41,6 +44,17 @@
     // Ignore the same code for a short window so a badge held in view is not
     // reported repeatedly.
     const DUPLICATE_WINDOW_MS = 1500;
+
+    // Rear camera preferred; "ideal" hints fall back gracefully on devices
+    // without one. The resolution keeps QR modules large enough to decode.
+    const CAMERA_CONSTRAINTS = {
+        audio: false,
+        video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+        }
+    };
 
     class QrScanner {
         /**
@@ -158,14 +172,7 @@
             // Ask for permission. "ideal" hints are preferences, not hard
             // constraints, so devices without a rear camera still work.
             try {
-                this.stream = await navigator.mediaDevices.getUserMedia({
-                    audio: false,
-                    video: {
-                        facingMode: { ideal: 'environment' },
-                        width: { ideal: 1280 },
-                        height: { ideal: 720 }
-                    }
-                });
+                this.stream = await navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS);
             } catch (error) {
                 if (generation === this.generation && this.starting) {
                     this._fail(QrScanner._cameraErrorReason(error));

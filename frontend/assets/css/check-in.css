@@ -1,5 +1,8 @@
 /* QR check-in screen styles.
  *
+ * Ticket: S2-11A | Team: frontend6 | Feature: s2-11a-frontend6-feature/qr-check-in
+ * Tasks: 1 (screen and scanner), 3 (success confirmation)
+ *
  * What this file is: the visual layer for check-in.php only. Every selector is
  * scoped under .qr-checkin-page, and every class/ID uses the unique
  * `qr-checkin-` prefix (for example qr-checkin-button--primary), so it cannot
