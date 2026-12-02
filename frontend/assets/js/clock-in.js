@@ -1,5 +1,4 @@
 (() => {
-
   const CLOCK_IN_ENDPOINT = "clock-in-submit.php";
   const STATUS_ENDPOINT = "clock-in-status.php";
   const TIME_ZONE = "Africa/Johannesburg";
@@ -12,6 +11,8 @@
   const state = {
     view: "checking", // checking | ready | confirming | processing | clockedIn
     busy: false, // true while a clock-in request is running
+    syncing: false, // true while status is refreshed after returning to the tab
+    notice: "", // message shown after a 409 conflict
     clockedInAt: null,
   };
 
@@ -36,7 +37,10 @@
       });
     }
 
-    button.disabled = view !== "ready";
+    byId("sync-notice").textContent = state.notice;
+    byId("sync-notice").hidden = !state.notice;
+
+    button.disabled = view !== "ready" || state.syncing;
     byId("close-button").hidden = state.busy;
 
     byId("confirm-step").hidden = view === "processing";
@@ -102,8 +106,8 @@
   }
 
   // userMessage is the text Team 6's error card displays.
-  const fail = (message) =>
-    Object.assign(new Error(message), { userMessage: message });
+  const fail = (message, code = null, status = null) =>
+    Object.assign(new Error(message), { userMessage: message, code, status });
 
   // Returns the response data, or throws an Error with a user-friendly message.
   // Accepts both the current backend format (success) and S2-13B (status).
@@ -145,6 +149,8 @@
           : result.error?.message ||
               result.message ||
               "Unable to complete your request. Please try again.",
+        result.error?.code || result.code || null,
+        response.status,
       );
     }
 
@@ -188,6 +194,11 @@
         // The runner shows this message with a "Try again" button.
         throw error;
       }
+      // 409 = another tab or device already clocked this user in.
+      if (error.status === 409) {
+        state.notice =
+          "You were already clocked in, possibly on another tab or device. This page now shows your current status.";
+      }
     } finally {
       state.busy = false;
       render();
@@ -229,7 +240,7 @@
   });
 
   function clockIn() {
-    if (state.view !== "confirming") {
+    if (state.busy || state.view !== "confirming") {
       return;
     }
     state.view = "processing";
@@ -246,6 +257,9 @@
   }
 
   button.addEventListener("click", () => {
+    if (state.busy || state.view !== "ready") {
+      return;
+    }
     state.view = "confirming";
     render();
   });
@@ -268,6 +282,39 @@
     } else if (state.view === "confirming" || state.view === "processing") {
       state.view = "ready";
       render();
+    }
+  });
+  // S2-10A: the shift may have changed in another tab or device while this page
+  // was in the background. Lock the button and re-fetch before enabling it.
+  async function resyncStatus() {
+    if (state.busy || state.syncing || !["ready", "clockedIn"].includes(state.view)) {
+      return;
+    }
+    state.syncing = true;
+    render();
+    try {
+      // loadStatus() switches to the clocked-in screen if a shift is open.
+      if (!(await loadStatus()) && state.view === "clockedIn") {
+        // Clocked out elsewhere: the success screen is out of date.
+        state.view = "ready";
+        state.notice = "";
+      }
+    } catch {
+      // Keep the current screen. The server still rejects duplicates.
+    } finally {
+      state.syncing = false;
+      render();
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      resyncStatus();
+    }
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      resyncStatus();
     }
   });
   renderDateAndGreeting();

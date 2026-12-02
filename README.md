@@ -196,6 +196,17 @@ If PHP is on your `PATH`, `php tests\test_idempotency.php` is equivalent. The sc
 
 ## Local setup
 
+### Database
+
+Run these in order, as a MySQL admin user:
+
+1. `database/schema.sql`
+2. `database/s2-09b_add_duration_seconds.sql`
+3. `database/s2-09b_add_clock_out_request_token.sql`
+4. `database/s2-10b_one_open_session_per_user.sql` (required to block duplicate clock-ins; run the duplicate check in the file first)
+
+Staging and production need the same migrations.
+
 ### Prerequisites
 
 Before setting up the project locally, install:
@@ -337,7 +348,7 @@ const runner = StatusStates.createActionRunner({
   errorText: 'Something went wrong. Please try again.',
   offlineText: "You’re offline. Your action was not sent.",
   retryLabel: 'Try again',
-  request: ({ token }) => StatusStates.postJson('/backend/api/clock-in.php', {}, token)
+  request: ({ token }) => StatusStates.postJson('clock-in-submit.php', {}, token)
 });
 
 button.addEventListener('click', () => runner.start());

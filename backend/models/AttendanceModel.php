@@ -8,17 +8,17 @@ final class AttendanceModel
     {
     }
 
-     /**
+    /**
      * Records a new clock-in for an employee.
      *
      * Returns the new attendance record.
-     * Returns null if the employee already has an active clock-in.
+     * Returns null if the employee already has an active clock-in,
+     * including when a simultaneous request wins the race.
      */
-
-    public function clockIn(int $staffId, DateTimeImmutable $now): ?array
+    public function clockIn(int $staffId, ?DateTimeImmutable $now = null): ?array
     {
-
-        // Check whether this employee already has an open attendance record.
+        $now ??= new DateTimeImmutable('now', new DateTimeZone('Africa/Johannesburg'));
+        // Fast path: does this employee already have an open attendance record?
         $stmt = $this->pdo->prepare(
             'SELECT record_id
              FROM attendance
@@ -27,32 +27,35 @@ final class AttendanceModel
              LIMIT 1'
         );
         $stmt->execute(['staff_id' => $staffId]);
-        $active = $stmt->fetch();
 
-        if ($active) {
+        if ($stmt->fetch()) {
             return null;
         }
 
         $clockIn = $now->format('Y-m-d H:i:s');
-        
 
-        $insert = $this->pdo->prepare(
-            'INSERT INTO attendance (staff_id, clock_in)
-             VALUES (:staff_id, :clock_in)'
-        );
-
-        $insert-> execute([
-            'staff_id' => $staffId,
-            'clock_in' => $clockIn,
-        ]);
-
-        $recordId = (int) $this ->pdo->lastInsertId();
+        try {
+            $insert = $this->pdo->prepare(
+                'INSERT INTO attendance (staff_id, clock_in)
+                 VALUES (:staff_id, :clock_in)'
+            );
+            $insert->execute([
+                'staff_id' => $staffId,
+                'clock_in' => $clockIn,
+            ]);
+        } catch (PDOException $e) {
+            // 1062: the one-open-session index rejected a simultaneous clock-in.
+            if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+                return null;   // same meaning as "already clocked in"
+            }
+            throw $e;
+        }
 
         return [
-            'record_id'        => $recordId,
-            'staff_id'         => $staffId,
-            'clock_in'         => $clockIn,
-            'clock_out'        => null,
+            'record_id' => (int) $this->pdo->lastInsertId(),
+            'staff_id'  => $staffId,
+            'clock_in'  => $clockIn,
+            'clock_out' => null,
         ];
     }
 

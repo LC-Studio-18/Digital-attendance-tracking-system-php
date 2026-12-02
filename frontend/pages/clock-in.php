@@ -48,10 +48,11 @@ $employeeName = htmlspecialchars((string) $statement->fetchColumn(), ENT_QUOTES,
              </section>
  
              <section id="success-panel" class="success-panel" tabindex="-1" hidden>
-                 <span class="success-tick" aria-hidden="true">✓</span>
-                 <div id="success-box"></div>
-                 <p>Your arrival has been recorded. Live tracking has been enabled</p>
-                 <p><time id="clock-in-time"></time></p>
+                <span class="success-tick" aria-hidden="true">✓</span>
+                <div id="success-box"></div>
+                <p>Your arrival has been recorded. Live tracking has been enabled</p>
+                <p><time id="clock-in-time"></time></p>
+                <p id="sync-notice" role="status" hidden></p>
              </section>
  
              <a id="dashboard-link" class="dashboard-link" href="index.php" hidden>View Dashboard</a>
