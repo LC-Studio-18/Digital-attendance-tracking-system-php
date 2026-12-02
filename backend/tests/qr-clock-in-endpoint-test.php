@@ -2,6 +2,18 @@
 
 declare(strict_types=1);
 
+/**
+ * End-to-end flow test for the QR clock-in decision path.
+ *
+ * This mirrors what backend/api/attendance/qr-clock-in.php wires together - a
+ * session user, an idempotency inspection, a QR lookup, and AttendanceModel -
+ * but keeps the collaborators as fakes so it runs without a database. It
+ * complements qr-clock-in-service-test.php by walking the common HTTP flows in
+ * the same order the endpoint executes them.
+ *
+ * Run with: php backend/tests/qr-clock-in-endpoint-test.php
+ */
+
 ini_set('display_errors', '1');
 error_reporting(E_ALL);
 

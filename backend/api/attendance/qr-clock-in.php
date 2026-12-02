@@ -44,9 +44,14 @@ $getCurrentUserId = static function (): ?int {
     return $staffId > 0 ? $staffId : null;
 };
 
+// Read the JSON body first because fetch() sends application/json. The $_POST
+// fallback keeps a normal HTML form (and the test harness) working without any
+// change to how the request is submitted.
 $rawInput = file_get_contents('php://input');
 $decoded = is_string($rawInput) && $rawInput !== '' ? json_decode($rawInput, true) : [];
 
+// Missing or non-string values stay as '' so the service can turn them into the
+// proper INVALID_QR / INVALID_REQUEST_TOKEN response instead of crashing.
 $qrToken = '';
 if (is_array($decoded) && isset($decoded['qrToken']) && is_string($decoded['qrToken'])) {
     $qrToken = $decoded['qrToken'];
@@ -61,10 +66,14 @@ if (is_array($decoded) && isset($decoded['request_token']) && is_string($decoded
     $requestToken = $_POST['request_token'];
 }
 
+// The shared services all need the same PDO handle, so create it once and pass
+// it into the closures below rather than opening extra connections.
 $pdo = getDatabaseConnection();
 $idempotency = new IdempotencyService($pdo);
 $attendance = new AttendanceModel($pdo);
 
+// S2-11B: look the token up exactly as issued by qr-token-service.php. The
+// service already knows how to interpret these columns (active + expiry).
 $findToken = static function (string $token) use ($pdo): ?array {
     $stmt = $pdo->prepare(
         'SELECT token, site_id, qr_code_id, is_active, expires_at_utc
@@ -78,15 +87,21 @@ $findToken = static function (string $token) use ($pdo): ?array {
     return $row !== false ? $row : null;
 };
 
+// S2-13B: the service only needs the status/record, so this adapter keeps the
+// IdempotencyService API hidden from the QR decision logic.
 $inspectRequestToken = static function (int $userId, string $token) use ($idempotency): array {
     return $idempotency->inspectToken($userId, $token);
 };
 
 // S2-08B/S2-10B: AttendanceModel owns the active-shift lookup and clock-in.
+// getActiveSession() gives the friendly 409 before any insert is attempted.
 $hasActiveSession = static function (int $userId) use ($attendance): bool {
     return $attendance->getActiveSession($userId) !== null;
 };
 
+// The QR metadata is intentionally not passed to clockIn(): Ticket 8's shared
+// schema has no site_id/qr_code_id/method columns. The service still returns it
+// in the response for the UI/audit trail.
 $createAttendance = static function (int $userId, array $qrMetadata) use ($attendance): ?array {
     return $attendance->clockIn($userId);
 };
@@ -105,9 +120,13 @@ $bindRequestToken = static function (int $recordId, string $token) use ($pdo): b
         ':record_id' => $recordId,
     ]);
 
+    // rowCount() is 1 for a real update; 0 means the row vanished, which the
+    // service reports as REQUEST_FAILED instead of claiming a false success.
     return $stmt->rowCount() > 0;
 };
 
+// One call runs the full ordered flow: auth -> request token -> QR -> active
+// shift -> persist -> bind. The return value is already shaped for the helpers.
 $result = processQrClockIn(
     $qrToken,
     $requestToken,
@@ -120,11 +139,13 @@ $result = processQrClockIn(
 );
 
 // A replay/invalid/mismatch result is already shaped for the S2-13B helper,
-// which maps it to 200/400/403 without exposing internals.
+// which maps it to 200/400/403 without exposing internals. The helper exits.
 if (isset($result['idempotency']) && is_array($result['idempotency'])) {
     sendIdempotencyResponse($result['idempotency']);
 }
 
+// Everything else is a fresh QR decision. Success uses the shared envelope so
+// the browser always sees { status, message, code, data }.
 $body = $result['body'] ?? [];
 
 if (($body['status'] ?? 'error') === 'success') {
@@ -136,6 +157,8 @@ if (($body['status'] ?? 'error') === 'success') {
     );
 }
 
+// Any remaining branch is an error (invalid/expired QR, duplicate shift, or a
+// binding failure); sendJsonError keeps the same envelope and sanitises text.
 sendJsonError(
     (int) $result['status'],
     (string) ($body['message'] ?? 'Unable to process your request right now. Please try again.'),

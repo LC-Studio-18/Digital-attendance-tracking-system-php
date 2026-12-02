@@ -2,6 +2,23 @@
 
 declare(strict_types=1);
 
+/**
+ * Unit tests for processQrClockIn().
+ *
+ * The service takes its collaborators as callables, so this suite replaces the
+ * session, idempotency store, QR lookup, and AttendanceModel with tiny fakes.
+ * That lets each decision branch be tested in isolation, without a database,
+ * and documents the exact order the real endpoint follows:
+ *
+ *   1. session identity  -> 401 UNAUTHORIZED
+ *   2. request_token      -> 400 invalid / 403 mismatch / 200 replay
+ *   3. QR validation      -> 400 INVALID_QR / EXPIRED_QR
+ *   4. active shift       -> 409 ALREADY_CLOCKED_IN
+ *   5. persistence        -> 201 CLOCKED_IN, then token binding
+ *
+ * Run with: php backend/tests/qr-clock-in-service-test.php
+ */
+
 ini_set('display_errors', '1');
 error_reporting(E_ALL);
 
