@@ -244,7 +244,7 @@
   function showState(kind, message = "", retry = false) {
     const shared = element("sharedHistoryState");
     const useShared = typeof window.StatusStates?.renderState === "function" &&
-      (kind === "loading" || (kind === "error" && retry));
+      (kind === "loading" || ((kind === "error" || kind === "offline") && retry));
     shared.hidden = !useShared;
     shared.replaceChildren();
     if (useShared) {
@@ -252,6 +252,7 @@
         state: kind,
         loadingText: message,
         errorText: message,
+        offlineText: message,
         retryLabel: "Try again",
         onRetry: () => load(true)
       });
@@ -419,7 +420,8 @@
     } catch (error) {
       if (activeRequest !== request) return;
       const known = error instanceof HistoryError;
-      showState("error", timedOut ? "The attendance history request timed out. Try again."
+      const offline = !navigator.onLine && !known;
+      showState(offline ? "offline" : "error", offline ? "You are offline. Check your connection and try again." : timedOut ? "The attendance history request timed out. Try again."
         : (known ? error.message : "Attendance history could not be loaded. Check your connection and try again."),
       timedOut || !known || error.retry);
     } finally {
