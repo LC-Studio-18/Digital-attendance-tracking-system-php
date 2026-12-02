@@ -1,155 +1,611 @@
-// ---- Dummy data switch: set USE_DUMMY to false ONLY after the go-ahead ----
-const USE_DUMMY = true;
-const BASE_URL = "";                    // real API base URL goes here
-const ENDPOINT = "/attendance/history"; // confirm with Khanya G (S2-17a)
+(() => {
+  "use strict";
 
-// URL parameter names (send these to Zaarah for the Export CSV button)
-const FILTERS = ["search", "department", "status", "in", "out", "from", "to"];
-const COLOURS = ["#8f1d1d", "#2d3a7a", "#3b8a2a", "#f08a1a", "#5b5bd6", "#b02ab0", "#b0182a", "#e5333a"];
+  const element = (id) => document.getElementById(id);
+  const root = element("attendanceHistory");
+  const useDummy = root.dataset.mode === "dummy";
+  const perPage = 25;
+  const urlFields = { employee: "search", date_from: "from", date_to: "to" };
+  const demoFields = ["department", "status", "in", "out"];
+  const colours = ["#8f1d1d", "#2d3a7a", "#3b8a2a", "#ad4a00", "#5149a1", "#8d218a", "#951b36"];
+  const rows = element("records");
+  const table = rows.closest(".table-scroll");
+  const list = element("pagination");
+  const range = element("rangePanel");
+  const monthLabel = new Intl.DateTimeFormat("en-ZA", { month: "long", timeZone: "UTC" });
+  const dayLabel = new Intl.DateTimeFormat("en-ZA", { dateStyle: "full", timeZone: "UTC" });
+  const todayLabel = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Johannesburg" });
+  let calendarDate;
+  let choosingEnd = false;
+  let currentRecords = [];
+  let fixture;
+  let departmentsLoaded = false;
+  let activeRequest;
+  let state;
 
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const urlParams = new URLSearchParams(location.search);
-const state = Object.fromEntries(FILTERS.map((k) => [k, urlParams.get(k) || ""]));
-let data = null;
-
-function syncUrl() {
-  const p = new URLSearchParams();
-  FILTERS.forEach((k) => state[k] && p.set(k, state[k]));
-  const qs = p.toString();
-  history.replaceState(null, "", qs ? "?" + qs : location.pathname);
-}
-
-async function load() {
-  const url = USE_DUMMY ? "assets/data/attendance-history.json" : BASE_URL + ENDPOINT + location.search;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  return res.json();
-}
-
-// Only used with dummy data. With the real endpoint the backend does the filtering.
-function applyFilters(records) {
-  const q = state.search.trim().toLowerCase();
-  return records.filter((r) =>
-    (!q || r.name.toLowerCase().includes(q) || r.staff_id.toLowerCase().includes(q)) &&
-    (!state.department || r.department === state.department) &&
-    (!state.status || r.status === state.status) &&
-    (!state.in || (r.clock_in && r.clock_in >= state.in)) &&
-    (!state.out || (r.clock_out && r.clock_out <= state.out)) &&
-    (!state.from || r.date >= state.from) &&
-    (!state.to || r.date <= state.to));
-}
-
-const initials = (n) => { const p = n.trim().split(/\s+/); return (p[0][0] + p[p.length - 1][0]).toUpperCase(); };
-// Avatar colours copied from the Figma for the dummy staff; any other staff get a colour from their ID.
-const AVATARS = { "LC-322": "#8f1d1d", "LC-245": "#2d3a7a", "LC-298": "#3b8a2a", "LC-320": "#f08a1a", "LC-210": "#5b5bd6", "LC-324": "#b02ab0", "LC-213": "#b0182a", "LC-145": "#e5333a" };
-const colour = (id) => AVATARS[id] || COLOURS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLOURS.length];
-
-// S2-17b: small clock icon for the Late Onsite pill.
-const CLOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-
-function statusCell(r) {
-  if (r.status === "onsite") {
-    // S2-17b: any onsite record with late: true gets the red Late Onsite pill.
-    if (r.late) return '<span class="pill late-onsite">' + CLOCK_ICON + "Late Onsite</span>";
-    return '<span class="pill">Onsite</span>';
-  }
-  if (r.status === "offsite") return '<span class="pill off">Offsite</span>';
-  return '<span class="muted">Not Checked In</span>';
-}
-
-function render() {
-  const rows = USE_DUMMY ? applyFilters(data.records) : data.records;
-  $("records").innerHTML = rows.map((r) => {
-    // S2-17b: the clock-in time stays in the normal text style, late or not.
-    const inTime = r.clock_in ? esc(r.clock_in) : "&mdash;";
-    const recordId = esc(r.record_id ?? "");
-    const editButton = '<button class="edit-time-row-button" type="button" data-edit-time-open data-record-id="' + recordId + '"' +
-      ' data-edit-time-staff-name="' + esc(r.name) + '"' +
-      ' data-edit-time-staff-id="' + esc(r.staff_id) + '"' +
-      ' data-edit-time-clock-in="' + esc(r.clock_in || "") + '"' +
-      ' data-edit-time-clock-out="' + esc(r.clock_out || "") + '"' +
-      ' aria-haspopup="dialog" aria-controls="edit-time-modal"' +
-      ' aria-label="' + esc("Edit attendance times for " + r.name + " (" + r.staff_id + ")") + '">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-      '<path d="m14.7 5.3 4 4M4 20l4.5-1 10.1-10.1a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"></path>' +
-      "</svg></button>";
-    return '<li class="rec" data-record-id="' + recordId + '"><span class="av" style="background:' + colour(r.staff_id) + '">' + esc(initials(r.name)) + "</span>" +
-      '<div class="who"><strong>' + esc(r.name) + "</strong><small>" + esc(r.staff_id) + "</small></div>" +
-      '<span class="dept">' + esc(r.department) + '</span><div class="st">' + statusCell(r) + "</div>" +
-      '<div class="c"><span class="lbl">In</span>' + inTime + "</div>" +
-      '<div class="c"><span class="lbl">Out</span>' + esc(r.clock_out || "\u2014") + "</div>" +
-      '<div class="row-actions edit-time-row-actions" data-staff-id="' + esc(r.staff_id) + '">' + editButton + "</div></li>";
-  }).join("");
-  showMessage(rows.length ? "" : "No records match these filters. Clear a filter to see more.");
-  $("status").value = state.status;
-  $("rangeBtn").classList.toggle("on", !!(state.from || state.to));
-  ["in", "out"].forEach((k) => $(k).classList.toggle("has-value", !!state[k]));
-  document.querySelectorAll("#pills button").forEach((b) => b.classList.toggle("on", b.dataset.status === state.status && state.status !== ""));
-}
-
-function showMessage(text) { const m = $("message"); m.textContent = text; m.hidden = !text; }
-
-function renderStatic() {
-  $("cOnsite").textContent = data.summary.onsite;
-  $("cAll").textContent = data.summary.all_staff;
-  $("cOffsite").textContent = data.summary.offsite;
-  const depts = [...new Set(data.records.map((r) => r.department))].sort();
-  $("department").innerHTML = '<option value="">All Departments</option>' + depts.map((d) => '<option value="' + esc(d) + '">' + esc(d) + "</option>").join("");
-  $("activity").innerHTML = data.recent_activity.map((a) =>
-    "<li><span>" + esc(a.time) + "</span><span>" + esc(a.name) + (a.action ? "<em>&bull;" + esc(a.action) + "</em>" : "") + "</span></li>").join("");
-}
-
-window.EditTime = window.EditTime || {};
-window.EditTime.updateAttendanceRow = function (recordId, clockIn, clockOut) {
-  if (!data) {
-    throw new Error("Attendance records are not loaded.");
+  function valueNode(tag, value, className) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    if (className) node.className = className;
+    return node;
   }
 
-  const record = data.records.find((item) => String(item.record_id) === String(recordId));
-  if (!record) {
-    throw new Error("The attendance record could not be found. Refresh the page and try again.");
+  function button(label, onClick, className) {
+    const node = valueNode("button", label, className);
+    node.type = "button";
+    node.addEventListener("click", onClick);
+    return node;
   }
 
-  record.clock_in = clockIn || null;
-  record.clock_out = clockOut || null;
-  data.recent_activity.unshift({
-    time: new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()),
-    name: record.name,
-    action: "Time Corrected"
+  function readState() {
+    const params = new URLSearchParams(location.search);
+    const page = Number(params.get("page"));
+    return {
+      employee: (params.get("employee") || "").trim(),
+      date_from: params.get("date_from") || "",
+      date_to: params.get("date_to") || "",
+      page: /^[1-9]\d*$/.test(params.get("page") || "") && Number.isSafeInteger(page) ? page : 1,
+      demo: Object.fromEntries(demoFields.map((name) => [
+        name, useDummy && typeof history.state?.attendanceHistory?.[name] === "string"
+          ? history.state.attendanceHistory[name] : ""
+      ]))
+    };
+  }
+
+  function queryFor(filters) {
+    const query = new URLSearchParams();
+    Object.keys(urlFields).forEach((key) => {
+      if (filters[key]) query.set(key, filters[key]);
+    });
+    if (filters.page > 1) query.set("page", filters.page);
+    return query;
+  }
+
+  function updateUrl(replace = false) {
+    const query = queryFor(state).toString();
+    const url = location.pathname + (query ? "?" + query : "") + location.hash;
+    history[replace ? "replaceState" : "pushState"](
+      { ...history.state, attendanceHistory: state.demo }, "", url
+    );
+  }
+
+  function restoreControls() {
+    for (const [field, id] of Object.entries(urlFields)) element(id).value = state[field];
+    for (const id of demoFields) element(id).value = state.demo[id];
+    const fields = [state.date_from, state.date_to].filter(Boolean);
+    element("rangeBtn").textContent = fields.length ? fields.join(" – ") + " ▾" : "Date Range ▾";
+    element("rangeBtn").classList.toggle("on", fields.length > 0);
+    element("dateError").hidden = true;
+    for (const pill of element("pills").querySelectorAll("button")) {
+      const pressed = useDummy && pill.dataset.status === state.demo.status;
+      pill.setAttribute("aria-pressed", String(pressed));
+      pill.classList.toggle("on", pressed);
+    }
+  }
+
+  function go(next, focusResults = false) {
+    const previous = JSON.stringify(state);
+    state = { ...state, ...next };
+    if (previous !== JSON.stringify(state)) updateUrl();
+    restoreControls();
+    load(focusResults);
+  }
+
+  function validDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(value + "T00:00:00Z");
+    return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+  }
+
+  function timestamp(value) {
+    if (typeof value !== "string") return null;
+    const match = /^(\d{4}-\d{2}-\d{2})[ T]((?:[01]\d|2[0-3]):[0-5]\d)(?::[0-5]\d)?$/.exec(value);
+    return match && validDate(match[1]) ? { date: match[1], time: match[2] } : null;
+  }
+
+  function adaptRecord(raw) {
+    const clockIn = timestamp(raw?.clock_in);
+    const clockOut = timestamp(raw?.clock_out);
+    if (!raw || !/^[1-9]\d*$/.test(String(raw.record_id)) || !clockIn ||
+        (raw.clock_out !== null && !clockOut) ||
+        ![raw.employee_number, raw.first_name, raw.last_name].every((value) => typeof value === "string")) {
+      throw new Error("Unexpected attendance record");
+    }
+
+    return {
+      id: String(raw.record_id),
+      employee: raw.employee_number,
+      name: [raw.first_name, raw.last_name].join(" ").trim() || "Unnamed employee",
+      date: clockIn.date,
+      clockIn: clockIn.time,
+      clockOut: clockOut?.time ?? "",
+      status: raw.clock_out === null ? "Still IN" : "Completed",
+      department: typeof raw.department === "string" ? raw.department : "",
+      late: raw.late === true
+    };
+  }
+
+  function adaptResponse(payload) {
+    // The nested envelope is optional and must carry the same documented record contract.
+    const envelope = Array.isArray(payload?.records) ? payload : payload?.data;
+    if (!Array.isArray(envelope?.records)) throw new Error("Missing attendance records");
+    const records = envelope.records.map(adaptRecord);
+    if (new Set(records.map((record) => record.id)).size !== records.length) {
+      throw new Error("Duplicate attendance record IDs");
+    }
+    const page = envelope.pagination ?? payload.pagination;
+    const validPage = page?.per_page === perPage && Number.isSafeInteger(page.current_page) &&
+      page.current_page >= 1 && Number.isSafeInteger(page.total_records) && page.total_records >= 0 &&
+      page.total_pages === Math.ceil(page.total_records / perPage);
+    if (!useDummy && (!validPage || records.length !== Math.min(perPage,
+      Math.max(0, page.total_records - (page.current_page - 1) * perPage)))) {
+      throw new Error("Unexpected pagination response");
+    }
+    const summary = envelope.summary;
+    return {
+      records,
+      pagination: page,
+      summary: ["onsite", "all_staff", "offsite"].every((key) =>
+        Number.isSafeInteger(summary?.[key]) && summary[key] >= 0) ? summary : null,
+      activity: Array.isArray(envelope.recent_activity)
+        ? envelope.recent_activity.filter((item) => typeof item?.time === "string" &&
+          typeof item.name === "string")
+        : null
+    };
+  }
+
+  function filterDummy(data, filters) {
+    const search = filters.employee.toLowerCase();
+    const { department, status, in: clockIn, out: clockOut } = filters.demo;
+    const matches = data.records.filter((record) =>
+      (!search || record.name.toLowerCase().includes(search) || record.employee.toLowerCase().includes(search)) &&
+      (!filters.date_from || record.date >= filters.date_from) &&
+      (!filters.date_to || record.date <= filters.date_to) &&
+      (!department || record.department === department) &&
+      (!status || (status === "onsite" ? !record.clockOut : !!record.clockOut)) &&
+      (!clockIn || record.clockIn >= clockIn) &&
+      (!clockOut || (record.clockOut && record.clockOut <= clockOut))
+    );
+    const offset = (filters.page - 1) * perPage;
+    return {
+      ...data,
+      records: matches.slice(offset, offset + perPage),
+      pagination: {
+        current_page: filters.page,
+        total_records: matches.length,
+        total_pages: Math.ceil(matches.length / perPage)
+      }
+    };
+  }
+
+  class HistoryError extends Error {
+    constructor(message, retry = false) {
+      super(message);
+      this.retry = retry;
+    }
+  }
+
+  async function fetchData(filters, signal) {
+    if (useDummy && fixture) return filterDummy(fixture, filters);
+
+    let url;
+    if (useDummy) {
+      url = new URL("assets/data/attendance-history.json", document.baseURI);
+    } else {
+      if (!root.dataset.endpoint) throw new HistoryError("The attendance history service is not configured.");
+      url = new URL(root.dataset.endpoint, document.baseURI);
+      if (url.origin !== location.origin || !["https:", "http:"].includes(url.protocol)) {
+        throw new HistoryError("The attendance history service is not configured for this site.");
+      }
+      for (const key of [...Object.keys(urlFields), "page"]) url.searchParams.delete(key);
+      for (const [key, value] of queryFor(filters)) url.searchParams.set(key, value);
+    }
+
+    const response = await fetch(url, {
+      method: "GET",
+      credentials: "same-origin",
+      redirect: "error",
+      signal,
+      cache: "no-store",
+      headers: { Accept: "application/json" }
+    });
+    if (response.status === 401) throw new HistoryError("Your session has expired. Sign in again to view attendance history.");
+    if (response.status === 403) throw new HistoryError("Administrator access is required to view attendance history.");
+    if (!response.ok && response.status !== 400) {
+      throw new HistoryError("Attendance history could not be loaded. Try again.", true);
+    }
+    const payload = await response.json();
+    if (response.status === 400) {
+      throw new HistoryError(typeof payload?.error === "string" && payload.error
+        ? payload.error : "Check the date range and search filters.");
+    }
+
+    const data = adaptResponse(payload);
+    if (useDummy) {
+      fixture = data;
+      return filterDummy(data, filters);
+    }
+    return data;
+  }
+
+  function showState(kind, message = "", retry = false) {
+    const shared = element("sharedHistoryState");
+    const useShared = typeof window.StatusStates?.renderState === "function" &&
+      (kind === "loading" || (kind === "error" && retry));
+    shared.hidden = !useShared;
+    shared.replaceChildren();
+    if (useShared) {
+      window.StatusStates.renderState(shared, {
+        state: kind,
+        loadingText: message,
+        errorText: message,
+        retryLabel: "Try again",
+        onRetry: () => load(true)
+      });
+    }
+    const status = element("message");
+    status.hidden = useShared || !message;
+    status.textContent = useShared ? "" : message;
+    element("emptyHistoryIcon").toggleAttribute("hidden", kind !== "empty");
+    element("clearEmptyFilters").hidden = kind !== "empty";
+    element("retryHistory").hidden = useShared || !retry;
+  }
+
+  function renderOptional(data) {
+    for (const [id, field] of [["cOnsite", "onsite"], ["cAll", "all_staff"], ["cOffsite", "offsite"]]) {
+      element(id).textContent = data?.summary?.[field] ?? "—";
+    }
+    const activity = data?.activity;
+    element("activityLabel").textContent = activity?.length
+      ? (useDummy ? "Sample updates" : "Latest updates")
+      : (activity ? "No recent activity" : "Activity unavailable");
+    const items = (activity || []).map((item) => {
+      const row = document.createElement("li");
+      const description = valueNode("span", item.name);
+      if (typeof item.action === "string") description.append(valueNode("em", item.action));
+      row.append(valueNode("span", item.time), description);
+      return row;
+    });
+    element("activity").replaceChildren(...items);
+    if (useDummy && fixture && !departmentsLoaded) {
+      departmentsLoaded = true;
+      const departments = [...new Set(fixture.records.map((record) => record.department).filter(Boolean))].sort();
+      element("department").replaceChildren(
+        new Option("All Departments", ""), ...departments.map((department) => new Option(department, department))
+      );
+      element("department").value = state.demo.department;
+    }
+  }
+
+  function renderRow(record) {
+    const row = document.createElement("tr");
+    row.className = "rec";
+    row.dataset.recordId = record.id;
+
+    const hash = [...record.employee].reduce((total, char) => total + char.codePointAt(0), 0);
+    const parts = record.name.split(/\s+/);
+    const initials = [parts[0], parts.length > 1 ? parts.at(-1) : ""]
+      .map((word) => Array.from(word)[0] || "").join("").toUpperCase();
+    const avatar = valueNode("span", initials, "av");
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.style.backgroundColor = colours[hash % colours.length];
+    const identity = valueNode("span", "", "who");
+    identity.append(valueNode("strong", record.name), valueNode("small", record.employee));
+
+    const staff = valueNode("th", "", "staff-cell");
+    staff.scope = "row";
+    const staffDetails = valueNode("span", "", "staff-details");
+    staffDetails.append(avatar, identity);
+    staff.append(staffDetails);
+    const status = document.createElement("td");
+    const pill = record.status === "Still IN"
+      ? (record.late ? "pill late-onsite" : "pill") : "pill off";
+    status.append(valueNode("span", record.late && record.status === "Still IN" ? "Still IN · Late" : record.status, pill));
+
+    const actions = valueNode("td", "", "row-actions");
+    const edit = valueNode("button", "", "edit-time-row-button");
+    edit.type = "button";
+    edit.dataset.editTimeOpen = "";
+    edit.dataset.recordId = record.id;
+    edit.dataset.editTimeStaffName = record.name;
+    edit.dataset.editTimeStaffId = record.employee;
+    edit.dataset.editTimeClockIn = record.clockIn;
+    edit.dataset.editTimeClockOut = record.clockOut;
+    edit.setAttribute("aria-haspopup", "dialog");
+    edit.setAttribute("aria-controls", "edit-time-modal");
+    edit.setAttribute("aria-label", "View attendance times for " + record.name + " (" + record.employee + ")");
+    edit.append(element("historyPencil").content.cloneNode(true));
+    actions.append(edit);
+
+    row.append(staff, valueNode("td", record.department || "Unavailable", "dept"), status,
+      valueNode("td", record.date, "c"), valueNode("td", record.clockIn, "c"),
+      valueNode("td", record.clockOut || "Still IN", "c"), actions);
+    return row;
+  }
+
+  function renderPages(page) {
+    const current = page.current_page;
+    const last = page.total_pages;
+    element("recordCount").textContent = page.total_records === 0
+      ? "0 matching records"
+      : ((current - 1) * perPage + 1) + "–" + Math.min(current * perPage, page.total_records) +
+        " of " + page.total_records + " matching records";
+    list.replaceChildren();
+    list.hidden = last < 2;
+    if (last < 2) return;
+
+    const previous = button("Previous", () => go({ page: current - 1 }, true));
+    previous.disabled = current === 1;
+    list.append(previous);
+
+    const pages = [...new Set([1, current - 1, current, current + 1, last])]
+      .filter((number) => number >= 1 && number <= last).sort((a, b) => a - b);
+    pages.forEach((number, index) => {
+      if (index && number - pages[index - 1] > 1) list.append(valueNode("span", "…"));
+      const control = button(String(number), () => go({ page: number }, true));
+      control.setAttribute("aria-label", "Page " + number);
+      if (number === current) {
+        control.setAttribute("aria-current", "page");
+        control.disabled = true;
+      }
+      list.append(control);
+    });
+
+    const next = button("Next", () => go({ page: current + 1 }, true));
+    next.disabled = current === last;
+    list.append(next);
+  }
+
+  async function load(focusResults = false) {
+    activeRequest?.abort();
+    const request = new AbortController();
+    activeRequest = request;
+    const filters = state;
+    currentRecords = [];
+    rows.replaceChildren();
+    table.hidden = true;
+    list.hidden = true;
+    list.replaceChildren();
+    element("recordCount").textContent = "";
+    renderOptional(null);
+    showState("loading", "Loading attendance records…");
+    let timedOut = false;
+    const timeout = setTimeout(() => { timedOut = true; request.abort(); }, 12000);
+
+    try {
+      for (const [key, label] of [["date_from", "start"], ["date_to", "end"]]) {
+        if (filters[key] && !validDate(filters[key])) throw new HistoryError("Invalid " + label + " date. Use YYYY-MM-DD.");
+      }
+      if (useDummy && filters.date_from && filters.date_to && filters.date_from > filters.date_to) {
+        throw new HistoryError("The start date cannot be later than the end date.");
+      }
+
+      const data = await fetchData(filters, request.signal);
+      if (activeRequest !== request) return;
+
+      const page = data.pagination;
+      const last = Math.max(page.total_pages, 1);
+      if (filters.page > last) {
+        state = { ...filters, page: last };
+        updateUrl(true);
+        return load(focusResults);
+      }
+      if (page.current_page !== filters.page) throw new Error("Unexpected attendance page");
+      currentRecords = data.records;
+      rows.replaceChildren(...currentRecords.map(renderRow));
+      table.hidden = !currentRecords.length;
+      renderOptional(data);
+      renderPages(page);
+      showState(currentRecords.length ? "idle" : "empty",
+        currentRecords.length ? "" : "No attendance records match these filters.");
+      if (focusResults) element("recordCount").focus({ preventScroll: true });
+    } catch (error) {
+      if (activeRequest !== request) return;
+      const known = error instanceof HistoryError;
+      showState("error", timedOut ? "The attendance history request timed out. Try again."
+        : (known ? error.message : "Attendance history could not be loaded. Check your connection and try again."),
+      timedOut || !known || error.retry);
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function dateKey(date) {
+    return date.toISOString().slice(0, 10);
+  }
+
+  function selectDate(date) {
+    const from = element("from");
+    const to = element("to");
+    if (!choosingEnd) {
+      from.value = date;
+      to.value = "";
+    } else if (date < from.value) {
+      to.value = from.value;
+      from.value = date;
+    } else {
+      to.value = date;
+    }
+    choosingEnd = !choosingEnd;
+    renderCalendar(date);
+  }
+
+  function renderCalendar(focusDate = "") {
+    const year = calendarDate.getUTCFullYear();
+    const month = calendarDate.getUTCMonth();
+    element("calendarMonth").value = String(month);
+    element("calendarYear").textContent = String(year);
+    const weekdayOffset = (calendarDate.getUTCDay() + 6) % 7;
+    const from = element("from").value;
+    const to = element("to").value;
+    const focusKey = focusDate || (from?.slice(0, 7) === dateKey(calendarDate).slice(0, 7) ? from : dateKey(calendarDate));
+    const controls = [];
+    for (let i = 0; i < 42; i++) {
+      const date = new Date(calendarDate);
+      date.setUTCDate(i - weekdayOffset + 1);
+      const key = dateKey(date);
+      const selected = key === from || key === to;
+      const control = button(String(date.getUTCDate()), () => selectDate(key));
+      control.dataset.date = key;
+      control.tabIndex = key === focusKey ? 0 : -1;
+      control.setAttribute("aria-label", dayLabel.format(date));
+      control.setAttribute("aria-pressed", String(selected));
+      control.classList.toggle("adjacent", date.getUTCMonth() !== month);
+      control.classList.toggle("between", !!(from && to && key >= from && key <= to));
+      controls.push(control);
+    }
+    element("calendarDays").replaceChildren(...controls);
+    if (focusDate) controls.find((control) => control.dataset.date === focusDate)?.focus();
+  }
+
+  function showRange(open, returnFocus = false) {
+    range.hidden = !open;
+    element("rangeBtn").setAttribute("aria-expanded", String(open));
+    if (open) {
+      element("from").value = state.date_from;
+      element("to").value = state.date_to;
+      element("dateError").hidden = true;
+      choosingEnd = false;
+      const reference = validDate(state.date_from) ? state.date_from : todayLabel.format(new Date());
+      calendarDate = new Date(reference.slice(0, 7) + "-01T00:00:00Z");
+      renderCalendar();
+    }
+    if (returnFocus) element("rangeBtn").focus();
+  }
+
+  function moveMonth(delta) {
+    calendarDate.setUTCMonth(calendarDate.getUTCMonth() + delta);
+    renderCalendar();
+  }
+
+  function setPreset(trigger) {
+    const end = new Date(todayLabel.format(new Date()) + "T00:00:00Z");
+    const start = new Date(end);
+    const period = trigger.dataset.rangePeriod;
+    if (period) {
+      end.setUTCDate(0);
+      start.setUTCDate(1);
+      start.setUTCMonth(start.getUTCMonth() - (period === "quarter" ? 3 : 1));
+    } else {
+      const days = Number(trigger.dataset.rangeDays);
+      start.setUTCDate(start.getUTCDate() - days);
+      if (days === 1 || days === 7) end.setUTCDate(end.getUTCDate() - 1);
+    }
+    element("from").value = dateKey(start);
+    element("to").value = dateKey(end);
+    calendarDate = new Date(dateKey(end).slice(0, 7) + "-01T00:00:00Z");
+    choosingEnd = false;
+    renderCalendar();
+  }
+
+  function clearFilters() {
+    showRange(false);
+    go({ employee: "", date_from: "", date_to: "", page: 1,
+      demo: Object.fromEntries(demoFields.map((name) => [name, ""])) });
+    element("search").focus();
+  }
+
+  element("filters").addEventListener("submit", (event) => {
+    event.preventDefault();
+    go({ employee: element("search").value.trim(), page: 1 });
   });
 
-  renderStatic();
-  render();
-};
-
-function setFilter(key, value) { state[key] = value; syncUrl(); render(); }
-
-let timer;
-$("search").addEventListener("input", (e) => { clearTimeout(timer); timer = setTimeout(() => setFilter("search", e.target.value), 250); });
-["department", "status", "in", "out", "from", "to"].forEach((k) => $(k).addEventListener("change", (e) => setFilter(k, e.target.value)));
-$("pills").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setFilter("status", b.dataset.status); });
-function toggleRange(open) {
-  $("rangePanel").hidden = !open;
-  $("rangeBtn").setAttribute("aria-expanded", open);
-}
-$("rangeBtn").addEventListener("click", () => toggleRange($("rangePanel").hidden));
-document.addEventListener("click", (e) => { if (!e.target.closest(".range")) toggleRange(false); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleRange(false); });
-$("clearDates").addEventListener("click", () => {
-  $("from").value = ""; $("to").value = ""; state.from = ""; state.to = "";
-  syncUrl(); render();
-});
-
-(async function init() {
-  $("search").value = state.search; $("in").value = state.in; $("out").value = state.out; $("from").value = state.from; $("to").value = state.to;
-  showMessage("Loading attendance records...");
-  try {
-    data = await load();
-    renderStatic();
-    $("department").value = state.department;
-    render();
-  } catch (err) {
-    showMessage("Could not load attendance records. Check your connection and refresh the page.");
+  for (const id of demoFields) {
+    element(id).disabled = !useDummy;
+    element(id).addEventListener("change", () => {
+      if (useDummy) go({ employee: element("search").value.trim(), demo: { ...state.demo, [id]: element(id).value }, page: 1 });
+    });
   }
+  element("filterAvailability").hidden = useDummy;
+  for (const pill of element("pills").querySelectorAll("button")) {
+    pill.disabled = !useDummy;
+    pill.addEventListener("click", () =>
+      go({ employee: element("search").value.trim(), demo: { ...state.demo, status: pill.dataset.status }, page: 1 }));
+  }
+
+  element("calendarMonth").replaceChildren(...Array.from({ length: 12 }, (_, month) =>
+    new Option(monthLabel.format(new Date(Date.UTC(2000, month, 1))), String(month))));
+  element("calendarMonth").addEventListener("change", () => {
+    calendarDate.setUTCMonth(Number(element("calendarMonth").value));
+    renderCalendar();
+  });
+  element("calendarDays").addEventListener("keydown", (event) => {
+    const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    const offset = offsets[event.key];
+    if (offset === undefined || !event.target.dataset.date) return;
+    event.preventDefault();
+    const date = new Date(event.target.dataset.date + "T00:00:00Z");
+    date.setUTCDate(date.getUTCDate() + offset);
+    const next = dateKey(date);
+    calendarDate = new Date(next.slice(0, 7) + "-01T00:00:00Z");
+    renderCalendar(next);
+  });
+  element("previousMonth").addEventListener("click", () => moveMonth(-1));
+  element("nextMonth").addEventListener("click", () => moveMonth(1));
+  for (const preset of range.querySelectorAll(".range-presets button")) {
+    preset.addEventListener("click", () => setPreset(preset));
+  }
+  for (const id of ["from", "to"]) {
+    element(id).addEventListener("change", () => {
+      choosingEnd = false;
+      element("dateError").hidden = true;
+      renderCalendar();
+    });
+  }
+  element("rangeBtn").addEventListener("click", () => showRange(range.hidden));
+  document.addEventListener("click", (event) => {
+    if (!range.hidden && !event.composedPath().includes(range.parentElement)) showRange(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !range.hidden) showRange(false, true);
+  });
+  element("clearDates").addEventListener("click", () => {
+    element("from").value = "";
+    element("to").value = "";
+    element("dateError").hidden = true;
+    choosingEnd = false;
+    renderCalendar();
+  });
+  element("applyDates").addEventListener("click", () => {
+    const from = element("from").value;
+    const to = element("to").value;
+    if (useDummy && from && to && from > to) {
+      element("dateError").textContent = "The start date cannot be later than the end date.";
+      element("dateError").hidden = false;
+      return;
+    }
+    showRange(false, true);
+    go({ employee: element("search").value.trim(), date_from: from, date_to: to, page: 1 });
+  });
+
+  element("clearFilters").addEventListener("click", clearFilters);
+  element("clearEmptyFilters").addEventListener("click", clearFilters);
+  element("retryHistory").addEventListener("click", () => load(true));
+  window.addEventListener("popstate", () => {
+    state = readState();
+    showRange(false);
+    restoreControls();
+    load();
+  });
+
+  window.EditTime = window.EditTime || {};
+  window.EditTime.updateAttendanceRow = function (recordId, clockIn, clockOut) {
+    const record = currentRecords.find((item) => item.id === String(recordId));
+    const currentRow = [...rows.children].find((row) => row.dataset.recordId === String(recordId));
+    if (!record || !currentRow) throw new Error("The attendance record is not on this page.");
+
+    const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+    if (!timePattern.test(clockIn) || (clockOut && !timePattern.test(clockOut))) {
+      throw new Error("The corrected times are invalid.");
+    }
+    record.clockIn = clockIn;
+    record.clockOut = clockOut || "";
+    record.status = record.clockOut ? "Completed" : "Still IN";
+    currentRow.replaceWith(renderRow(record));
+  };
+
+  state = readState();
+  updateUrl(true);
+  restoreControls();
+  load();
 })();
