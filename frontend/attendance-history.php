@@ -1,3 +1,12 @@
+<?php
+// Attendance History Page
+
+declare(strict_types=1);
+
+// Set South African timezone
+date_default_timezone_set('Africa/Johannesburg');
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
