@@ -21,10 +21,16 @@ require_once __DIR__ . '/../backend/includes/functions.php';
 
     <!-- Sidebar (becomes a bar across the top on phones) -->
     <aside class="pf-sidebar">
-      <div class="pf-sidebar__logo">LC Attends</div>
+   <div class="pf-sidebar__logo">
+     <img class="pf-sidebar__logo-img" src="assets/images/lc-logo.png" alt="">
+     <span><span class="pf-sidebar__logo-lc">LC</span> Attends</span>
+   </div>
+
+      <!-- Round initials button (phones only): opens the profile panel -->
+      <button type="button" class="pf-sidebar__profile-btn" id="profile-btn" aria-expanded="false" aria-controls="profile-panel" aria-label="Open profile menu"></button>
 
       <nav class="pf-sidebar__nav">
-        <a href="index.php" class="pf-sidebar__link pf-sidebar__link--active">
+        <a href="dashboard.php" class="pf-sidebar__link pf-sidebar__link--active">
           <svg class="pf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
           Dashboard
         </a>
@@ -34,29 +40,31 @@ require_once __DIR__ . '/../backend/includes/functions.php';
         </a>
       </nav>
 
-      <!-- Employee Access card (hidden on phones) -->
-      <div class="pf-sidebar__access">
-        <span class="pf-sidebar__access-pill">Employee Access</span>
-        <span class="pf-sidebar__access-role">Employee</span>
-        <span class="pf-sidebar__access-place">Life Choices Lansdowne</span>
-        <span class="pf-sidebar__live"><span class="pf-sidebar__live-dot"></span>Live</span>
+            <!-- Profile panel: stays in the sidebar on desktop, drops down from the round button on phones -->
+      <div class="pf-sidebar__profile" id="profile-panel">
+        <!-- Employee Access card -->
+        <div class="pf-sidebar__access">
+          <span class="pf-sidebar__access-pill">Employee Access</span>
+          <span class="pf-sidebar__access-role">Employee</span>
+          <span class="pf-sidebar__access-place">Life Choices Lansdowne</span>
+          <span class="pf-sidebar__live"><span class="pf-sidebar__live-dot"></span>Live</span>
+        </div>
+
+        <!-- User card: filled in by renderGreeting() in dashboard.js -->
+        <div class="pf-sidebar-user" id="sidebar-user"></div>
+
+        <a href="#" class="pf-sidebar__logout">
+          <svg class="pf-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+          Logout
+        </a>
       </div>
-
-      <!-- User card: filled in by renderGreeting() in dashboard.js (hidden on phones) -->
-      <div class="pf-sidebar-user" id="sidebar-user"></div>
-
-      <a href="#" class="pf-sidebar__logout">
-        <svg class="pf-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
-        Logout
-      </a>
     </aside>
 
     <div class="pf-main">
 
-      <!-- Top bar: date, notifications, user -->
+            <!-- Top bar: date -->
       <header class="pf-topbar">
         <span id="today-date"></span>
-        <span id="user-chip"></span>
       </header>
 
       <main class="pf-dashboard">
