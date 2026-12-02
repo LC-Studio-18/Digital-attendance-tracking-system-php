@@ -11,7 +11,7 @@ $databaseFile = $projectPath . '/backend/config/database.php';
 
 // Keep this private page out of browser caches.
 header('Cache-Control: no-store');
-// Stop safely if Team 1?s sign-in files are missing.
+// Stop safely if Team 1's sign-in files are missing.
 if (!is_file($authFunctions) || !is_file($sessionFile) || !is_file($databaseFile)) {
     http_response_code(503);
     exit('Attendance history is temporarily unavailable.');
@@ -22,7 +22,7 @@ if (!function_exists('requireAdmin')) {
     http_response_code(503);
     exit('Attendance history is temporarily unavailable.');
 }
-// Ask Team 1?s guard to check the user before showing attendance.
+// Ask Team 1's guard to check the user before showing attendance.
 requireAdmin();
 
 // Enable live history only with Zaarah's approval and a verified same-origin route.
