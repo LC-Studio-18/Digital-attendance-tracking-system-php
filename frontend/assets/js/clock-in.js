@@ -13,6 +13,7 @@
     busy: false, // true while a clock-in request is running
     syncing: false, // true while status is refreshed after returning to the tab
     notice: "", // message shown after a 409 conflict
+    clockedInAt: null,
   };
 
   function render() {
