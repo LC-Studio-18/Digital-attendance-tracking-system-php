@@ -77,3 +77,41 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   INDEX idx_audit_record     (record_id),
   INDEX idx_audit_changed_by (changed_by)
 ) ENGINE=InnoDB;
+
+-- dummy data for testing purposes
+
+INSERT INTO staff (
+    staff_id,
+    employee_number,
+    first_name,
+    last_name,
+    email,
+    password_hash,
+    role,
+    is_active
+) VALUES (
+    9999,
+    'EMP-9999',
+    'Test',
+    'Admin',
+    'test.admin@local.dev',
+    '$2y$10$99/D4GNYpvXjAdpbj2BVaO172g7xRuwThe.oWCf78L6lhekNgkQU6',
+    'admin',
+    1
+);
+
+INSERT INTO attendance (
+    record_id,
+    staff_id,
+    clock_in,
+    clock_out
+) VALUES (
+    9999,
+    9999,
+    '2026-12-02 09:00:00',
+    '2026-12-02 16:00:00'
+);
+
+DELETE FROM audit_logs WHERE attendance_id = 9999 OR admin_id = 9999;
+DELETE FROM attendance WHERE record_id = 9999;
+DELETE FROM staff WHERE staff_id = 9999;
