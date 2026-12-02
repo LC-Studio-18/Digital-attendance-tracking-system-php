@@ -97,6 +97,17 @@
     // endpoint has not adopted the S2-13B sanitising helper yet.
     const TECHNICAL_MESSAGE = /(SQLSTATE|PDOException|Exception:|stack\s*trace|password\s*=|passwd\s*=)/i;
 
+    /** True when backend text contains diagnostics that must not be shown. */
+    function isTechnicalMessage(message) {
+        return TECHNICAL_MESSAGE.test(String(message || ''));
+    }
+
+    /** Returns backend copy only when it is safe to display to a user. */
+    function safeBackendMessage(message) {
+        const text = String(message || '').trim();
+        return text && !isTechnicalMessage(text) ? text : '';
+    }
+
     // scanner is created at the end of this file; hasCapturedCode lets the
     // "stopped" event know whether to say "captured" or "camera stopped".
     let scanner = null;
@@ -512,8 +523,7 @@
 
         if (!response.ok || reportedFailure || !body || typeof body !== 'object') {
             const error = new Error(
-                (!TECHNICAL_MESSAGE.test((body && body.message) || '') && body && body.message) ||
-                'Check-in failed. Please try again.'
+                safeBackendMessage(body && body.message) || 'Check-in failed. Please try again.'
             );
             error.code = (body && body.code) || (!response.ok ? '' : 'SERVER_ERROR');
             const data = (body && body.data) || {};
@@ -534,7 +544,7 @@
         const code = String((error && error.code) || '');
         const backendMessage = (error && error.message) || '';
         let message = ERROR_MESSAGES[code] ||
-            (!TECHNICAL_MESSAGE.test(backendMessage) && backendMessage) ||
+            safeBackendMessage(backendMessage) ||
             'Check-in failed. Please try again.';
 
         const retryAfter = Number(error && error.retryAfter);

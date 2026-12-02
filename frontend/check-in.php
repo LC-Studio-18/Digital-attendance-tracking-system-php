@@ -206,7 +206,7 @@ $statusEndpoint = $assetBase . '/api/clock-status';
                 <!-- Confirmed check-ins get a stronger, structured confirmation
                      than a text-only status line: the title comes from the API
                      when supplied, and the server timestamp is shown separately. -->
-                <section class="qr-checkin-confirmation" data-checkin-confirmation data-state="success" role="status" aria-live="polite" hidden>
+                <section class="qr-checkin-confirmation" data-checkin-confirmation data-state="success" role="status" aria-live="polite" aria-atomic="true" hidden>
                     <span class="qr-checkin-confirmation__icon" aria-hidden="true">
                         <svg viewBox="0 0 20 20" width="20" height="20" focusable="false">
                             <path d="M4.5 10.5l3.4 3.4 7.6-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
