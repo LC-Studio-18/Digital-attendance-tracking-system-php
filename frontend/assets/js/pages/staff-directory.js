@@ -202,21 +202,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(errorMessage);
                 }
             }
-
+ 
             // Validate the expected API response structure.
-            if (
-                responseData.status !== 'success' ||
-                !responseData.data ||
-                !Array.isArray(responseData.data.staff)
-            ) {
-                throw new Error(
-                    responseData.message ||
-                    'The staff list response was not in the expected format.'
-                );
-            }
+          if (
+    responseData.status !== 'success' ||
+    !Array.isArray(responseData.data)
+) {
+    throw new Error(
+        responseData.message ||
+        'The staff list response was not in the expected format.'
+    );
+}
 
-            // Display the staff records.
-            renderStaff(responseData.data.staff);
+renderStaff(responseData.data);
 
         } catch (error) {
             // Log technical details for developers without exposing them to users.
