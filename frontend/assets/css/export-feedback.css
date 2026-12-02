@@ -31,6 +31,15 @@
     overflow-wrap: anywhere; /* keeps long text inside the box at 360px */
 }
 
+
+/* Export failure message */
+.export-feedback.error {
+    background: #fff0f0;
+    border-color: #e5a5a5;
+    color: #8b2020;
+}
+
+
 /* Needed because display:flex above would otherwise override [hidden]. */
 .export-feedback[hidden] {
     display: none;
