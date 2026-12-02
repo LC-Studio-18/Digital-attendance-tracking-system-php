@@ -9,7 +9,7 @@ Digital Attendance Tracking System
 - QA branch: QA4
 
 ## Documentation Structure
-- [Sprint 2](sprint-02/README.md)
+- [Sprint 2 ticket index and testing summary](sprint-02/README.md)
 - [Ticket template](templates/ticket-template.md)
 - [Subtask template](templates/subtask-template.md)
 - [Bug template](templates/bug-template.md)
@@ -22,7 +22,7 @@ Digital Attendance Tracking System
 5. Retest fixes and check related functionality before QA sign-off.
 
 ## Rules
-- Use dummy data only until authorised otherwise.
+- Use dummy data only until Zaarah authorises real data.
 - Do not record credentials or real employee data.
 - Preserve previous testing records and record the exact tested commit or version.
 - Do not merge developer code into QA4 merely to test.
