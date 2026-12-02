@@ -55,6 +55,41 @@
     };
   }
 
+  // S2-18b: Export CSV button. Sends the page's current filters to the export endpoint.
+(function () {
+  const button = Array.from(document.querySelectorAll("button, a"))
+    .find((el) => /export csv/i.test(el.textContent));
+  const root = document.querySelector("[data-endpoint]");
+  if (!button || !root) return;
+
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    const page = new URLSearchParams(location.search);
+    const pick = (...names) => {
+      for (const name of names) {
+        const value = page.get(name);
+        if (value) return value;
+      }
+      return "";
+    };
+
+    // Translate the page's filter names into the names the export endpoint reads.
+    const query = new URLSearchParams();
+    const employee = pick("search", "employee");
+    const dateFrom = pick("from", "date_from");
+    const dateTo = pick("to", "date_to");
+    if (employee) query.set("employee", employee);
+    if (dateFrom) query.set("date_from", dateFrom);
+    if (dateTo) query.set("date_to", dateTo);
+
+    // The export file sits next to the history endpoint.
+    const base = root.dataset.endpoint.replace(/attendance-history\.php.*$/, "export-attendance-csv.php");
+    const url = new URL(base, document.baseURI);
+    url.search = query.toString();
+    window.location.href = url.href;
+  });
+})();
+
   // Use the filter names expected by the history API.
   function queryFor(filters) {
     const query = new URLSearchParams();
