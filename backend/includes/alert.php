@@ -7,7 +7,7 @@ require_once __DIR__ . '/../config/config.php';
 /**
  * Loads alert configuration from optional credentials/environment values.
  *
- * @return array{to: string, from: string, cooldown_seconds: int, state_file: string}
+ * @return array{to: string, from: string, cooldown_seconds: int, state_file: string, log_dir: string}
  */
 function getAlertConfig(): array
 {
@@ -34,7 +34,8 @@ function getAlertConfig(): array
     }
     $cooldown = max(0, (int) $rawCooldown);
 
-    $logsDir = __DIR__ . '/../logs';
+    $configuredLogDir = trim((string) (getenv('ALERT_LOG_DIR') ?: ($credentials['alert_log_dir'] ?? '')));
+    $logsDir = $configuredLogDir !== '' ? rtrim($configuredLogDir, '/\\') : (__DIR__ . '/../logs');
     if (!is_dir($logsDir)) {
         @mkdir($logsDir, 0750, true);
     }
@@ -44,6 +45,7 @@ function getAlertConfig(): array
         'from'             => $from,
         'cooldown_seconds' => $cooldown,
         'state_file'       => $logsDir . '/.alert_state.json',
+        'log_dir'          => $logsDir,
     ];
 }
 
