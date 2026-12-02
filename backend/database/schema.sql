@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   audit_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   record_id      INT UNSIGNED NOT NULL,
   changed_by     INT UNSIGNED NOT NULL,
-  old_clock_in   DATETIME NULL,
+  old_clock_in   DATETIME NULL, 
   old_clock_out  DATETIME NULL,
   new_clock_in   DATETIME NULL,
   new_clock_out  DATETIME NULL,
