@@ -1,7 +1,7 @@
 <?php
 /**
- * Copy this file to config/credentials.php and fill in your real values.
- * config/credentials.php is git-ignored: never commit real credentials.
+ * Copy this file to backend/config/credentials.php and fill in your real values.
+ * backend/config/credentials.php is git-ignored: never commit real credentials.
  */
 return [
     'environment' => '',           // use 'qa' for QA; production must be marked 'production'

@@ -9,9 +9,9 @@ if (PHP_SAPI !== 'cli') {
 }
 
 // Require an explicit non-production environment before loading the DB connection.
-$credentialsPath = __DIR__ . '/../config/credentials.php';
+$credentialsPath = __DIR__ . '/config/credentials.php';
 if (!is_file($credentialsPath)) {
-    fwrite(STDERR, "Seeder refused: configure config/credentials.php with environment set to local or qa.\n");
+    fwrite(STDERR, "Seeder refused: configure backend/config/credentials.php with environment set to local or qa.\n");
     exit(1);
 }
 

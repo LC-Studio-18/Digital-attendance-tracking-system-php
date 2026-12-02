@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Returns the shared PDO connection (created once per request).
- * Credentials come from config/credentials.php (git-ignored).
+ * Credentials come from this directory's credentials.php (git-ignored).
  *
  * Usage:
  *   require_once __DIR__ . '/../config/database.php';
@@ -17,7 +17,7 @@ function getDatabaseConnection(): PDO
         return $pdo;
     }
 
-    $credentials = require __DIR__ . '/../../config/credentials.php';
+    $credentials = require __DIR__ . '/credentials.php';
 
     // All timestamps in the system are SAST (Africa/Johannesburg, UTC+2, no DST)
     $timezone = $credentials['timezone'] ?? 'Africa/Johannesburg';

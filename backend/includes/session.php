@@ -25,7 +25,7 @@ function configureSession(): void
     $params = session_get_cookie_params();
     session_set_cookie_params([
         'lifetime' => $params['lifetime'],
-        'path' => $params['path'],
+        'path' => '/',
         'domain' => $params['domain'],
         'secure' => $params['secure'] || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
         'httponly' => true,
@@ -59,7 +59,7 @@ function startAuthenticatedSession(array $staff): void
 }
 
 /** Clear session data and the session cookie, destroy the session, then redirect. */
-function destroySessionAndLogout(): void
+function destroySessionAndLogout(string $redirectPath = '/frontend/login.php'): void
 {
     startSession();
     $_SESSION = [];
@@ -77,7 +77,7 @@ function destroySessionAndLogout(): void
     }
 
     session_destroy();
-    redirectTo('/login.php');
+    redirectTo($redirectPath);
 }
 
 /** Store a one-time login error for the next page request. */
