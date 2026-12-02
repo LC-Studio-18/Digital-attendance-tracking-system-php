@@ -91,5 +91,20 @@ $result = $idempotency->createAttendanceWithToken(
     $now->format('Y-m-d H:i:s')
 );
 
+// If two requests race, the database's one-open-session index rejects the
+// loser's insert. IdempotencyService reports that as a generic REQUEST_FAILED,
+// so confirm whether the user is now clocked in and answer with the agreed 409.
+if (
+    ($result['ok'] ?? false) !== true
+    && ($result['code'] ?? '') === 'REQUEST_FAILED'
+    && $model->getActiveSession($staffId) !== null
+) {
+    sendJsonError(
+        409,
+        'You already have an active clock-in session.',
+        'ALREADY_CLOCKED_IN'
+    );
+}
+
 // Return the standard API response.
 sendIdempotencyResponse($result);
