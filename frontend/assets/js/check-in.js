@@ -374,17 +374,51 @@
     }
 
     /**
-     * Announces a confirmed clock-in so live status badges/stores can refresh.
-     * Emits both event names for compatibility until S2-08a/store owners confirm
-     * the canonical refresh event; consumers should treat either as a refresh hint.
+     * Announces a confirmed clock-in to every state consumer in the app.
+     *
+     * S2-08a/S2-12A do not share a module with this page, so the sync happens
+     * through the public contracts they already expose:
+     *  - the two attendance events are what the dashboard refresh listener and
+     *    StatusApi store subscribe to,
+     *  - StatusApi.getStore(...).refresh() updates all live status badges,
+     *  - window.Dashboard.refresh() updates the S2-08a clock-in card,
+     *  - a localStorage marker lets other open tabs run the same refresh.
+     *
+     * Every hook is optional and looked up at call time, so the page still works
+     * before the shared scripts are merged in.
      */
     function announceClockIn(clockInTime) {
-        if (typeof window.CustomEvent !== 'function' || typeof window.dispatchEvent !== 'function') {
-            return;
-        }
         const detail = { action: 'clock-in', clockInTime: clockInTime };
-        window.dispatchEvent(new window.CustomEvent('attendance:clock-success', { detail: detail }));
-        window.dispatchEvent(new window.CustomEvent('attendance:clock-updated', { detail: detail }));
+        const endpoint = liveStatus && liveStatus.dataset.statusEndpoint;
+
+        if (typeof window.CustomEvent === 'function' && typeof window.dispatchEvent === 'function') {
+            window.dispatchEvent(new window.CustomEvent('attendance:clock-success', { detail: detail }));
+            window.dispatchEvent(new window.CustomEvent('attendance:clock-updated', { detail: detail }));
+        }
+
+        // S2-12A: one shared store backs every status badge on the page.
+        if (endpoint && window.StatusApi && typeof window.StatusApi.getStore === 'function') {
+            const store = window.StatusApi.getStore(endpoint);
+            if (store && typeof store.refresh === 'function') {
+                store.refresh();
+            }
+        }
+
+        // S2-08a: the dashboard exposes its refresh function on window.Dashboard.
+        if (window.Dashboard && typeof window.Dashboard.refresh === 'function') {
+            window.Dashboard.refresh();
+        }
+
+        // Other tabs cannot receive the custom event, so mirror the same key
+        // their 'storage' listener already watches. Storage can be blocked
+        // (private mode), hence the guard.
+        try {
+            if (window.localStorage) {
+                window.localStorage.setItem('attendance:clock-success', JSON.stringify(detail));
+            }
+        } catch (error) {
+            // A storage failure must never break the confirmation UI.
+        }
     }
 
     /** Handles a scanned QR value: stop the camera, fill the form, ask to confirm. */

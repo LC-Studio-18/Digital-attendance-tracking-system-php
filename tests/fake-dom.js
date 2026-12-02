@@ -294,7 +294,9 @@ function createControllerHarness(options = {}) {
         endpoint = '',
         search = '',
         fetchImpl = null,
-        statusEndpoint = ''
+        statusEndpoint = '',
+        statusApi = false,
+        dashboard = false
     } = options;
 
     const bySelector = new Map();
@@ -370,6 +372,22 @@ function createControllerHarness(options = {}) {
     const windowEvents = {};
     const documentEvents = {};
     const dispatchedEvents = [];
+    const storeRefreshes = [];
+    const localStorageWrites = {};
+
+    // Minimal Web Storage stub so tests can assert the cross-tab refresh marker
+    // without depending on Node globals.
+    const localStorageStub = {
+        setItem: (key, value) => {
+            localStorageWrites[key] = String(value);
+        },
+        getItem: (key) => (Object.prototype.hasOwnProperty.call(localStorageWrites, key)
+            ? localStorageWrites[key]
+            : null),
+        removeItem: (key) => {
+            delete localStorageWrites[key];
+        }
+    };
 
     const sandbox = {
         console,
@@ -379,6 +397,7 @@ function createControllerHarness(options = {}) {
                 return 'request-token-' + uuidCounter;
             }
         },
+        localStorage: localStorageStub,
         document: {
             hidden: false,
             querySelector: (selector) => bySelector.get(selector) || null,
@@ -402,6 +421,25 @@ function createControllerHarness(options = {}) {
         }
     };
 
+    // Optional shared stores. They are only present when a test asks for them,
+    // which also proves the controller works when S2-08a/S2-12A are absent.
+    if (statusApi) {
+        sandbox.StatusApi = {
+            getStore: (storeEndpoint) => ({
+                refresh: () => storeRefreshes.push(storeEndpoint)
+            })
+        };
+    }
+    if (dashboard) {
+        sandbox.Dashboard = {
+            refreshes: 0,
+            refresh: function () {
+                this.refreshes += 1;
+                return undefined;
+            }
+        };
+    }
+
     if (scannerAvailable) {
         sandbox.QrScanner = StubScanner;
     }
@@ -410,7 +448,20 @@ function createControllerHarness(options = {}) {
     vm.createContext(sandbox);
     vm.runInContext(CONTROLLER_SOURCE, sandbox);
 
-    return { elements, scanners, fetchCalls, windowEvents, documentEvents, dispatchedEvents, sandbox };
+    return {
+        elements,
+        scanners,
+        fetchCalls,
+        windowEvents,
+        documentEvents,
+        dispatchedEvents,
+        storeRefreshes,
+        localStorageWrites,
+        get dashboardRefreshes() {
+            return sandbox.Dashboard ? sandbox.Dashboard.refreshes : 0;
+        },
+        sandbox
+    };
 }
 
 module.exports = {

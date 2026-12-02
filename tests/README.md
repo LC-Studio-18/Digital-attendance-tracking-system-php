@@ -9,7 +9,8 @@ new and only exercises the QR check-in files; no other contributor's code is tou
 |---|---|
 | `fake-dom.js` | Dependency-free stand-ins for the browser APIs used by our scripts. Loads the real browser files in Node's `vm` so we do not need jsdom or a bundler. |
 | `qr-scanner.test.js` | Unit tests for `frontend/assets/js/qr-scanner.js`: support detection, permission errors, camera lifecycle, frame decoding, duplicate suppression and detector failures. |
-| `check-in.test.js` | Component tests for `frontend/assets/js/check-in.js`: fallback UI, scan-to-form behaviour, local validation, POST hook, success confirmation, backend error-code mapping and camera cleanup. |
+| `check-in.test.js` | Component tests for `frontend/assets/js/check-in.js`: fallback UI, scan-to-form behaviour, local validation, POST hook, success confirmation, backend error-code mapping, global state-store sync and camera cleanup. |
+| `camera-check-page.test.js` | Guards the manual mobile QA page wiring: viewport, real scanner script, start/stop and report controls, and device checklist. |
 | `../frontend/tests/camera-check.html` | Manual QA page to run on a real phone with the real camera component. |
 | `../frontend/tests/camera-check.js` | Controller for that page; reports environment facts and scanner events. |
 
@@ -29,10 +30,14 @@ the success confirmation card and timestamp, QR/S2-13B error-code mapping,
 `retryAfter`, technical-detail filtering, clock-in URL/query pre-fill, duplicate
 submit protection, malformed/empty tokens, non-JSON replies, and the
 compatibility badge-refresh events (`attendance:clock-success` and
-`attendance:clock-updated`) with the same detail payload, in addition to the
+`attendance:clock-updated`) with the same detail payload, the S2-08a dashboard /
+S2-12A store refresh hooks, the cross-tab storage marker, in addition to the
 camera behaviour: page-hide/tab-hide cleanup and stopping during the permission
 prompt. The tests use fake cameras and fake detector results, so they are
 deterministic and never ask for real permission.
+
+The full physical-device checklist lives in
+[`docs/qr-check-in-mobile-test.md`](../docs/qr-check-in-mobile-test.md).
 
 ## What the automated tests do not cover
 

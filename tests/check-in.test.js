@@ -65,7 +65,8 @@ test('a configured endpoint receives a JSON POST with the QR token', async () =>
     assert.match(harness.elements.confirmationDetail.textContent, /2026-11-27 08:00:00/);
     assert.equal(harness.elements.result.hidden, true);
     assert.equal(harness.elements.submitButton.disabled, false);
-    // Compatibility bridge: emit both names until S2-08a/store owners confirm the canonical event.
+    // Both names are emitted: S2-08a/Dashboard listens for either, and
+    // StatusApi's refresh listener uses attendance:clock-success.
     assert.equal(harness.dispatchedEvents.length, 2);
     assert.deepEqual(harness.dispatchedEvents.map((event) => event.type), [
         'attendance:clock-success',
@@ -74,6 +75,27 @@ test('a configured endpoint receives a JSON POST with the QR token', async () =>
     assert.equal(harness.dispatchedEvents[0].detail.action, 'clock-in');
     assert.equal(harness.dispatchedEvents[0].detail.clockInTime, '2026-11-27 08:00:00');
     assert.deepEqual(harness.dispatchedEvents[1].detail, harness.dispatchedEvents[0].detail);
+});
+
+test('a successful check-in syncs the global clock-in state store', async () => {
+    const harness = createControllerHarness({
+        endpoint: '/api/check-in.php',
+        statusEndpoint: '/api/clock-status',
+        statusApi: true,
+        dashboard: true
+    });
+    harness.elements.codeInput.value = 'token';
+
+    await harness.elements.form.emit('submit');
+
+    // S2-12A: every badge backed by the shared status store refreshes once.
+    assert.deepEqual(harness.storeRefreshes, ['/api/clock-status']);
+    // S2-08a: the dashboard clock-in card refreshes without a page reload.
+    assert.equal(harness.dashboardRefreshes, 1);
+    // Other tabs receive the refresh marker their storage listener watches.
+    const stored = JSON.parse(harness.localStorageWrites['attendance:clock-success']);
+    assert.equal(stored.action, 'clock-in');
+    assert.equal(stored.clockInTime, '2026-11-27 08:00:00');
 });
 
 test('the proposed status/data envelope is also accepted', async () => {

@@ -172,8 +172,16 @@ for the mapped code. `retryAfter` is accepted at the top level or inside `data`.
   from `data.timestamp`, falling back to `body.timestamp`,
   `data.attendance.clock_in`, or `data.clock_in`.
 - Both `attendance:clock-success` and `attendance:clock-updated` are dispatched
-  after a confirmed clock-in with `{ action: 'clock-in', clockInTime }`, so live
-  status badges/stores can refresh.
+  after a confirmed clock-in with `{ action: 'clock-in', clockInTime }`, so the
+  S2-08a dashboard listener and the S2-12A status store can refresh.
+- If `window.StatusApi` is loaded, the page also calls
+  `StatusApi.getStore('/api/clock-status').refresh()` so every status badge
+  updates without a reload.
+- If `window.Dashboard` is loaded (S2-08a), the page calls
+  `Dashboard.refresh()` and writes the `attendance:clock-success` Web Storage
+  marker, which the dashboard's cross-tab `storage` listener already watches.
+  All of these hooks are optional, so the page still works when the shared
+  scripts are absent.
 - After a confirmed clock-in the page re-fetches `/api/clock-status` so the
   status panel immediately reflects the new IN state.
 
