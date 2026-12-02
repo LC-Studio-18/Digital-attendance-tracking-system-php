@@ -1,6 +1,10 @@
 /**
  * Check-in page controller for check-in.php.
  *
+ * Ticket: S2-11A | Team: frontend6 | Feature: s2-11a-frontend6-feature/qr-check-in
+ * Tasks: 2 (API and duplicate lock), 3 (success UI and error mapping),
+ *        4 (global clock-in state sync)
+ *
  * What it does:
  *  - finds the page elements through `data-checkin-*` hooks,
  *  - turns scanner states and error reasons into visible messages/button states,
@@ -99,8 +103,10 @@
     let hasCapturedCode = false;
     // Guards against a second POST while the first one is still in flight.
     let submitting = false;
-    // Stable idempotency key for the current check-in action. It is reused when
-    // the user retries and replaced only after a successful response.
+    // Duplicate-scan lock (task 2): a stable idempotency key for the current
+    // check-in action. It is reused when the user retries and replaced only
+    // after a successful response, so a slow or lost reply cannot create a
+    // second attendance record.
     let requestToken = null;
 
     if (!status || !video || !placeholder || !cameraButton || !stopButton || !manualButton ||
@@ -572,7 +578,7 @@
      * Runs one check-in attempt. `requestToken` is created once per action and
      * reused for every retry; it is discarded only after a confirmed success.
      */
-    async function performCheckIn(qrToken, isRetry) {
+    async function performCheckIn(qrToken) {
         if (submitting) {
             return;
         }
@@ -604,7 +610,7 @@
         } catch (error) {
             // The failed token is intentionally kept for the retry button.
             showCheckInError(messageForError(error), function () {
-                performCheckIn(extractQrToken(codeInput.value), true);
+                performCheckIn(extractQrToken(codeInput.value));
             });
         } finally {
             submitting = false;
@@ -658,7 +664,7 @@
             return;
         }
 
-        await performCheckIn(qrToken, false);
+        await performCheckIn(qrToken);
     });
 
     // Browsers keep the camera indicator on until tracks stop, so release it

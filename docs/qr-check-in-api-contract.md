@@ -1,5 +1,9 @@
 # QR check-in API contract
 
+**Ticket:** S2-11A
+**Team:** frontend6
+**Feature branch:** `s2-11a-frontend6-feature/qr-check-in`
+**Task:** 2 — integrate the QR check-in API with a duplicate-scan lock.
 **Status:** Aligned with the integrated S2-11B endpoint (Team 1 session, Ticket 8
 attendance persistence, Ticket 11 QR validation, Team 6 idempotency/envelope).
 **Owner:** QR check-in (frontend + backend).
