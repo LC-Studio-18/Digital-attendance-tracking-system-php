@@ -52,7 +52,7 @@ function denyUnauthenticatedRequest(): void
     }
 
     // Browser users are redirected to the production login page.
-    redirectTo('/login.php');
+    redirectTo('/frontend/login.php');
 }
 
 /**

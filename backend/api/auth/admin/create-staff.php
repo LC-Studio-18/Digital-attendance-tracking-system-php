@@ -34,18 +34,27 @@ if (!is_array($data) || array_is_list($data)) {
     sendJsonResponse(400, false, 'A JSON object is required.');
 }
 
-$requiredFields = ['employee_number', 'first_name', 'last_name', 'email', 'role'];
+$requiredFields = ['first_name', 'last_name', 'email'];
 foreach ($requiredFields as $field) {
     if (!isset($data[$field]) || !is_string($data[$field]) || trim($data[$field]) === '') {
         sendJsonResponse(400, false, 'All required staff fields must be provided.');
     }
 }
 
-$employeeNumber = trim($data['employee_number']);
+if (
+    (array_key_exists('employee_number', $data) && !is_string($data['employee_number'])) ||
+    (array_key_exists('role', $data) && !is_string($data['role']))
+) {
+    sendJsonResponse(400, false, 'One or more staff fields are invalid.');
+}
+
+$employeeNumber = isset($data['employee_number']) && is_string($data['employee_number'])
+    ? trim($data['employee_number'])
+    : 'EMP-' . strtoupper(bin2hex(random_bytes(6)));
 $firstName = trim($data['first_name']);
 $lastName = trim($data['last_name']);
 $email = trim($data['email']);
-$role = trim($data['role']);
+$role = isset($data['role']) && is_string($data['role']) ? trim($data['role']) : 'staff';
 
 if (
     strlen($employeeNumber) > 20 ||
