@@ -15,8 +15,9 @@ final class AttendanceModel
      * Returns null if the employee already has an active clock-in,
      * including when a simultaneous request wins the race.
      */
-    public function clockIn(int $staffId, DateTimeImmutable $now): ?array
+    public function clockIn(int $staffId, ?DateTimeImmutable $now = null): ?array
     {
+        $now ??= new DateTimeImmutable('now', new DateTimeZone('Africa/Johannesburg'));
         // Fast path: does this employee already have an open attendance record?
         $stmt = $this->pdo->prepare(
             'SELECT record_id
