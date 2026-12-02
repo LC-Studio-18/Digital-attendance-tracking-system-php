@@ -1,0 +1,82 @@
+/* =========================================
+   DEACTIVATE BUTTON (S2-19a)
+   Linked by the Staff Directory page.
+   Styling only: the confirmation popup and the request are handled
+   by JavaScript.
+
+   Markup for the Staff Directory row renderer (staff-directory.js).
+   Escape every dynamic value before it goes into the page.
+
+   <td class="staff-actions" data-staff-id="12">
+     <button
+       type="button"
+       class="deactivate-btn"
+       data-staff-id="12"
+       aria-label="Deactivate Prue Halliwell">
+       Deactivate
+     </button>
+   </td>
+
+   Inactive staff: render the button with the `disabled` attribute,
+   or leave it out of the row.
+========================================= */
+
+/* Actions cell: keeps the button on one line at the right of the row */
+.staff-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Optional: add to the cell if the table scrolls sideways on mobile,
+   so the button stays visible at the right edge */
+.staff-actions--sticky {
+  position: sticky;
+  right: 0;
+  background-color: #ffffff;
+}
+
+.deactivate-btn {
+  --deactivate-red: #ff3f3f;
+  --deactivate-red-text: #c62828; /* darker red so the label stays readable on white */
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 16px;
+  border: 1px solid var(--deactivate-red);
+  border-radius: 16px;
+  background-color: #ffffff;
+  color: var(--deactivate-red-text);
+  font-family: "Inter", "Roboto", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.deactivate-btn:hover {
+  background-color: #fff0f0;
+}
+
+.deactivate-btn:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Already inactive */
+.deactivate-btn:disabled {
+  border-color: #d0d0d0;
+  background-color: #f5f5f5;
+  color: #8a8787;
+  cursor: not-allowed;
+}
+
+/* Larger tap target on small screens */
+@media (max-width: 600px) {
+  .deactivate-btn {
+    min-height: 36px;
+    padding: 0 14px;
+  }
+}
