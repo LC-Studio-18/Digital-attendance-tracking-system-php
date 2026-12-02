@@ -108,6 +108,12 @@
         return text && !isTechnicalMessage(text) ? text : '';
     }
 
+    // Public event/storage names shared with the S2-08a dashboard clock-in card
+    // and the S2-12A status store. Keeping them here makes the cross-module
+    // contract explicit instead of scattering string literals.
+    const CLOCK_SUCCESS_EVENT = 'attendance:clock-success';
+    const CLOCK_UPDATED_EVENT = 'attendance:clock-updated';
+
     // scanner is created at the end of this file; hasCapturedCode lets the
     // "stopped" event know whether to say "captured" or "camera stopped".
     let scanner = null;
@@ -409,8 +415,8 @@
         const endpoint = liveStatus && liveStatus.dataset.statusEndpoint;
 
         if (typeof window.CustomEvent === 'function' && typeof window.dispatchEvent === 'function') {
-            window.dispatchEvent(new window.CustomEvent('attendance:clock-success', { detail: detail }));
-            window.dispatchEvent(new window.CustomEvent('attendance:clock-updated', { detail: detail }));
+            window.dispatchEvent(new window.CustomEvent(CLOCK_SUCCESS_EVENT, { detail: detail }));
+            window.dispatchEvent(new window.CustomEvent(CLOCK_UPDATED_EVENT, { detail: detail }));
         }
 
         // S2-12A: one shared store backs every status badge on the page.
@@ -431,7 +437,7 @@
         // (private mode), hence the guard.
         try {
             if (window.localStorage) {
-                window.localStorage.setItem('attendance:clock-success', JSON.stringify(detail));
+                window.localStorage.setItem(CLOCK_SUCCESS_EVENT, JSON.stringify(detail));
             }
         } catch (error) {
             // A storage failure must never break the confirmation UI.
@@ -704,8 +710,8 @@
     if (liveStatus && liveStatus.dataset.statusEndpoint) {
         loadLiveStatus();
     }
-    window.addEventListener('attendance:clock-success', loadLiveStatus);
-    window.addEventListener('attendance:clock-updated', loadLiveStatus);
+    window.addEventListener(CLOCK_SUCCESS_EVENT, loadLiveStatus);
+    window.addEventListener(CLOCK_UPDATED_EVENT, loadLiveStatus);
 
     // The token issuer encodes .../clock-in?qrToken=<token> in the QR code.
     // Opening that link pre-fills the token for confirmation; it never submits
