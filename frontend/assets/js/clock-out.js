@@ -1,5 +1,4 @@
 (() => {
-
   const CLOCK_OUT_ENDPOINT = "clock-out-submit.php";
   const STATUS_ENDPOINT = "clock-in-status.php";
   const CLOCK_IN_PAGE = "pages/clock-in.php";
@@ -14,6 +13,7 @@
   const state = {
     view: "checking", // checking | ready | confirming | processing | clockedOut
     busy: false, // true while a clock-out request is running
+    syncing: false, // true while status is refreshed after returning to the tab
     clockedOutAt: null,
     durationSeconds: null,
     redirectOnClose: null, // where to go when the pop-up is closed after a dead-end error
@@ -34,8 +34,11 @@
       ? formatTime(state.clockedOutAt)
       : "";
     byId("shift-duration").textContent =
-      state.durationSeconds === null ? "" : formatDuration(state.durationSeconds);
-    byId("shift-duration").parentElement.hidden = state.durationSeconds === null;
+      state.durationSeconds === null
+        ? ""
+        : formatDuration(state.durationSeconds);
+    byId("shift-duration").parentElement.hidden =
+      state.durationSeconds === null;
 
     if (view === "clockedOut") {
       // Team 6's shared success state (S2-13A).
@@ -45,7 +48,7 @@
       });
     }
 
-    button.disabled = view !== "ready";
+    button.disabled = view !== "ready" || state.syncing;
     byId("close-button").hidden = state.busy;
 
     byId("confirm-step").hidden = view === "processing";
@@ -154,7 +157,7 @@
       !response.ok ||
       (result.status !== "success" && result.success !== true)
     ) {
-        const code =
+      const code =
         response.status === 401
           ? "UNAUTHENTICATED"
           : result.error?.code || result.code || null;
@@ -186,13 +189,13 @@
     render();
 
     try {
-        const data = await requestJson(CLOCK_OUT_ENDPOINT, {
+      const data = await requestJson(CLOCK_OUT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ request_token: token }),
       });
 
-       const record = data.record || data;
+      const record = data.record || data;
       state.clockedOutAt = parseServerTime(record.clock_out);
       state.durationSeconds = Number.isFinite(Number(record.duration_seconds))
         ? Number(record.duration_seconds)
@@ -236,7 +239,7 @@
     errorText: "We could not check your attendance status.",
     offlineText: "You’re offline. We could not check your status.",
     request: async () => {
-if ((await loadStatus()) === "OUT") {
+      if ((await loadStatus()) === "OUT") {
         // Nothing to clock out of.
         window.location.replace(CLOCK_IN_PAGE);
         return;
@@ -257,7 +260,7 @@ if ((await loadStatus()) === "OUT") {
   });
 
   function clockOut() {
-    if (state.view !== "confirming") {
+    if (state.busy || state.view !== "confirming") {
       return;
     }
     state.view = "processing";
@@ -274,6 +277,9 @@ if ((await loadStatus()) === "OUT") {
   }
 
   button.addEventListener("click", () => {
+    if (state.busy || state.view !== "ready") {
+      return;
+    }
     state.view = "confirming";
     render();
   });
@@ -298,6 +304,35 @@ if ((await loadStatus()) === "OUT") {
     } else if (state.view === "confirming" || state.view === "processing") {
       state.view = "ready";
       render();
+    }
+  });
+  async function resyncStatus() {
+    if (state.busy || state.syncing || state.view !== "ready") {
+      return;
+    }
+    state.syncing = true;
+    render();
+    try {
+      if ((await loadStatus()) === "OUT") {
+        // Clocked out elsewhere: nothing left to clock out of.
+        window.location.replace(CLOCK_IN_PAGE);
+      }
+    } catch {
+      // Keep the current screen. The server still rejects duplicates.
+    } finally {
+      state.syncing = false;
+      render();
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      resyncStatus();
+    }
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      resyncStatus();
     }
   });
   renderDateAndGreeting();
