@@ -18,10 +18,10 @@
 
 ## Acceptance Criteria
 
-- [ ] Clock In button is connected to the clock-in API mutation.
-- [ ] Clicking the Clock In button triggers the appropriate API request.
-- [ ] Loading state is displayed while the mutation is processing.
-- [ ] UI controls respond appropriately during an active request.
+- [x] Clock In button is connected to the clock-in API mutation.
+- [x] Clicking the Clock In button triggers the appropriate API request.
+- [x] Loading state is displayed while the mutation is processing.
+- [x] UI controls respond appropriately during an active request.
 - [ ] Successful mutation responses update the relevant client-side state.
 - [ ] Failed mutation responses display appropriate error feedback.
 - [ ] The interface remains stable after successful and unsuccessful requests.

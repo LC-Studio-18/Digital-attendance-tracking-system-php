@@ -1,99 +1,73 @@
-# ST-02 – Scaffold the Clock-in UI Component and Status Badge/Display
+# ST-02 - Scaffold the Clock-in UI Component and Status Badge/Display
 
 ## Information
-
-- **Ticket ID:** S2-08A
-- **Subtask:** Scaffold the Clock-in UI Component and Status Badge/Display
-- **Assigned developer:** Ishma-iel Gray
-- **Tester:** Saajidah
-- **Current QA status:** Not Started
+- Ticket ID: S2-08a
+- Subtask: Scaffold the Clock-in UI component and status badge/display
+- Assigned developer: Yaghya Abdul
+- Tester: Saajidah
+- Current QA status: Not Started
 
 ## Objective
-
-- Verify that the initial Clock-in UI component has been created.
-- Confirm that the clock-in button and attendance status badge/display are present.
-- Check that the component follows the approved Figma design and shared project styling.
-- Confirm that the UI structure can support the required clock-in states and future API integration.
+- Create the initial Clock-in UI component and status display, providing users with a clear clock-in control and a visible indication of their current attendance status.
 
 ## Acceptance Criteria
-
-- [ ] Clock-in UI component has been created and is accessible within the designated view.
+- [ ] Clock-in UI component is created and integrated into the designated view.
 - [ ] Clock-in button is visible and follows the approved Figma design.
-- [ ] Attendance status badge/display is present.
-- [ ] Status display supports the required clock-in states.
-- [ ] Component structure supports future API integration and client-side state handling.
-- [ ] Shared styles and reusable UI components are applied where appropriate.
-- [ ] UI is structured to accommodate loading, success and error feedback.
+- [ ] Attendance status badge/display is included and presents the appropriate status.
+- [ ] UI component structure supports future integration with the clock-in API.
+- [ ] Layout and status display are consistent with the approved design specifications.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Open the designated clock-in view. | Clock-in UI component renders without errors. | Not Started |
-| TC-02 | Visually inspect the clock-in button. | Button is visible, accessible and consistent with the approved Figma design. | Not Started |
-| TC-03 | Inspect the attendance status badge/display. | Status badge is visible and displays the appropriate attendance status. | Not Started |
-| TC-04 | Review the supported status states. | Component structure accommodates the required clock-in states. | Not Started |
-| TC-05 | Inspect component structure and styling. | Component follows project conventions and uses appropriate shared styles. | Not Started |
-| TC-06 | Review the UI structure for future loading, success and error feedback. | Component can accommodate the required UI feedback states. | Not Started |
+| TC-01 | Open the designated clock-in view | Clock-in UI component is displayed correctly | Not Started |
+| TC-02 | Visually inspect the clock-in button | Button is visible, accessible, and matches the approved Figma design | Not Started |
+| TC-03 | Inspect the attendance status badge/display | Status badge is visible and displays the appropriate attendance status | Not Started |
+| TC-04 | Review the component structure | Component is organised and supports future API integration | Not Started |
+| TC-05 | Compare the UI against the approved Figma design | Layout, button, and status display match the design specifications | Not Started |
 
 ## Linked Bugs
-
-- [Add bug references here if issues are identified during testing.]
+- None identified.
 
 ## Testing History
 
-### [Date] – Initial Component and UI Review
-
-- **Tester:** Saajidah
-- **Test Case IDs:** [TC-01, TC-02, etc.]
-- **Branch:** [Developer branch]
-- **Commit SHA / Figma version:** [Commit SHA or Figma version]
-- **Environment:** [Browser, operating system and local development environment]
-- **Preconditions:** Clock-in UI component has been implemented and the project is available for review.
+### 30 November 2026 - Initial QA documentation
+- Tester: Saajidah.
+- Test case ID: TC-01, TC-02, TC-03, TC-04, TC-05.
+- Branch: Not yet tested.
+- Commit SHA / Figma version: Not yet reviewed.
+- Environment: Not yet tested.
+- Preconditions: QA documentation prepared. Clock-in UI component and status display require developer implementation before testing.
 
 #### Steps to Reproduce
-
-1. Open the project in the designated testing environment.
-2. Navigate to the clock-in view.
-3. Observe whether the clock-in UI component renders correctly.
-4. Inspect the visibility and appearance of the clock-in button.
-5. Inspect the attendance status badge/display.
-6. Compare the interface against the approved Figma design.
-7. Review the component structure and shared styling.
-8. Inspect whether the component can accommodate loading, success and error feedback states.
+1. Open the application and navigate to the designated clock-in view.
+2. Observe whether the clock-in UI component is displayed.
+3. Inspect the visibility and appearance of the clock-in button.
+4. Inspect the attendance status badge/display.
+5. Review the component structure for future API integration.
+6. Compare the displayed UI against the approved Figma design.
 
 #### Expected Result
-
-- Clock-in component renders correctly.
+- Clock-in component displays correctly.
 - Clock-in button is visible and follows the approved design.
-- Attendance status badge/display is present.
-- Required attendance states can be accommodated.
-- Component structure follows project conventions.
-- UI is prepared for future API integration and user feedback states.
+- Attendance status badge/display is presented clearly.
+- Component structure supports future API integration.
+- UI matches the approved Figma specifications.
 
 #### Actual Result
-
-[Record the actual behaviour and observations after testing.]
+- Not yet tested.
 
 #### Result
-
 Not Run
 
 #### Bug Reference
-
-[Add linked bug references if applicable.]
+- None identified.
 
 #### Evidence
-
-- [Screenshot of clock-in interface]
-- [Screenshot showing attendance status badge]
-- [Relevant component code or commit reference]
+- No testing evidence recorded.
 
 #### Notes
-
-- This subtask focuses on scaffolding the UI component and status display.
-- Do not treat a visible button as proof that clock-in functionality works.
-- Do not mark API integration, timestamp recording or database persistence as tested under this subtask.
-- If the status badge displays placeholder data, record it as a visual observation rather than proof of dynamic attendance data.
-- Loading, success and error states should be checked for structural support; full functional verification belongs to the relevant implementation and integration testing.
-- Record any differences between the implemented interface and the approved Figma design.
+- This subtask covers the initial frontend component structure and visual status display.
+- Backend API functionality and database persistence are outside the scope of this subtask.
+- Do not mark API integration or live attendance status as verified based on placeholder or mock data.
