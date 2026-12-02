@@ -2,6 +2,7 @@
 
 Endpoints: `POST /api/clock-in`, `POST /api/clock-out`
 (routes are wired by S2-08B / S2-09B).
+[Confirm the clock-in route path with S2-08B, then delete this note.]
 
 Request body: `{ "request_token": "<unique string, max 64 chars>" }`
 Generate a new token for every user action, and reuse the same token only when

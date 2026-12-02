@@ -6,6 +6,12 @@ declare(strict_types=1);
  * S2-10B duplicate clock-in/out + race-condition tests. LOCAL/QA DB ONLY.
  *   php tests/concurrency_test.php [staff_id=2] [workers=8]
  *
+ * Prerequisite: run these in order, as an admin user, on the test database:
+ *   1. database/schema.sql
+ *   2. database/s2-09b_add_duration_seconds.sql
+ *   3. database/s2-09b_add_clock_out_request_token.sql
+ *   4. database/s2-10b_one_open_session_per_user.sql
+ *
  * Each "worker" is a separate PHP process with its own database connection,
  * started at the same instant, so the race is real.
  */
