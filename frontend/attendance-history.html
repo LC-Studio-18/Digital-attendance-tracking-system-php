@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="assets/css/variables.css">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/attendance-history.css">
-  <link rel="stylesheet" href="assets/css/edit-time-modal.css">
+  <link rel="stylesheet" href="assets/css/pages/corrections.css">
 </head>
 <body>
 <div class="page">
@@ -81,12 +81,12 @@
   data-edit-time-dialog
 >
   <header class="edit-time-modal__header">
-    <span class="edit-time-modal__avatar" data-edit-time-initials aria-hidden="true">PH</span>
+    <span class="edit-time-modal__avatar" data-edit-time-initials aria-hidden="true">--</span>
     <div class="edit-time-modal__identity">
       <h2 class="edit-time-modal__title" id="edit-time-title">Edit Employee Attendance</h2>
       <p class="edit-time-modal__staff">
-        <span data-edit-time-staff-name>Prue Halliwell</span>
-        <span data-edit-time-staff-id>LC-322</span>
+        <span data-edit-time-staff-name>Employee</span>
+        <span data-edit-time-staff-id></span>
       </p>
     </div>
     <button
@@ -102,7 +102,7 @@
   </header>
 
   <form class="edit-time-modal__form" id="editTimeForm" data-edit-time-form>
-    <input type="hidden" id="attendanceId" name="attendance_id">
+    <input type="hidden" id="attendanceId" name="record_id">
     <p class="edit-time-modal__description" id="edit-time-description">
       Update the clock-in or clock-out time and add a reason for the change.
     </p>
@@ -111,24 +111,12 @@
       <div class="edit-time-modal__fields">
         <div class="edit-time-modal__field">
           <label class="edit-time-modal__label" for="clockInInput">Clock In</label>
-          <input
-            class="edit-time-modal__input"
-            id="clockInInput"
-            name="clock_in"
-            type="time"
-          >
+          <input class="edit-time-modal__input" id="clockInInput" name="new_clock_in" type="time">
         </div>
-
         <div class="edit-time-modal__field">
           <label class="edit-time-modal__label" for="clockOutInput">Clock Out</label>
-          <input
-            class="edit-time-modal__input"
-            id="clockOutInput"
-            name="clock_out"
-            type="time"
-          >
+          <input class="edit-time-modal__input" id="clockOutInput" name="new_clock_out" type="time">
         </div>
-
         <div class="edit-time-modal__field">
           <label class="edit-time-modal__label" for="edit-time-reason">Reason for Change</label>
           <textarea
@@ -151,13 +139,7 @@
       </aside>
     </div>
 
-    <p
-      class="edit-time-modal__notice"
-      data-edit-time-notice
-      role="status"
-      aria-live="polite"
-      hidden
-    ></p>
+    <p class="edit-time-modal__notice" data-edit-time-notice role="status" aria-live="polite" hidden></p>
 
     <footer class="edit-time-modal__actions">
       <button class="edit-time-modal__button edit-time-modal__button--cancel" type="button" data-edit-time-close>
@@ -169,8 +151,7 @@
     </footer>
   </form>
 </dialog>
-<script src="assets/js/edit-time-modal.js" defer></script>
 <script src="assets/js/attendance-history.js" defer></script>
-<script src="assets/js/edit-attendance.js" defer></script>
+<script src="assets/js/pages/admin-corrections.js" defer></script>
 </body>
 </html>

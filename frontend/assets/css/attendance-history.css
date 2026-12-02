@@ -41,6 +41,11 @@ select.box{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .rec .st{display:flex;justify-content:center}
 .rec .lbl{display:none}
 .row-actions{min-width:44px;min-height:36px} /* Reserve space for the row edit control. */
+.edit-time-row-actions{display:flex;align-items:center;justify-content:center}
+.edit-time-row-button{display:grid;width:36px;height:36px;flex:0 0 36px;place-items:center;padding:0;border:0;border-radius:50%;background:var(--lime);color:var(--dark);text-decoration:none;cursor:pointer}
+.edit-time-row-button:hover{background:#a4dc12}
+.edit-time-row-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.edit-time-row-button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #message{margin:0;padding:22px;text-align:center;font-size:13px}
 .under{display:flex;align-items:center;gap:60px;margin-top:16px;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--lime);border:0;border-radius:6px;padding:8px 12px;font:700 13px Inter,sans-serif;cursor:pointer}

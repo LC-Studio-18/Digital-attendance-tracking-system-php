@@ -23,51 +23,6 @@ body.edit-time-page {
     font-family: Arial, Helvetica, sans-serif;
 }
 
-.edit-time-preview {
-    width: min(100%, 560px);
-    margin: 12vh auto 0;
-    padding: 32px;
-    border: 1px solid #d5dddd;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 10px 32px rgb(12 25 34 / 8%);
-}
-
-.edit-time-preview__eyebrow {
-    margin: 0 0 12px;
-    color: var(--edit-time-teal);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.edit-time-preview__title {
-    margin: 0;
-    color: var(--edit-time-navy);
-    font-size: clamp(1.6rem, 6vw, 2rem);
-}
-
-.edit-time-preview__description {
-    max-width: 46ch;
-    margin: 12px 0 24px;
-    color: var(--edit-time-muted);
-    line-height: 1.55;
-}
-
-.edit-time-preview__open {
-    min-height: 44px;
-    padding: 0 20px;
-    border: 0;
-    border-radius: 8px;
-    background: var(--edit-time-lime);
-    color: var(--edit-time-navy);
-    cursor: pointer;
-    font: inherit;
-    font-weight: 700;
-}
-
-.edit-time-preview__open:hover,
 .edit-time-modal__button--save:hover {
     background: #a4dc12;
 }
@@ -78,45 +33,6 @@ body.edit-time-page {
 .edit-time-modal textarea:focus-visible {
     outline: 3px solid var(--edit-time-focus);
     outline-offset: 3px;
-}
-
-.edit-time-row-actions {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.edit-time-row-button {
-    display: grid;
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--edit-time-lime);
-    color: var(--edit-time-navy);
-    cursor: pointer;
-}
-
-.edit-time-row-button:hover {
-    background: #a4dc12;
-}
-
-.edit-time-row-button svg {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
-}
-
-.edit-time-row-button:focus-visible {
-    outline: 3px solid var(--edit-time-focus);
-    outline-offset: 2px;
 }
 
 .edit-time-modal {
@@ -190,6 +106,7 @@ body.edit-time-page {
     background: transparent;
     color: #fff;
     cursor: pointer;
+    text-decoration: none;
 }
 
 .edit-time-modal__close:hover {
@@ -341,11 +258,6 @@ body.edit-time-page {
 @media (max-width: 600px) {
     body.edit-time-page {
         padding: 20px 12px;
-    }
-
-    .edit-time-preview {
-        margin-top: 7vh;
-        padding: 24px 20px;
     }
 
     .edit-time-modal {
