@@ -1,0 +1,265 @@
+/* S2-08 clock-in screens. Page-specific, so shared stylesheets stay unchanged. */
+
+[hidden] { display: none !important; }
+
+.clock-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.clock-page p { margin: 0; }
+
+/* ---- Clock-in view ---- */
+
+.welcome-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 280px;
+  padding-right: 24px;
+  border-right: 1px solid #d9d9d9;
+}
+
+.clock-face { flex: 0 0 auto; width: 150px; height: 150px; }
+.greeting { font-size: 22px; letter-spacing: 0.04em; }
+.welcome-copy h1 { margin: 4px 0; font-size: 32px; letter-spacing: 0.04em; }
+.welcome-copy h1 span, .hero-welcome span { color: #2f6b75; }
+.date-line { font-size: 13px; letter-spacing: 0.15em; }
+
+.status-panel {
+  width: 280px;
+  margin-left: 24px;
+  padding: 40px 28px;
+  border-radius: 8px;
+  background: var(--color-ink);
+  color: #ffffff;
+  text-align: center;
+}
+
+.clock-page .status-badge {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--color-lime);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.clock-page .status-title { margin-bottom: 10px; font-weight: 700; }
+
+.clock-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 64px;
+  text-align: center;
+}
+
+.clock-in-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: min(100%, 430px);
+  min-height: 66px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-lime);
+  color: #000000;
+  font: inherit;
+  font-size: 26px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.clock-in-button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.play-icon {
+  border-style: solid;
+  border-width: 11px 0 11px 18px;
+  border-color: transparent transparent transparent #000000;
+}
+
+.location-note { color: #5f6368; font-size: 14px; letter-spacing: 0.05em; line-height: 1.5; }
+
+/* ---- Checking Status and Clocked In screens ---- */
+
+.split-view {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 32px 48px;
+}
+
+.hero-greeting {
+  max-width: 7em;
+  margin: 0 0 40px;
+  font-size: clamp(48px, 7vw, 76px);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.clock-page .hero-welcome { margin-bottom: 48px; font-size: 20px; letter-spacing: 0.05em; }
+.hero-brand { font-size: 32px; line-height: 1.4; }
+.hero-brand b { color: #76a900; }
+
+.checking-panel { text-align: center; }
+
+.time-card {
+  margin-bottom: 40px;
+  padding: 16px;
+  border-radius: 10px;
+  background: var(--color-lime);
+}
+
+.time-card svg { width: 64px; height: 64px; fill: none; stroke: #000000; stroke-width: 2; }
+.time-card-time { font-size: 34px; letter-spacing: 0.05em; }
+.time-card-date { font-size: 13px; letter-spacing: 0.04em; }
+
+/* Page-level layout for Team 6's components (their styles are not changed). */
+.checking-panel .lc-status--loading,
+.clock-dialog .lc-status--loading { border: 0; background: transparent; }
+.checking-panel .lc-status--loading { font-size: 28px; }
+.clock-dialog .lc-status--loading { font-size: 21px; font-weight: 700; }
+.checking-panel .lc-spinner,
+.clock-dialog .lc-spinner { width: 70px; height: 70px; margin-bottom: 20px; border-top-color: #2f6b75; }
+
+/* The success and empty states of the status check are never shown. */
+.checking-panel .lc-status--success { display: none; }
+
+.success-panel .lc-status--success {
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+/* Hide "please wait" text once an error or offline card appears. */
+.checking-panel:has(.lc-status--error, .lc-status--offline) .while-loading,
+.clock-dialog:has(.lc-status--error, .lc-status--offline) .while-loading { display: none; }
+
+#close-button { min-width: 170px; min-height: 44px; margin-top: 32px; border: 0; border-radius: 4px; font: inherit; cursor: pointer; }
+.clock-page .checking-note { margin-top: 32px; color: #5f6368; font-size: 13px; }
+
+.success-panel {
+  justify-self: stretch;
+  padding: 36px 32px 56px;
+  border-radius: 8px;
+  background: var(--color-lime);
+  position: relative;
+  text-align: center;
+}
+
+/* Divider between the greeting and the card */
+.success-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -25px;
+  border-left: 1px solid #9a9a9a;
+}
+
+.success-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 96px;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 76px;
+}
+
+.success-panel time { display: block; margin-top: 20px; font-weight: 700; }
+
+.dashboard-link {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-width: 270px;
+  padding: 14px 24px;
+  border-radius: 8px;
+  background: #000000;
+  color: #ffffff;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* ---- Pop-ups ---- */
+
+.clock-dialog {
+  width: min(calc(100% - 32px), 540px);
+  min-height: 400px;
+  padding: 32px 40px;
+  border: 0;
+  border-radius: 14px;
+  background: #d9d9d9;
+  color: var(--color-ink);
+  text-align: center;
+}
+
+.clock-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.clock-dialog h2 { font-size: 21px; }
+.clock-dialog p { line-height: 1.6; letter-spacing: 0.05em; }
+.calendar-icon { width: 80px; height: 80px; fill: none; stroke: #2f6b75; stroke-width: 2.5; }
+
+.dialog-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 64px;
+}
+
+.dialog-actions button {
+  width: 170px;
+  min-height: 50px;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.button-cancel { background: var(--color-ink); color: #ffffff; }
+.button-yes { background: var(--color-lime); color: var(--color-ink); }
+
+.clock-page a:focus-visible,
+.clock-page button:focus-visible,
+.clock-dialog button:focus-visible {
+  outline: 3px solid #2f6b75;
+  outline-offset: 3px;
+}
+
+/* No mobile design was supplied: stack the columns so nothing overflows. */
+@media (max-width: 768px) {
+  .welcome-row,
+  .split-view { grid-template-columns: 1fr; }
+
+  .welcome {
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 0 24px;
+    border-right: 0;
+    text-align: center;
+  }
+
+  .status-panel { justify-self: center; width: 100%; max-width: 280px; margin: 0; }
+  .clock-action { margin-top: 32px; }
+  .desktop-break { display: none; }
+  body { padding-bottom: 0; } /* component.css reserves room for a nav bar this page lacks */
+  .success-panel::before { display: none; }
+  .clock-dialog { padding: 24px 16px; }
+  .dialog-actions button { width: 100%; }
+}
