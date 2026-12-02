@@ -23,7 +23,9 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
 </head>
 <body class="login-page">
   <header class="login-topbar">
-    <span class="login-topbar-brand">LC Attends</span>
+    <span class="login-topbar-brand">
+      <span class="login-topbar-lc">LC</span> Attends
+    </span>
     <span class="login-topbar-portal">
       <span class="login-dot" aria-hidden="true"></span>
       Staff Attendance Portal
@@ -41,18 +43,21 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
       </a>
 
       <h1 class="login-hero-title">
-        WELCOME TO <span class="login-hero-emphasis">LC ATTENDS.</span>
+        Welcome To <br />
+        <span class="login-hero-emphasis">LC Attends.</span>
       </h1>
 
       <p class="login-hero-sub">Your attendance, managed in real time.</p>
       <p class="login-hero-body">
         Manage your workday efficiently. Sign in to access your attendance records and stay informed.
       </p>
+      <div class="login-hero-bar" aria-hidden="true"></div>
       <p class="login-hero-tagline">Modern workforce management, built around simplicity.</p>
     </section>
 
     <section class="login-card" aria-labelledby="loginCardHeading">
-      <p class="login-welcome">WELCOME BACK</p>
+      <div class="login-accent-line" aria-hidden="true"></div>
+      <p class="login-welcome">Welcome Back</p>
       <h2 id="loginCardHeading" class="login-card-title">Sign in to your account</h2>
       <p class="login-card-subtitle">Enter your details below to continue.</p>
 
@@ -116,10 +121,10 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
           <label class="login-remember">
             <input type="checkbox" name="remember" value="1" />
             <span>Remember me</span>
-          </label> 
+          </label>
           <div class="auth-actions">
-         <a href="./pages/auth/forgot-password.php" class="auth-forgot-link">Forgot password?</a>
-        </div>
+            <a href="./pages/auth/forgot-password.php" class="auth-forgot-link">Forgot password?</a>
+          </div>
         </div>
 
         <button type="submit" id="loginSubmitBtn" class="login-submit">
@@ -127,17 +132,17 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
           <span aria-hidden="true">&rarr;</span>
         </button>
 
-        <p class="login-card-note">Your information. Your attendance. Securely managed.</p>
+        <div class="login-card-footer">
+          <p class="login-card-note">Your information. Your attendance. Securely managed.</p>
+          <div class="login-card-bottom-bar" aria-hidden="true"></div>
+        </div>
       </form>
     </section>
   </main>
 
   <footer class="login-footer">
     <span class="login-footer-text">POWERED BY LIFE CHOICES</span>
-    <span class="login-footer-text">
-      <span class="login-dot" aria-hidden="true"></span>
-      2026 LC ATTENDS
-    </span>
+    <span class="login-footer-text">&copy; 2026 LC ATTENDS</span>
   </footer>
 
   <script type="module" src="./assets/js/login.js"></script>
