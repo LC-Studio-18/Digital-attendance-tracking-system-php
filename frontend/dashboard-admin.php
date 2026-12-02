@@ -9,7 +9,7 @@ if (empty($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 }
 $adminName = htmlspecialchars($_SESSION['name'] ?? 'Admin', ENT_QUOTES, 'UTF-8');
 $initials  = strtoupper(mb_substr($adminName, 0, 1) . (mb_substr(strrchr(' ' . $adminName, ' '), 1, 1) ?: ''));
-$dataUrl   = 'assets/data/onsite-dummy.php';
+$dataUrl = '../backend/api/staff-onsite.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">

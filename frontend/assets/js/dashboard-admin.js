@@ -1,5 +1,5 @@
 // S2-16b Live Onsite Dashboard: fetch, 30s refresh, loading/empty/error states.
-const DATA_URL = window.F4_ONSITE_URL || 'assets/data/onsite-dummy.json';
+const DATA_URL = window.F4_ONSITE_URL || '../backend/api/staff-onsite.php';
 const REFRESH_MS = 30000, TIMEOUT_MS = 10000;
 const COLORS = ['#b4e61d','#2f6b6b','#ff6fd8','#ffb347','#6c8cff','#8e44ad'];
 const LABEL = {present:'Present',absent:'Absent',not_checked_in:'Not Checked In',away:'Away'};
@@ -35,7 +35,7 @@ function renderRows(){
   if (!list.length){ setState('empty', tab === 'all' ? 'No staff records for today.' : 'No staff with status “' + LABEL[tab] + '”.'); return; }
   setState(null);
   list.forEach(s => {
-    const prev = onsite(s) && isPrevDay(s.clock_in);
+    const prev = s.previous_day === true;
     const tr = h('tr', prev ? 'f4-dashboard-admin__row--previous-day' : '');
 
     const m = h('td');
@@ -63,45 +63,16 @@ function renderRows(){
 
 
 function renderStats() {
-  const sm = data.summary || {};
   const staff = data.staff;
 
-  // Total staff currently onsite
-  const on = staff.filter(onsite).length;
-
-  // Staff who are offsite (absent or away)
-  const off = staff.filter(s =>
-    s.status === 'absent' || s.status === 'away'
-  ).length;
-
-  // Staff who have not checked in
-  const nci = staff.filter(s =>
-    s.status === 'not_checked_in'
-  ).length;
-
-  // Staff who clocked in today after 08:00
-  const today = new Date().toDateString();
-  const late = staff.filter(s => {
-    if (!s.clock_in) return false;
-
-    const clockIn = new Date(s.clock_in);
-
-    return clockIn.toDateString() === today &&
-      (clockIn.getHours() > 8 ||
-       (clockIn.getHours() === 8 && clockIn.getMinutes() > 0));
-  }).length;
-
   $('lead').textContent =
-    'All systems are operational. You have ' +
-    (sm.pending_approvals ?? 0) +
-    ' pending approvals and ' +
-    (sm.new_signups ?? 0) +
-    ' new user sign-ups today';
+    'Live attendance data. ' + data.total_count +
+    ' staff currently onsite.';
 
-  $('s-on').textContent = on;
-  $('s-off').textContent = off;
-  $('s-nci').textContent = nci;
-  $('s-late').textContent = late;
+  $('s-on').textContent = data.total_count;
+  $('s-off').textContent = '—';
+  $('s-nci').textContent = '—';
+  $('s-late').textContent = '—';
 }
 
 
@@ -252,24 +223,95 @@ function render(){
 }
 
 
-async function load(manual){
-  if (busy) return; busy = true;
-  if (!data) setState('loading', 'Loading staff onsite…');
+async function load(manual) {
+  if (busy) return;
+  busy = true;
+
+  if (!data) {
+    setState('loading', 'Loading staff onsite…');
+  }
+
   try {
-    if (manual) await new Promise(res => setTimeout(res, 700));
-    const r = await fetch(DATA_URL, { cache:'no-store', signal:AbortSignal.timeout(TIMEOUT_MS) });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const d = await r.json();
-    if (!d || !Array.isArray(d.staff)) throw new Error('Unexpected data');
-    data = d; lastOk = new Date(); banner(null); render();
-  } catch (e) {
-    console.error('Onsite refresh failed:', e);
-        if (data) {
-      banner('Could not refresh. Showing data from ' + lastOk.toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false}) + '. Trying again in 30 seconds.', true);
-      if (manual) { const b = $('banner'); b.classList.remove('f4-dashboard-admin__banner--flash'); void b.offsetWidth; b.classList.add('f4-dashboard-admin__banner--flash'); }
+    if (manual) {
+      await new Promise(resolve => setTimeout(resolve, 700));
     }
-    else setState('error', 'Could not load staff data. Check your connection and try again.');
-  } finally { busy = false; }
+
+    const response = await fetch(DATA_URL, {
+      method: 'GET',
+      cache: 'no-store',
+      credentials: 'same-origin',
+      signal: AbortSignal.timeout(TIMEOUT_MS)
+    });
+
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+
+    const result = await response.json();
+
+    if (
+      !result ||
+      result.success !== true ||
+      !Array.isArray(result.data)
+    ) {
+      throw new Error(result.message || 'Unexpected API response');
+    }
+
+    // Convert Elijah's API response into the dashboard format.
+    const staff = result.data.map((person, index) => ({
+      ...person,
+      id: index,
+      status: 'present',
+      clock_out: null
+    }));
+
+    data = {
+      staff,
+      total_count: result.total_count ?? staff.length,
+      summary: {},
+      activity: [],
+      week: [],
+      early: { rows: [] },
+      sheets: {}
+    };
+
+    lastOk = new Date();
+
+    banner(null);
+    render();
+
+  } catch (error) {
+    console.error('Onsite refresh failed:', error);
+
+    if (data) {
+      banner(
+        'Could not refresh. Showing data from ' +
+        lastOk.toLocaleTimeString('en-ZA', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }) +
+        '. Trying again in 30 seconds.',
+        true
+      );
+
+      if (manual) {
+        const b = $('banner');
+        b.classList.remove('f4-dashboard-admin__banner--flash');
+        void b.offsetWidth;
+        b.classList.add('f4-dashboard-admin__banner--flash');
+      }
+
+    } else {
+      setState(
+        'error',
+        'Could not load staff data. Check your connection or admin login and try again.'
+      );
+    }
+
+  } finally {
+    busy = false;
+  }
 }
 
 $('tabs').addEventListener('click', e => {
@@ -277,8 +319,12 @@ $('tabs').addEventListener('click', e => {
   document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', x === b));
   if (data) renderRows();
 });
-header(); load();
-setInterval(() => { header(); load(); }, REFRESH_MS);
+header();
+load();
+setInterval(() => {
+    header();
+    load();
+}, REFRESH_MS);
 
 (function () {
     var btn = document.getElementById('f4-dashboard-admin-profile-btn');
