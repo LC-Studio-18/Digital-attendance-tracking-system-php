@@ -80,7 +80,7 @@ $dataUrl   = 'assets/data/onsite-dummy.php';
 
   <div class="f4-dashboard-admin__grid">
    <section class="f4-dashboard-admin__card" id="f4-dashboard-admin-staff" aria-labelledby="f4-dashboard-admin-h-staff">
-    <h2 id="f4-dashboard-admin-h-staff">Staff Attendance </h2>
+    <h2 id="f4-dashboard-admin-h-staff">Staff Attendance <small class="f4-dashboard-admin__updated">Last updated: <span id="f4-dashboard-admin-updated">--:--:--</span></small></h2>
     <div class="f4-dashboard-admin__tabs" role="tablist" id="f4-dashboard-admin-tabs">
      <button role="tab" data-t="all" aria-selected="true">All</button>
      <button role="tab" data-t="present" aria-selected="false">Present</button>

@@ -1,4 +1,3 @@
-
 // S2-16b Live Onsite Dashboard: fetch, 30s refresh, loading/empty/error states.
 const DATA_URL = window.F4_ONSITE_URL || 'assets/data/onsite-dummy.json';
 const REFRESH_MS = 30000, TIMEOUT_MS = 10000;
@@ -62,13 +61,49 @@ function renderRows(){
   });
 }
 
-function renderStats(){
-  const sm = data.summary || {}, on = sm.onsite ?? data.staff.filter(onsite).length;
-  $('lead').textContent = 'All systems are operational. You have ' + (sm.pending_approvals ?? 0) + ' pending approvals and ' + (sm.new_signups ?? 0) + ' new user sign-ups today';
-  $('s-on').textContent = on; $('s-off').textContent = sm.offsite ?? '–';
-  $('s-nci').textContent = sm.not_checked_in ?? data.staff.filter(s => s.status === 'not_checked_in').length;
-  $('s-late').textContent = sm.late ?? '–';
+
+function renderStats() {
+  const sm = data.summary || {};
+  const staff = data.staff;
+
+  // Total staff currently onsite
+  const on = staff.filter(onsite).length;
+
+  // Staff who are offsite (absent or away)
+  const off = staff.filter(s =>
+    s.status === 'absent' || s.status === 'away'
+  ).length;
+
+  // Staff who have not checked in
+  const nci = staff.filter(s =>
+    s.status === 'not_checked_in'
+  ).length;
+
+  // Staff who clocked in today after 08:00
+  const today = new Date().toDateString();
+  const late = staff.filter(s => {
+    if (!s.clock_in) return false;
+
+    const clockIn = new Date(s.clock_in);
+
+    return clockIn.toDateString() === today &&
+      (clockIn.getHours() > 8 ||
+       (clockIn.getHours() === 8 && clockIn.getMinutes() > 0));
+  }).length;
+
+  $('lead').textContent =
+    'All systems are operational. You have ' +
+    (sm.pending_approvals ?? 0) +
+    ' pending approvals and ' +
+    (sm.new_signups ?? 0) +
+    ' new user sign-ups today';
+
+  $('s-on').textContent = on;
+  $('s-off').textContent = off;
+  $('s-nci').textContent = nci;
+  $('s-late').textContent = late;
 }
+
 
 function renderFeed(){
   const f = $('feed'); f.replaceChildren(); const items = data.activity || [];
@@ -119,13 +154,54 @@ function renderDepartments(){
   host.append(svg);
 }
 
-function renderEarly(){
-  const e = data.early || {}, rows = e.rows || [], body = $('early-rows'); body.replaceChildren();
-  $('early-sub').textContent = (e.week_label || '') + '. Early means clocked in before ' + (e.threshold || '08:00');
+function renderEarly() {
+  const e = data.early || {};
+  const rows = [...(e.rows || [])]
+    .sort((a, b) => {
+      // Most early days first
+      if (b.early_days !== a.early_days) {
+        return b.early_days - a.early_days;
+      }
+
+      // Earliest arrival breaks ties
+      return a.earliest.localeCompare(b.earliest);
+    })
+    .slice(0, 5);
+
+  const body = $('early-rows');
+  body.replaceChildren();
+
+  $('early-sub').textContent =
+    (e.week_label || '') +
+    '. Early means clocked in before ' +
+    (e.threshold || '08:00');
+
   $('early-state').hidden = rows.length > 0;
-  rows.forEach((r,i) => { const tr = h('tr'); const m = h('td'); const w = h('div','f4-dashboard-admin__member'); w.append(h('span','f4-dashboard-admin__oval'), h('span',null,r.name)); m.append(w);
-    tr.append(h('td',null,(i + 1) + '.'), m, h('td',null,r.department), h('td',null,r.early_days + ' OF ' + r.total_days), h('td',null,r.earliest)); body.append(tr); });
+
+  rows.forEach((r, i) => {
+    const tr = h('tr');
+    const member = h('td');
+    const wrapper = h('div', 'f4-dashboard-admin__member');
+
+    wrapper.append(
+      h('span', 'f4-dashboard-admin__oval'),
+      h('span', null, r.name)
+    );
+
+    member.append(wrapper);
+
+    tr.append(
+      h('td', null, (i + 1) + '.'),
+      member,
+      h('td', null, r.department),
+      h('td', null, r.early_days + ' OF ' + r.total_days),
+      h('td', null, r.earliest)
+    );
+
+    body.append(tr);
+  });
 }
+
 function renderSheets(){
   const s = data.sheets || {};
   $('sh-status').textContent = s.connected ? '◉ Connected' : 'Not connected';
@@ -136,16 +212,51 @@ function renderSheets(){
 function banner(msg, retry){
   const b = $('banner'); b.replaceChildren(); b.hidden = !msg; if (!msg) return;
   b.append(h('span',null,msg));
-  if (retry){ const r = h('button',null,'Retry now'); r.onclick = () => load(); b.append(r); }
+  if (retry){
+    const r = h('button', null, 'Retry now');
+    r.onclick = () => {
+      const msgEl = b.querySelector('span');
+      if (msgEl) msgEl.textContent = 'Retrying…';
+      r.textContent = 'Retrying…'; r.disabled = true;
+      load(true).finally(() => { r.disabled = false; r.textContent = 'Retry now'; });
+    };
+    b.append(r);
+  }
 }
 
-function render(){ renderStats(); renderRows(); renderFeed(); renderCharts(); renderEarly(); renderSheets();
-  $('live-tag').title = 'Updated ' + lastOk.toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }
 
-async function load(){
+function render(){
+  renderStats();
+  renderRows();
+  renderFeed();
+  renderCharts();
+  renderEarly();
+  renderSheets();
+
+  const stamp = lastOk.toLocaleTimeString('en-ZA',{
+    hour:'2-digit',
+    minute:'2-digit',
+    second:'2-digit',
+    hour12:false
+  });
+
+  const liveTag = $('live-tag');
+  if (liveTag) {
+    liveTag.title = 'Updated ' + stamp;
+  }
+
+  const updated = $('updated');
+  if (updated) {
+    updated.textContent = stamp;
+  }
+}
+
+
+async function load(manual){
   if (busy) return; busy = true;
   if (!data) setState('loading', 'Loading staff onsite…');
   try {
+    if (manual) await new Promise(res => setTimeout(res, 700));
     const r = await fetch(DATA_URL, { cache:'no-store', signal:AbortSignal.timeout(TIMEOUT_MS) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
@@ -153,7 +264,10 @@ async function load(){
     data = d; lastOk = new Date(); banner(null); render();
   } catch (e) {
     console.error('Onsite refresh failed:', e);
-    if (data) banner('Could not refresh. Showing data from ' + lastOk.toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false}) + '. Trying again in 30 seconds.', true);
+        if (data) {
+      banner('Could not refresh. Showing data from ' + lastOk.toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false}) + '. Trying again in 30 seconds.', true);
+      if (manual) { const b = $('banner'); b.classList.remove('f4-dashboard-admin__banner--flash'); void b.offsetWidth; b.classList.add('f4-dashboard-admin__banner--flash'); }
+    }
     else setState('error', 'Could not load staff data. Check your connection and try again.');
   } finally { busy = false; }
 }

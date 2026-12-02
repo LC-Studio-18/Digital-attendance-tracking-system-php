@@ -1,5 +1,8 @@
 
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+
 // Dummy data for S2-16b. Timestamps are generated relative to "now" so the page always looks live.
 // Elijah's real endpoint must return the same JSON shape.
 header('Content-Type: application/json; charset=utf-8');
@@ -42,18 +45,40 @@ foreach ([['Thandi Mbeki', '-2 minutes'], ['Sipho Msinqa', '-15 minutes'], ['Ziz
     $activity[] = ['name' => $a[0], 'action' => 'Checked in', 'at' => ts($a[1])];
 }
 
-$early = [];
-for ($i = 0; $i < 5; $i++) {
-    $early[] = ['name' => 'Zusipha Mkatshane', 'department' => 'LCA', 'early_days' => 5, 'total_days' => 5, 'earliest' => '07:25'];
-}
-
-echo json_encode([
-    'generated_at' => ts('now'),
-    'summary' => ['onsite' => 32, 'offsite' => 12, 'not_checked_in' => 8, 'late' => 5, 'pending_approvals' => 4, 'new_signups' => 2],
-    'staff' => $staff,
-    'activity' => $activity,
-    'week' => [['day' => 'Mon', 'count' => 40], ['day' => 'Tue', 'count' => 70], ['day' => 'Wed', 'count' => 45], ['day' => 'Thur', 'count' => 90], ['day' => 'Fri', 'count' => 65]],
-    'departments' => [['name' => 'LC Studio', 'count' => 40], ['name' => 'Finance', 'count' => 70], ['name' => 'Placements', 'count' => 45], ['name' => 'LCA', 'count' => 90], ['name' => 'HR', 'count' => 65], ['name' => "Leader's Quest", 'count' => 85]],
-    'early' => ['week_label' => 'Week of 16 Nov to 20 Nov 2026', 'threshold' => '08:00', 'rows' => $early],
-    'sheets' => ['connected' => true, 'last_synced' => ts('today 13:30'), 'url' => '#'],
-]);
+$early = [
+    [
+        'name' => 'Zusipha Mkatshane',
+        'department' => 'LCA',
+        'early_days' => 5,
+        'total_days' => 5,
+        'earliest' => '07:25'
+    ],
+    [
+        'name' => 'Thandi Mbeki',
+        'department' => 'LC Studio',
+        'early_days' => 4,
+        'total_days' => 5,
+        'earliest' => '07:30'
+    ],
+    [
+        'name' => 'Sipho Msinqa',
+        'department' => 'LC Studio',
+        'early_days' => 4,
+        'total_days' => 5,
+        'earliest' => '07:35'
+    ],
+    [
+        'name' => 'Zizipho Centi',
+        'department' => 'HR',
+        'early_days' => 3,
+        'total_days' => 5,
+        'earliest' => '07:40'
+    ],
+    [
+        'name' => 'Luvo Cala',
+        'department' => 'Placements',
+        'early_days' => 3,
+        'total_days' => 5,
+        'earliest' => '07:45'
+    ]
+];
