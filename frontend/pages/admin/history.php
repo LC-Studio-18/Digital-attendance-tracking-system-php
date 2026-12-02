@@ -6,24 +6,20 @@ $frontendPath = dirname(__DIR__, 2);
 $projectPath = dirname($frontendPath);
 $authFunctions = $projectPath . '/backend/includes/functions.php';
 $sessionFile = $projectPath . '/backend/includes/session.php';
+$databaseFile = $projectPath . '/backend/config/database.php';
 
 header('Cache-Control: no-store');
-if (!is_file($authFunctions) || !is_file($sessionFile)) {
+if (!is_file($authFunctions) || !is_file($sessionFile) || !is_file($databaseFile)) {
     http_response_code(503);
     exit('Attendance history is temporarily unavailable.');
 }
 
-try {
-    require_once $authFunctions;
-    if (!function_exists('requireAdmin')) {
-        http_response_code(503);
-        exit('Attendance history is temporarily unavailable.');
-    }
-    requireAdmin();
-} catch (Throwable $error) {
+require_once $authFunctions;
+if (!function_exists('requireAdmin')) {
     http_response_code(503);
     exit('Attendance history is temporarily unavailable.');
 }
+requireAdmin();
 
 // Enable live history only with Zaarah's approval and a verified same-origin route.
 $historyEndpoint = getenv('ATTENDANCE_HISTORY_ENDPOINT') ?: '';
