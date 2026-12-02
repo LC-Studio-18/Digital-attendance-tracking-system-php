@@ -43,3 +43,4 @@ Timestamps are `YYYY-MM-DD HH:MM:SS` in SAST (Africa/Johannesburg).
 | 409  | `NO_ACTIVE_SESSION` | No open clock-in session (never clocked in, or already clocked out) |
 
 The error shape is provisional until S2-13B defines the standard format.
+
