@@ -278,7 +278,15 @@ const SELECTORS = {
 
 /**
  * Loads check-in.js into a fake page and returns handles for assertions.
- * Options: scannerAvailable, endpoint, search (URL query), and fetchImpl.
+ *
+ * Options:
+ *  - scannerAvailable: whether window.QrScanner is defined.
+ *  - endpoint: value written to data-checkin-endpoint (empty means "no backend").
+ *  - search: location.search used to test ?qrToken= prefill.
+ *  - fetchImpl: async (url, init) => response stub; calls are recorded in
+ *    fetchCalls so tests can inspect the POST body and request_token.
+ *  - statusEndpoint: value written to data-status-endpoint. When set, the
+ *    controller fetches it on load and after a successful clock-in.
  */
 function createControllerHarness(options = {}) {
     const {
@@ -308,9 +316,14 @@ function createControllerHarness(options = {}) {
     elements.fallback.hidden = true;
     elements.stopButton.hidden = true;
     elements.form.dataset.checkinEndpoint = endpoint;
+    // Shared S2-13A feedback card and the live status panel are optional in the
+    // real page; the harness still exposes them so their fallback behaviour is
+    // testable.
     elements.feedback.hidden = true;
     elements.liveStatus.dataset.statusEndpoint = statusEndpoint;
 
+    // Deterministic request tokens: each call to crypto.randomUUID() advances
+    // the counter, so tests can assert when a token is reused vs replaced.
     let uuidCounter = 0;
     const scanners = [];
 

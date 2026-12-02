@@ -273,6 +273,9 @@
         const attendance = data.attendance || {};
         let current = data.status;
 
+        // Prefer data.status, then the legacy top-level status. Anything that
+        // is not exactly IN or OUT falls back to OUT so the UI never claims a
+        // clock-in that the server did not confirm.
         if (current !== 'IN' && current !== 'OUT') {
             current = body && body.status;
         }
@@ -280,6 +283,8 @@
             current = 'OUT';
         }
 
+        // The timestamp lives in different places depending on which status
+        // route version is deployed; try each known field in order.
         return {
             status: current,
             timestamp: data.timestamp || (body && body.timestamp) ||
@@ -320,12 +325,15 @@
         renderLiveStatus('Checking your attendance status…', 'loading');
 
         try {
+            // A plain GET is enough: the session cookie identifies the staff
+            // member, exactly like the clock-in POST.
             const response = await fetch(endpoint, {
                 method: 'GET',
                 credentials: 'same-origin',
                 headers: { 'Accept': 'application/json' }
             });
 
+            // Parse defensively; a proxy or error page may not be JSON.
             let body = null;
             try {
                 body = await response.json();
@@ -340,6 +348,8 @@
 
             const attendance = attendanceStatusFrom(body);
             if (attendance.status === 'IN') {
+                // Show the server time next to the state; it is the clock-in
+                // time, not a value calculated in the browser.
                 renderLiveStatus(
                     attendance.timestamp
                         ? 'You are clocked in. Clock-in time: ' + attendance.timestamp
@@ -353,6 +363,8 @@
                 );
             }
         } catch (error) {
+            // Never guess: an unavailable status is shown as an error with a
+            // retry action rather than as OUT.
             renderLiveStatus(
                 'Your attendance status is unavailable right now. Please try again.',
                 'error',

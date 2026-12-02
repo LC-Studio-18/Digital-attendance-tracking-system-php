@@ -3,7 +3,11 @@
  *
  * These verify that scanner states become the right UI state, that a scanned
  * code is placed in the form for confirmation, and that the POST hook behaves
- * correctly. Run with: node --test tests
+ * correctly. The later cases cover the two integration points added for Ticket
+ * 11: a stable request_token that is reused on retry, and the live IN/OUT panel
+ * fed by /api/clock-status in both the canonical and legacy response shapes.
+ *
+ * Run with: node --test tests/check-in.test.js
  */
 
 'use strict';
@@ -406,6 +410,8 @@ test('editing the code hides a previous confirmation', async () => {
     assert.equal(harness.elements.confirmationDetail.textContent, '');
 });
 
+// Idempotency: the browser must keep the same request_token across retries of
+// the same action, so a lost response cannot create a second attendance row.
 test('a failed request reuses its request_token on retry and replaces it after success', async () => {
     let attempt = 0;
     const harness = createControllerHarness({
@@ -453,6 +459,7 @@ test('a failed request reuses its request_token on retry and replaces it after s
     assert.equal(third.request_token, 'request-token-2');
 });
 
+// A changed QR value is a different action, so it must not reuse the old key.
 test('editing the QR value after a failure starts a new request_token', async () => {
     const harness = createControllerHarness({
         endpoint: '/api/check-in.php',
@@ -473,6 +480,8 @@ test('editing the QR value after a failure starts a new request_token', async ()
     assert.equal(JSON.parse(harness.fetchCalls[1].init.body).request_token, 'request-token-2');
 });
 
+// Ticket 8 status contract: data.status "IN" is the active clocked-in state and
+// data.timestamp is the server-owned clock-in time.
 test('the live status panel treats canonical data.status IN as clocked in', async () => {
     const harness = createControllerHarness({
         statusEndpoint: '/api/clock-status',
@@ -499,6 +508,8 @@ test('the live status panel treats canonical data.status IN as clocked in', asyn
     assert.match(harness.elements.liveStatus.textContent, /2026-11-26T08:00:00\+02:00/);
 });
 
+// The integrated /api/clock-status route still returns the older dashboard
+// shape, so the controller must read it without breaking the canonical one.
 test('the live status panel also reads the legacy attendance shape', async () => {
     const harness = createControllerHarness({
         statusEndpoint: '/api/clock-status',
