@@ -1,7 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-  session_start();
-}
+require_once __DIR__ . '/../backend/includes/session.php';
+
+startSession();
 
 $loginError = isset($_SESSION['login_error']) ? (string) $_SESSION['login_error'] : '';
 $oldEmail = isset($_SESSION['old_email']) ? (string) $_SESSION['old_email'] : '';
@@ -60,7 +60,6 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
         You're offline. Check your connection and try again.
       </div>
 
-      <!-- Confirm exact POST target path with Lisekho (e.g. ../backend/auth/login.php) -->
       <form id="loginForm" action="./login-submit.php" method="post" novalidate>
         <div class="login-field">
           <label for="email" class="login-label--email">Email address</label>
@@ -118,7 +117,7 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
             <span>Remember me</span>
           </label> 
           <div class="auth-actions">
-          <a href="./forgot-password.php" class="auth-forgot-link">Forgot password?</a>
+          <a href="./pages/auth/forgot-password.php" class="auth-forgot-link">Forgot password?</a>
         </div>
         </div>
 

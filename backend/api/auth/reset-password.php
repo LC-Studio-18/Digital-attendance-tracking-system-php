@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/includes/session.php';
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../../includes/session.php';
+require_once __DIR__ . '/../../config/database.php';
 
 sendNoCacheHeaders();
 header('Referrer-Policy: no-referrer');
@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $failureMessage = 'The reset link is invalid or expired, or the password could not be reset. Request a new link.';
 $redirectToLogin = static function (string $message): void {
     $_SESSION['password_reset_message'] = $message;
-    header('Location: /login.php');
+    header('Location: /frontend/login.php');
     exit;
 };
 

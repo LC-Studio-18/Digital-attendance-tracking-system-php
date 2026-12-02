@@ -1,12 +1,13 @@
 <?php
 
-require_once __DIR__ . '/config/database.php';
-require_once __DIR__ . '/includes/Staff.php';
-require_once __DIR__ . '/includes/LoginController.php';
-require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../includes/Staff.php';
+require_once __DIR__ . '/../../includes/login-controller.php';
+require_once __DIR__ . '/../../includes/session.php';
+require_once __DIR__ . '/../../includes/functions.php';
 
 if($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  header('Location: /login.php');
+  redirectTo('/frontend/login.php');
   exit;
 }
 
@@ -22,9 +23,8 @@ if ($result['success']) {
     'role' => $user['role'],
   ]);
 
-  header('Location: /index.php');
-  exit;
+  redirectTo('/frontend/index.php');
 }
 
 setLoginError($result['error']);
-redirectTo('/login.php');
+redirectTo('/frontend/login.php');

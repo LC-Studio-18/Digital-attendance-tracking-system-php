@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $genericMessage = 'If an active account matches that email address, reset instructions will be sent.';
 $redirectWithGenericMessage = static function () use ($genericMessage): void {
     $_SESSION['password_reset_request_message'] = $genericMessage;
-    header('Location: /forgot-password.php');
+    header('Location: /frontend/pages/auth/forgot-password.php');
     exit;
 };
 
@@ -77,7 +77,7 @@ try {
 
     $token = bin2hex(random_bytes(32));
     $tokenHash = hash('sha256', $token);
-    $resetUrl = $baseUrl . '/reset-password.php#token=' . rawurlencode($token);
+    $resetUrl = $baseUrl . '/frontend/pages/auth/reset-password.php#token=' . rawurlencode($token);
 
     $pdo->beginTransaction();
     $tokenInsert = $pdo->prepare(
