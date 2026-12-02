@@ -5,6 +5,7 @@ $projectRoot = dirname(__DIR__, 2);
 $backendDir  = dirname(__DIR__);
 $configFile  = $backendDir . '/config/config.php';
 $databaseCfg = $backendDir . '/config/database.php';
+$alertHelper = $backendDir . '/includes/alert.php';
 
 if (is_file($configFile)) {
     require_once $configFile;
@@ -110,13 +111,20 @@ function rotateBackups(string $backupDir, int $keepCount = 14): array
     return $deleted;
 }
 
-function failBackup(string $reason, ?string $archivePath = null): int
+function failBackup(string $reason, ?string $archivePath = null, ?string $alertHelperPath = null): int
 {
     if ($archivePath !== null && is_file($archivePath) && filesize($archivePath) === 0) {
         @unlink($archivePath);
     }
 
-    // Hook for S2-28 shared alert function once available (e.g. sendSeriousAlert(...))
+    if ($alertHelperPath !== null && !function_exists('sendSeriousAlert') && is_file($alertHelperPath)) {
+        require_once $alertHelperPath;
+    }
+
+    if (function_exists('sendSeriousAlert')) {
+        @sendSeriousAlert('backup_failed', $reason, 'backend/scripts/backup-db.php', $reason);
+    }
+
     fwrite(STDERR, '[BACKUP FAILED] ' . $reason . PHP_EOL);
     return 1;
 }
@@ -128,19 +136,19 @@ $dbUser = getBackupSetting(['username'], ['DB_USER', 'MYSQL_USER'], 'root', $cre
 $dbPass = getBackupSetting(['password'], ['DB_PASS', 'DB_PASSWORD', 'MYSQL_PASSWORD'], '', $credentials);
 $tzName = getBackupSetting(['timezone'], ['APP_TIMEZONE'], 'Africa/Johannesburg', $credentials);
 
-$backupDir = getBackupSetting([], ['BACKUP_DIR'], $backendDir . '/backups', $credentials);
+$backupDir = getBackupSetting(['backup_dir'], ['BACKUP_DIR'], $backendDir . '/backups', $credentials);
 $keepCount = (int) getBackupSetting([], ['BACKUP_RETENTION_DAYS', 'BACKUP_KEEP_COUNT'], '14', $credentials);
 if ($keepCount < 1) {
     $keepCount = 14;
 }
 
 if (!is_dir($backupDir) && !mkdir($backupDir, 0750, true) && !is_dir($backupDir)) {
-    exit(failBackup('Unable to create backup directory: ' . $backupDir));
+    exit(failBackup('Unable to create backup directory: ' . $backupDir, null, $alertHelper));
 }
 
 $mysqldump = findMysqldumpBinary($credentials);
 if ($mysqldump === null) {
-    exit(failBackup('mysqldump binary not found on system.'));
+    exit(failBackup('mysqldump binary not found on system.', null, $alertHelper));
 }
 
 $tz = new DateTimeZone($tzName !== '' ? $tzName : 'Africa/Johannesburg');
@@ -171,7 +179,7 @@ $descriptors = [
 
 $process = proc_open($dumpCmd, $descriptors, $pipes, $projectRoot, $env);
 if (!is_resource($process)) {
-    exit(failBackup('Failed to start mysqldump process.', $archivePath));
+    exit(failBackup('Failed to start mysqldump process.', $archivePath, $alertHelper));
 }
 
 fclose($pipes[0]);
@@ -182,7 +190,7 @@ if ($gzHandle === false) {
     $stderrOut = stream_get_contents($pipes[2]);
     fclose($pipes[2]);
     proc_close($process);
-    exit(failBackup('Unable to open gzip output file. ' . trim((string) $stderrOut), $archivePath));
+    exit(failBackup('Unable to open gzip output file. ' . trim((string) $stderrOut), $archivePath, $alertHelper));
 }
 
 while (!feof($pipes[1])) {
@@ -203,12 +211,12 @@ fclose($pipes[2]);
 
 $exitCode = proc_close($process);
 if ($exitCode !== 0) {
-    exit(failBackup('mysqldump exited with code ' . $exitCode . ($stderrOutput !== '' ? ': ' . $stderrOutput : ''), $archivePath));
+    exit(failBackup('mysqldump exited with code ' . $exitCode . ($stderrOutput !== '' ? ': ' . $stderrOutput : ''), $archivePath, $alertHelper));
 }
 
 clearstatcache(true, $archivePath);
 if (!is_file($archivePath) || filesize($archivePath) <= 0) {
-    exit(failBackup('Backup file is missing or empty: ' . $archivePath, $archivePath));
+    exit(failBackup('Backup file is missing or empty: ' . $archivePath, $archivePath, $alertHelper));
 }
 
 $deletedFiles = rotateBackups($backupDir, $keepCount);
