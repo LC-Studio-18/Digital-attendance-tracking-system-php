@@ -4,10 +4,10 @@ require_once __DIR__ . '/../backend/includes/session.php';
 startSession();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  header('Location: ./login.php');
-  exit;
+    redirectTo('/login.php');
 }
 
+$backendHandler = __DIR__ . '/../backend/api/auth/login.php';
 $backendHandler = __DIR__ . '/../backend/api/auth/login.php';
 
 if (!file_exists($backendHandler)) {

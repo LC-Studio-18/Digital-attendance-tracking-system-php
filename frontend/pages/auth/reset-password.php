@@ -10,6 +10,7 @@ $token = trim((string)($_GET['token'] ?? ''));
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Create New Password — LC Attends</title>
   <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -246,6 +247,7 @@ $token = trim((string)($_GET['token'] ?? ''));
 
   <main class="recovery-main">
     <img src="../../assets/images/LCLogo.svg" alt="Life Choices" class="recovery-logo">
+    <img src="../../assets/images/LCLogo.svg" alt="Life Choices" class="recovery-logo">
     <p class="recovery-kicker">ACCOUNT RECOVERY</p>
 
     <section class="recovery-card">
@@ -291,6 +293,7 @@ $token = trim((string)($_GET['token'] ?? ''));
         <button type="submit" class="recovery-btn">Save New Password</button>
       </form>
 
+      <a href="../../login.php" class="recovery-back">&larr; Back to Login</a>
       <a href="../../login.php" class="recovery-back">&larr; Back to Login</a>
     </section>
   </main>
