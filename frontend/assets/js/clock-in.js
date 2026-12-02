@@ -287,13 +287,18 @@
   // S2-10A: the shift may have changed in another tab or device while this page
   // was in the background. Lock the button and re-fetch before enabling it.
   async function resyncStatus() {
-    if (state.busy || state.syncing || state.view !== "ready") {
+    if (state.busy || state.syncing || !["ready", "clockedIn"].includes(state.view)) {
       return;
     }
     state.syncing = true;
     render();
     try {
-      await loadStatus(); // switches to the clocked-in screen if a shift is open
+      // loadStatus() switches to the clocked-in screen if a shift is open.
+      if (!(await loadStatus()) && state.view === "clockedIn") {
+        // Clocked out elsewhere: the success screen is out of date.
+        state.view = "ready";
+        state.notice = "";
+      }
     } catch {
       // Keep the current screen. The server still rejects duplicates.
     } finally {

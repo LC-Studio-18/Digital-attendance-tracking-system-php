@@ -206,6 +206,8 @@
         // No open shift (409). The page never offers clock-out in that case,
         // so after the pop-up is closed, go back to clock-in.
         state.redirectOnClose = CLOCK_IN_PAGE;
+        // S2-10A: show the message briefly, then sync without waiting for Close.
+        setTimeout(() => window.location.replace(CLOCK_IN_PAGE), 3000);
         throw fail(
           "You have no active clock-in session. You may already be clocked out.",
           error.code,
@@ -306,16 +308,20 @@
       render();
     }
   });
-  async function resyncStatus() {
-    if (state.busy || state.syncing || state.view !== "ready") {
+    async function resyncStatus() {
+    if (state.busy || state.syncing || !["ready", "clockedOut"].includes(state.view)) {
       return;
     }
     state.syncing = true;
     render();
     try {
-      if ((await loadStatus()) === "OUT") {
+      const status = await loadStatus();
+      if (state.view === "ready" && status === "OUT") {
         // Clocked out elsewhere: nothing left to clock out of.
         window.location.replace(CLOCK_IN_PAGE);
+      } else if (state.view === "clockedOut" && status === "IN") {
+        // Clocked in again elsewhere: the success screen is out of date.
+        state.view = "ready";
       }
     } catch {
       // Keep the current screen. The server still rejects duplicates.

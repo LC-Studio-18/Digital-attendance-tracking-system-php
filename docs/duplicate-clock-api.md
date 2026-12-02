@@ -1,8 +1,6 @@
 # Duplicate clock-in / clock-out contract (S2-10B)
 
-Endpoints: `POST /api/clock-in`, `POST /api/clock-out`
-(routes are wired by S2-08B / S2-09B).
-[Confirm the clock-in route path with S2-08B, then delete this note.]
+Endpoints (in `frontend/`): `POST clock-in-submit.php`, `POST clock-out-submit.php`
 
 Request body: `{ "request_token": "<unique string, max 64 chars>" }`
 Generate a new token for every user action, and reuse the same token only when
@@ -29,6 +27,8 @@ retrying that same action. All times are SAST (Africa/Johannesburg).
 | 400  | `INVALID_REQUEST_TOKEN`  | both      | Missing or invalid request_token                     |
 | 403  | `TOKEN_USER_MISMATCH`    | both      | Token belongs to another user                        |
 | 405  | `METHOD_NOT_ALLOWED`     | both      | Request was not a POST                               |
+| 500  | `REQUEST_FAILED`         | clock-in  | The record could not be saved                        |
+| 500  | `INTERNAL_SERVER_ERROR`  | both      | Unexpected server error                              |
 
 ## Guarantees
 
