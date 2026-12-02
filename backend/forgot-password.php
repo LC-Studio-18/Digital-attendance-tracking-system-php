@@ -26,7 +26,7 @@ if (!is_string($email) || !filter_var(trim($email), FILTER_VALIDATE_EMAIL)) {
 }
 $email = trim($email);
 
-$credentialsPath = dirname(__DIR__) . '/config/credentials.php';
+$credentialsPath = __DIR__ . '/config/credentials.php';
 $autoloadPath = dirname(__DIR__) . '/vendor/autoload.php';
 if (!is_file($credentialsPath) || !is_file($autoloadPath)) {
     error_log('Password reset email is not configured.');

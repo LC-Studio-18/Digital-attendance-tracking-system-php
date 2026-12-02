@@ -39,7 +39,7 @@ if ($passwordLength < 8 || strlen($newPassword) > 1024 || $newPassword !== $conf
 }
 
 $pdo = null;
-if (!is_file(dirname(__DIR__) . '/config/credentials.php')) {
+if (!is_file(__DIR__ . '/../../config/credentials.php')) {
     error_log('Password reset could not be completed.');
     $redirectToLogin($failureMessage);
 }
