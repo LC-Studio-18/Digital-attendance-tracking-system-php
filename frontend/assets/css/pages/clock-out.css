@@ -1,0 +1,10 @@
+ /* S2-09A clock-out screens. Only what clock-in.css does not already cover. */
+
+ /* Success card is teal in the clock-out Figma (clock-in's is lime). */
+ .success-panel { background: #2f6b75; color: #ffffff; }
+ .success-panel .lc-status--success { color: #ffffff; }
+ .success-tick { background: var(--color-lime); color: #ffffff; }
+
+ .shift-duration { margin-top: 8px; }
+
+ .hero-farewell { font-size: 20px; font-weight: 700; letter-spacing: 0.05em; }
