@@ -339,7 +339,8 @@ try {
             && countRowsForToken($pdo, $newToken) === 1,
         'code=' . ($replayResult['code'] ?? 'none') . ', rows=' . countRowsForToken($pdo, $newToken)
     );
-
+    // S2-10B allows only one open session, so close the one from the earlier tests.
+    $pdo->exec('UPDATE attendance SET clock_out = clock_in WHERE staff_id = ' . $staffOneId . ' AND clock_out IS NULL');
     // 3. Five overlapping requests with the same token create only one record.
     $raceToken = uniqueToken('RACE');
     $raceRuns = runFiveConcurrentRequests($staffOneId, $raceToken, $clockIn);
@@ -377,6 +378,8 @@ try {
         'ok=' . count($raceRuns) . '/5, replays=' . $replayCount
             . ', distinct_ids=' . $distinctRecordIds . ', rows=' . countRowsForToken($pdo, $raceToken)
     );
+    // Close the session opened by test 3.
+    $pdo->exec('UPDATE attendance SET clock_out = clock_in WHERE staff_id = ' . $staffOneId . ' AND clock_out IS NULL');
 
     // 4. A token owned by one staff member cannot be reused by another.
     $otherUserToken = uniqueToken('USER');
