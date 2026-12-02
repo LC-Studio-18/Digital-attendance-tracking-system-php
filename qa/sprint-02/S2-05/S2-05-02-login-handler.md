@@ -14,7 +14,7 @@
 ## Acceptance Criteria
 - [x] Handler accepts the agreed POST fields and method.
 - [x] Missing or malformed values are handled without an authenticated session.
-- [ ] Valid and invalid credentials follow the defined login flow.
+- [x] Valid and invalid credentials follow the defined login flow.
 
 ## Test Cases
 
