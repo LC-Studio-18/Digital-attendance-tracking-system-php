@@ -7,8 +7,9 @@ function getDatabaseConnection(): PDO
     $credentials = require __DIR__ . '/../../config/credentials.php';
 
     $dsn = sprintf(
-        'mysql:host=%s;dbname=%s;charset=utf8mb4',
+        'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4',
         $credentials['host'],
+        (int)($credentials['port'] ?? 3306),
         $credentials['database']
     );
 
