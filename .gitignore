@@ -12,7 +12,6 @@ vendor/
 
 # Logs
 storage/logs/*
-!storage/logs/.gitkeep
 
 # System files
 .DS_Store

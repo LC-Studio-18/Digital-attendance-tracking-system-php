@@ -6,7 +6,6 @@ Requires PHP 8+. From this folder:
     php -S localhost:8000
 
 - Clock screen: http://localhost:8000/index.php (badge shows "Status unavailable" until `config.php` has the real S2-12B URL)
-- Test page (temporary stub): http://localhost:8000/dev/harness.php
 
 ## Files
 | File | Purpose |
@@ -18,7 +17,6 @@ Requires PHP 8+. From this folder:
 | `assets/js/status-badge.js` | Rendering, screen-reader announcements, S2-13A hook points |
 | `assets/img/lc-favicon.png` | LC logo (page favicon + header mark) |
 | `config.php` | `status_endpoint` (set once S2-12B is agreed) |
-| `dev/stub.php`, `dev/harness.php` | TEMPORARY test tools. Do not commit or deploy. |
 
 ## Use on another page (dashboard, S2-23, S2-16B)
     <?php require 'partials/status-badge.php'; ?>
@@ -53,7 +51,7 @@ Do not call it when the action fails; the badge then stays as it is.
 ## Test results (do not tick Jira subtasks from this table until you have re-run these yourself)
 Browser checks were run in headless Chromium against a static copy of the markup, with the status
 responses intercepted by the test script. PHP is not installed in the build environment, so the
-PHP files, the stub and the harness have NOT been run.
+PHP files have NOT been run.
 
 | Test | Result |
 |---|---|
@@ -69,6 +67,6 @@ PHP files, the stub and the harness have NOT been run.
 | Greyscale: all four states distinguishable | Pass on screenshots (text + icon + border differ) |
 | Contrast ratios | Calculated above |
 | Screen reader announcements | Live-region text checked only. Needs a real screen reader (NVDA/VoiceOver) |
-| PHP partial, stub, harness, index.php | Not run |
+| PHP partial and index.php | Not run |
 | Real S2-12B endpoint | Not run (blocked) |
 | Xneelo test URL | Not run |
