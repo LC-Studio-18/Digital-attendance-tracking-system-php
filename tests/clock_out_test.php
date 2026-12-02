@@ -29,8 +29,7 @@ $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH
 
 $pdo = new PDO("mysql:host=$dbHost;port=$dbPort;charset=utf8mb4", $dbUser, $dbPass, $options);
 $pdo->exec('DROP DATABASE IF EXISTS attendance_test');
-foreach (['schema.sql', 's2-09b_add_duration_seconds.sql', 's2-09b_add_clock_out_request_token.sql'] as $file) {
-    $pdo->exec(str_replace('attendance_db', 'attendance_test', file_get_contents(__DIR__ . '/../database/' . $file)));
+foreach (['schema.sql', 's2-09b_add_duration_seconds.sql', 's2-09b_add_clock_out_request_token.sql', 's2-10b_one_open_session_per_user.sql'] as $file) {    $pdo->exec(str_replace('attendance_db', 'attendance_test', file_get_contents(__DIR__ . '/../database/' . $file)));
 }
 // exec() on several statements leaves results pending; reconnect before querying.
 $pdo = new PDO("mysql:host=$dbHost;port=$dbPort;dbname=attendance_test;charset=utf8mb4", $dbUser, $dbPass, $options);
