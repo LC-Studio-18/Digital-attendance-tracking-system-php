@@ -1,0 +1,69 @@
+/**
+ * S2-18b: Export Attendance Feedback styles
+ * Expects: <div id="export-feedback" class="export-feedback" hidden></div>
+ *
+ * Palette matches the Export CSV button (lime with dark text).
+ * Replace the hex values below with the exact brand colours.
+ */
+
+:root {
+    --export-ink: #000000;         /* button text colour (from design) */
+    --export-lime: #b2e823;        /* button background colour (from design) */
+    --export-lime-tint: #f3fbd6;   /* light lime for the loading box */
+    --export-lime-border: #9fd11a; /* slightly deeper lime for the border */
+    --export-neutral-bg: #f1f3f7;
+    --export-neutral-border: #d3d8e2;
+}
+
+.export-feedback {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 0.75rem 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--export-ink);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere; /* keeps long text inside the box at 360px */
+}
+
+/* Needed because display:flex above would otherwise override [hidden]. */
+.export-feedback[hidden] {
+    display: none;
+}
+
+.export-feedback.loading {
+    background: var(--export-lime-tint);
+    border-color: var(--export-lime-border);
+}
+
+.export-feedback.empty {
+    background: var(--export-neutral-bg);
+    border-color: var(--export-neutral-border);
+}
+
+/* Spinner shown with the loading message (dark so it reads on pale lime) */
+.export-feedback.loading::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--export-ink);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: export-feedback-spin 0.8s linear infinite;
+}
+
+@keyframes export-feedback-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .export-feedback.loading::before {
+        animation-duration: 2.4s;
+    }
+}
