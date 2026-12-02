@@ -4,6 +4,7 @@
   const element = (id) => document.getElementById(id);
   const root = element("attendanceHistory");
   const useDummy = root.dataset.mode === "dummy";
+  // Keep each results page small and easy to read.
   const perPage = 25;
   const urlFields = { employee: "search", date_from: "from", date_to: "to" };
   const demoFields = ["department", "status", "in", "out"];
@@ -23,6 +24,7 @@
   let activeRequest;
   let state;
 
+  // Add text safely so names cannot become HTML code.
   function valueNode(tag, value, className) {
     const node = document.createElement(tag);
     node.textContent = value;
@@ -37,6 +39,7 @@
     return node;
   }
 
+  // Restore the filters and page number from the URL.
   function readState() {
     const params = new URLSearchParams(location.search);
     const page = Number(params.get("page"));
@@ -52,6 +55,7 @@
     };
   }
 
+  // Use the filter names expected by the history API.
   function queryFor(filters) {
     const query = new URLSearchParams();
     Object.keys(urlFields).forEach((key) => {
@@ -61,6 +65,7 @@
     return query;
   }
 
+  // Save the current filters so the page can be shared or revisited.
   function updateUrl(replace = false) {
     const query = queryFor(state).toString();
     const url = location.pathname + (query ? "?" + query : "") + location.hash;
@@ -69,6 +74,7 @@
     );
   }
 
+  // Update the controls to match the saved filters.
   function restoreControls() {
     for (const [field, id] of Object.entries(urlFields)) element(id).value = state[field];
     for (const id of demoFields) element(id).value = state.demo[id];
@@ -83,6 +89,7 @@
     }
   }
 
+  // Apply a change and load the matching records.
   function go(next, focusResults = false) {
     const previous = JSON.stringify(state);
     state = { ...state, ...next };
@@ -91,6 +98,7 @@
     load(focusResults);
   }
 
+  // Check that a date is real and uses the expected format.
   function validDate(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     const date = new Date(value + "T00:00:00Z");
@@ -103,6 +111,7 @@
     return match && validDate(match[1]) ? { date: match[1], time: match[2] } : null;
   }
 
+  // Turn one backend record into the fields this page displays.
   function adaptRecord(raw) {
     const clockIn = timestamp(raw?.clock_in);
     const clockOut = timestamp(raw?.clock_out);
@@ -125,6 +134,7 @@
     };
   }
 
+  // Check the response before displaying its records and page counts.
   function adaptResponse(payload) {
     // The nested envelope is optional and must carry the same documented record contract.
     const envelope = Array.isArray(payload?.records) ? payload : payload?.data;
@@ -154,6 +164,7 @@
     };
   }
 
+  // Filter all sample records before selecting a page.
   function filterDummy(data, filters) {
     const search = filters.employee.toLowerCase();
     const { department, status, in: clockIn, out: clockOut } = filters.demo;
@@ -185,6 +196,7 @@
     }
   }
 
+  // Load sample data or request the approved history API.
   async function fetchData(filters, signal) {
     if (useDummy && fixture) return filterDummy(fixture, filters);
 
@@ -228,6 +240,7 @@
     return data;
   }
 
+  // Use the shared status component when available, with a local fallback.
   function showState(kind, message = "", retry = false) {
     const shared = element("sharedHistoryState");
     const useShared = typeof window.StatusStates?.renderState === "function" &&
@@ -251,6 +264,7 @@
     element("retryHistory").hidden = useShared || !retry;
   }
 
+  // Show extra details only when the data provides them.
   function renderOptional(data) {
     for (const [id, field] of [["cOnsite", "onsite"], ["cAll", "all_staff"], ["cOffsite", "offsite"]]) {
       element(id).textContent = data?.summary?.[field] ?? "—";
@@ -277,6 +291,7 @@
     }
   }
 
+  // Build a safe table row and pass the record details to Edit Time.
   function renderRow(record) {
     const row = document.createElement("tr");
     row.className = "rec";
@@ -323,6 +338,7 @@
     return row;
   }
 
+  // Show the total and controls for moving between result pages.
   function renderPages(page) {
     const current = page.current_page;
     const last = page.total_pages;
@@ -356,6 +372,7 @@
     list.append(next);
   }
 
+  // Cancel older requests so their results cannot replace newer ones.
   async function load(focusResults = false) {
     activeRequest?.abort();
     const request = new AbortController();
@@ -414,6 +431,7 @@
     return date.toISOString().slice(0, 10);
   }
 
+  // Choose the start and end of the date range.
   function selectDate(date) {
     const from = element("from");
     const to = element("to");
@@ -430,6 +448,7 @@
     renderCalendar(date);
   }
 
+  // Draw the calendar and highlight the selected dates.
   function renderCalendar(focusDate = "") {
     const year = calendarDate.getUTCFullYear();
     const month = calendarDate.getUTCMonth();
@@ -478,6 +497,7 @@
     renderCalendar();
   }
 
+  // Fill the date range from a shortcut such as last week.
   function setPreset(trigger) {
     const end = new Date(todayLabel.format(new Date()) + "T00:00:00Z");
     const start = new Date(end);
@@ -498,6 +518,7 @@
     renderCalendar();
   }
 
+  // Reset the filters and return to the first page.
   function clearFilters() {
     showRange(false);
     go({ employee: "", date_from: "", date_to: "", page: 1,
@@ -589,6 +610,7 @@
   });
 
   window.EditTime = window.EditTime || {};
+  // Let the corrections team update the matching row after a successful edit.
   window.EditTime.updateAttendanceRow = function (recordId, clockIn, clockOut) {
     const record = currentRecords.find((item) => item.id === String(recordId));
     const currentRow = [...rows.children].find((row) => row.dataset.recordId === String(recordId));
