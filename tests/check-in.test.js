@@ -1,6 +1,8 @@
 /**
  * Component tests for frontend/assets/js/check-in.js.
  *
+ * Ticket: S2-11A | Team: frontend6 | Task: 5 (unit/component tests)
+ *
  * These verify that scanner states become the right UI state, that a scanned
  * code is placed in the form for confirmation, and that the POST hook behaves
  * correctly. The later cases cover the two integration points added for Ticket

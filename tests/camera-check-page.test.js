@@ -1,6 +1,8 @@
 /**
  * Guards the manual mobile camera QA page.
  *
+ * Ticket: S2-11A | Team: frontend6 | Task: 5 (mobile camera checks)
+ *
  * The real camera path cannot run in Node, but the page that testers use must
  * keep loading the production scanner and expose the controls the mobile
  * checklist depends on. This test fails if that wiring is accidentally removed.

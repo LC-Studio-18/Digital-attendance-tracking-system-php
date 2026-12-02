@@ -1,6 +1,8 @@
 /**
  * Unit tests for frontend/assets/js/qr-scanner.js.
  *
+ * Ticket: S2-11A | Team: frontend6 | Task: 5 (unit/component tests)
+ *
  * These verify the camera lifecycle, permission/unsupported fallbacks, frame
  * detection and duplicate suppression without needing a real camera. Run with:
  *   node --test tests

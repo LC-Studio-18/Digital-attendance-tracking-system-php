@@ -1,5 +1,7 @@
 /**
- * Controller for camera-check.html (Task 3 manual mobile QA page).
+ * Controller for camera-check.html (S2-11A Task 5 manual mobile QA page).
+ *
+ * Ticket: S2-11A | Team: frontend6 | Feature: s2-11a-frontend6-feature/qr-check-in
  *
  * What it does:
  *  - reports the browser/camera environment so failures are easy to diagnose,

@@ -1,5 +1,9 @@
 # QR check-in mobile camera test
 
+**Ticket:** S2-11A
+**Team:** frontend6
+**Feature branch:** `s2-11a-frontend6-feature/qr-check-in`
+**Task:** 5 — unit/component tests and physical mobile camera checks.
 **Owner:** QR check-in (Ticket 11).
 **Purpose:** Verify the real camera path on a phone, because desktop browsers
 and the Node scanner tests cannot reproduce mobile permission prompts, the rear
@@ -25,7 +29,7 @@ preview, and produces a copyable result report. It never submits a check-in.
 
 ## 2. Camera page checklist
 
-Open `/frontend/tests/camera-check.html` on the phone and record Pass/Fail for
+Open `/tests/camera-check.html` on the phone and record Pass/Fail for
 each row in the page's **Record your result** panel.
 
 | Check | Steps | Expected |
@@ -41,7 +45,7 @@ Use **Copy report** and attach the result to the ticket.
 
 ## 3. Full check-in page checklist
 
-Open `/frontend/check-in.php` on the same phone.
+Open `/check-in.php` on the same phone.
 
 | Check | Steps | Expected |
 |---|---|---|

@@ -1,4 +1,9 @@
-# QR check-in tests (Task 3)
+# QR check-in tests (S2-11A · frontend6 · Task 5)
+
+**Ticket:** S2-11A
+**Team:** frontend6
+**Feature branch:** `s2-11a-frontend6-feature/qr-check-in`
+**Task:** 5 — write unit/component tests and test camera behaviour on a mobile device.
 
 This folder contains the tests for the QR check-in scanner work. Everything here is
 new and only exercises the QR check-in files; no other contributor's code is touched.

@@ -1,6 +1,8 @@
 /**
  * Minimal browser test doubles for the QR check-in browser scripts.
  *
+ * Ticket: S2-11A | Team: frontend6 | Task: 5 (test support)
+ *
  * Why this exists: qr-scanner.js and check-in.js are plain browser scripts with
  * no framework or bundler. Instead of adding a heavyweight dependency (jsdom),
  * this file runs them in Node's `vm` with small stubs for the browser APIs they
