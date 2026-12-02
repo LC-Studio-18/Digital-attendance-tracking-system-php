@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../../includes/functions.php';
+
+requireAdmin();
+
+http_response_code(501);
+header('Content-Type: application/json; charset=utf-8');
+
+echo json_encode([
+    'error' => 'Not implemented',
+    'message' => 'Staff deactivation is not available yet.'
+]);

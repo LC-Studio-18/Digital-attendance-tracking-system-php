@@ -1,0 +1,357 @@
+/* QR check-in screen styles.
+ *
+ * What this file is: the visual layer for check-in.php only. Every selector is
+ * scoped under .qr-checkin-page, and every class/ID uses the unique
+ * `qr-checkin-` prefix (for example qr-checkin-button--primary), so it cannot
+ * override or be overridden by styles from other contributors.
+ *
+ * Sections below: design tokens, page/container, header, scanner card, camera
+ * viewport, buttons, manual entry form, footer, and responsive/a11y rules.
+ */
+
+/* Design tokens: colours and the page's base typography live in one place so
+   the rest of the file only references variables. */
+.qr-checkin-page {
+    --qr-checkin-bg: #f1f5f9;
+    --qr-checkin-surface: #ffffff;
+    --qr-checkin-ink: #0f172a;
+    --qr-checkin-muted: #475569;
+    --qr-checkin-border: #cbd5e1;
+    --qr-checkin-accent: #1d4ed8;
+    --qr-checkin-accent-dark: #1e40af;
+    --qr-checkin-success: #15803d;
+    --qr-checkin-error: #b91c1c;
+    --qr-checkin-viewport: #0f172a;
+
+    box-sizing: border-box;
+    min-height: 100vh;
+    margin: 0;
+    padding: clamp(1rem, 4vw, 3rem) 1rem;
+    background: var(--qr-checkin-bg);
+    color: var(--qr-checkin-ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+}
+
+/* Border-box sizing for every descendant makes widths/padding predictable. */
+.qr-checkin-page *,
+.qr-checkin-page *::before,
+.qr-checkin-page *::after {
+    box-sizing: inherit;
+}
+
+/* JavaScript toggles the `hidden` attribute on panels and buttons; this rule
+   guarantees they really disappear even if another stylesheet sets display. */
+.qr-checkin-page [hidden] {
+    display: none !important;
+}
+
+/* Layout: a centred, single-column shell keeps the screen usable on phones. */
+.qr-checkin-shell {
+    width: min(100%, 34rem);
+    margin: 0 auto;
+}
+
+/* Screen introduction. */
+.qr-checkin-header {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.qr-checkin-header__eyebrow {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    color: var(--qr-checkin-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.qr-checkin-header__title {
+    margin: 0;
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    line-height: 1.2;
+}
+
+.qr-checkin-header__subtitle {
+    margin: 0.5rem 0 0;
+    color: var(--qr-checkin-muted);
+}
+
+/* Scanner card: the raised white surface that holds all check-in controls. */
+.qr-checkin-card {
+    padding: clamp(1rem, 4vw, 1.75rem);
+    border: 1px solid var(--qr-checkin-border);
+    border-radius: 1rem;
+    background: var(--qr-checkin-surface);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.qr-checkin-card__title {
+    margin: 0 0 1rem;
+    font-size: 1.125rem;
+}
+
+/* Status banner: check-in.js sets data-state (pending, scanning, success,
+   error) and the coloured left border communicates the state at a glance. */
+.qr-checkin-status {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--qr-checkin-border);
+    border-left: 4px solid var(--qr-checkin-accent);
+    border-radius: 0.5rem;
+    background: #f8fafc;
+    color: var(--qr-checkin-ink);
+    font-size: 0.9375rem;
+}
+
+.qr-checkin-status[data-state="scanning"],
+.qr-checkin-status[data-state="success"] {
+    border-left-color: var(--qr-checkin-success);
+}
+
+.qr-checkin-status[data-state="error"] {
+    border-left-color: var(--qr-checkin-error);
+    color: var(--qr-checkin-error);
+}
+
+/* Camera viewport: a fixed aspect ratio reserves space before the stream
+   starts, so the page does not jump when the video appears. */
+.qr-checkin-scanner-frame {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.75rem;
+    background: var(--qr-checkin-viewport);
+}
+
+/* object-fit: cover fills the frame without stretching the camera image. */
+.qr-checkin-scanner-frame__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Decorative aiming guide drawn above the video; pointer-events: none keeps
+   all clicks available to the controls below it. */
+.qr-checkin-scanner-frame__overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* Each corner shows only two borders, forming an L-shaped bracket. */
+.qr-checkin-scanner-frame__corner {
+    position: absolute;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 3px solid #ffffff;
+    opacity: 0.9;
+}
+
+.qr-checkin-scanner-frame__corner--top-left {
+    top: 1rem;
+    left: 1rem;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: 0.5rem;
+}
+
+.qr-checkin-scanner-frame__corner--top-right {
+    top: 1rem;
+    right: 1rem;
+    border-left: 0;
+    border-bottom: 0;
+    border-top-right-radius: 0.5rem;
+}
+
+.qr-checkin-scanner-frame__corner--bottom-left {
+    bottom: 1rem;
+    left: 1rem;
+    border-right: 0;
+    border-top: 0;
+    border-bottom-left-radius: 0.5rem;
+}
+
+.qr-checkin-scanner-frame__corner--bottom-right {
+    bottom: 1rem;
+    right: 1rem;
+    border-left: 0;
+    border-top: 0;
+    border-bottom-right-radius: 0.5rem;
+}
+
+/* Placeholder text sits over the dark viewport until the camera is running. */
+.qr-checkin-scanner-frame__placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 1rem;
+    color: #cbd5e1;
+    font-size: 0.9375rem;
+    text-align: center;
+}
+
+/* Controls wrap on narrow screens; check-in.js hides the ones not in use. */
+.qr-checkin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+/* Shared button base plus three variants: filled, outlined, and text link.
+   The `qr-checkin-button` prefix keeps these out of global button styles. */
+.qr-checkin-button {
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Visible keyboard focus is required for accessible controls. */
+.qr-checkin-button:focus-visible {
+    outline: 3px solid var(--qr-checkin-accent);
+    outline-offset: 2px;
+}
+
+.qr-checkin-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.qr-checkin-button--primary {
+    background: var(--qr-checkin-accent);
+    color: #ffffff;
+}
+
+.qr-checkin-button--primary:hover:not(:disabled) {
+    background: var(--qr-checkin-accent-dark);
+}
+
+.qr-checkin-button--secondary {
+    border-color: var(--qr-checkin-border);
+    background: var(--qr-checkin-surface);
+    color: var(--qr-checkin-ink);
+}
+
+.qr-checkin-button--secondary:hover:not(:disabled) {
+    background: var(--qr-checkin-bg);
+}
+
+.qr-checkin-button--link {
+    padding-inline: 0.25rem;
+    background: transparent;
+    color: var(--qr-checkin-accent);
+    text-decoration: underline;
+}
+
+/* Manual entry fallback: separated from the scanner by a rule. JavaScript
+   toggles the `hidden` attribute on the whole section. */
+.qr-checkin-manual-entry {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--qr-checkin-border);
+}
+
+.qr-checkin-manual-entry__title {
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* Holds the reason the fallback appeared (e.g. camera permission denied). */
+.qr-checkin-manual-entry__hint {
+    margin: 0.5rem 0 1rem;
+    color: var(--qr-checkin-muted);
+    font-size: 0.9375rem;
+}
+
+/* Form: a labelled text input and confirm button. */
+.qr-checkin-form__label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.qr-checkin-form__input {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    margin-bottom: 0.875rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--qr-checkin-border);
+    border-radius: 0.5rem;
+    background: var(--qr-checkin-surface);
+    color: var(--qr-checkin-ink);
+    font: inherit;
+}
+
+.qr-checkin-form__input:focus-visible {
+    outline: 3px solid var(--qr-checkin-accent);
+    outline-offset: 1px;
+}
+
+/* Submission feedback colour follows the data-state set by check-in.js. */
+.qr-checkin-result {
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: #f8fafc;
+    color: var(--qr-checkin-ink);
+    font-size: 0.9375rem;
+}
+
+.qr-checkin-result[data-state="error"] {
+    background: #fef2f2;
+    color: var(--qr-checkin-error);
+}
+
+.qr-checkin-result[data-state="success"] {
+    background: #f0fdf4;
+    color: var(--qr-checkin-success);
+}
+
+/* Footer reassurance that manual entry is always available. */
+.qr-checkin-footer {
+    margin-top: 1rem;
+    color: var(--qr-checkin-muted);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.qr-checkin-footer p {
+    margin: 0;
+}
+
+/* Narrow screens: stack controls and keep the manual link left-aligned. */
+@media (max-width: 30rem) {
+    .qr-checkin-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .qr-checkin-button--link {
+        align-self: flex-start;
+    }
+}
+
+/* Accessibility: respect users who ask their OS to reduce motion. There is no
+   essential animation on this screen, so this is a safety net for future ones. */
+@media (prefers-reduced-motion: reduce) {
+    .qr-checkin-page *,
+    .qr-checkin-page *::before,
+    .qr-checkin-page *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
