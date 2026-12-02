@@ -71,6 +71,20 @@ $model = new AttendanceModel($pdo);
 $activeSession = $model->getActiveSession($staffId);
 
 if ($activeSession !== null) {
+     // The open session may come from a simultaneous copy of THIS request
+    // that saved after our first token check, so check the token again.
+    $again = $idempotency->inspectToken($staffId, $requestToken);
+
+    if ($again['status'] === 'replay') {
+        sendIdempotencyResponse([
+            'ok' => true,
+            'replayed' => true,
+            'record' => $again['record'],
+            'code' => 'CLOCK_ALREADY_RECORDED',
+            'message' => 'Attendance already recorded for this request.'
+        ]);
+    }
+
     sendJsonError(
         409,
         'You already have an active clock-in session.',
