@@ -34,22 +34,7 @@ final class AttendanceModel
         }
 
         $clockIn = $now->format('Y-m-d H:i:s');
-                try {
-            $insert = $this->pdo->prepare(
-                'INSERT INTO attendance (staff_id, clock_in)
-                 VALUES (:staff_id, :clock_in)'
-            );
-            $insert->execute([
-                'staff_id' => $staffId,
-                'clock_in' => $clockIn,
-            ]);
-        } catch (PDOException $e) {
-            // 1062: the one-open-session index rejected a simultaneous clock-in.
-            if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-                return null;   // same meaning as "already clocked in"
-            }
-            throw $e;
-        }
+        
 
         $insert = $this->pdo->prepare(
             'INSERT INTO attendance (staff_id, clock_in)
