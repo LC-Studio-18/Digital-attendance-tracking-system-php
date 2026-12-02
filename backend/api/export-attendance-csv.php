@@ -105,6 +105,7 @@ try {
     // Send the CSV download headers.
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="attendance.csv"');
+    echo "\xEF\xBB\xBF";
 
     $output = fopen('php://output', 'w');
 
