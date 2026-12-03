@@ -1,0 +1,50 @@
+# QA Report: S2-11A & S2-11B (QR Code Check-In) — Team 6
+
+- **Project:** `Digital-attendance-tracking-system-php`)
+- **QA Branch:** `QA6`
+- **Tested Branch & Commit:** `team6` (`57c4e91` — merged `origin/backend6-qr-checkin` at `3ec90c1` and `origin/frontend6-components` at `57c4e91`)
+- **Test Environment:** Windows, Git Bash, PHP CLI, PHP built-in server (`127.0.0.1:8000` with `frontend/` document root), MySQL (`127.0.0.1:3307`, database `attendance_db`), Chrome DevTools
+- **Related Tickets:** `S2-08` (clock-in / active shift state), `S2-10` (duplicate prevention), `S2-13A` & `S2-13B` (loading/error/retry & idempotency), `S2-27` & `S2-28` (deferred until team tickets are verified on `team6`), `S2-31` (defect tracking)
+- **Overall Verdict:** **Conditional / Partial Pass — Fixes & Integration Follow-Up Required**
+
+---
+
+## 1. Automated & Code-Level Checks
+
+| Check / Suite | Scope | Result | Notes |
+|---|---|---|---|
+| `002_qr_clock_in.sql` migration | MySQL (`127.0.0.1:3307`) | **Pass** | Applied cleanly to `attendance_db` in `local-test/app` |
+| `tests/test_connection.php` | DB connection, timezones, schema & FKs | **Pass (12/12)** | `Africa/Johannesburg` / `+02:00`, `staff`, `attendance`, `audit_logs`, and foreign keys verified |
+| `tests/test_idempotency.php` | `S2-13B` `request_token` lifecycle | **Pass (9/9)** | Single insert, replay, 5x rapid same-token requests, user mismatch, invalid/missing token rejection, cleanup |
+| `backend/tests/qr-token-service-test.php` | `S2-11B` token generation & validation | **Pass (6/6)** | 64-char hex token, `/clock-in?qrToken=...` URL, active/expired/inactive/malformed checks |
+| `backend/tests/qr-clock-in-service-test.php` | `S2-11B` service logic & HTTP mapping | **Pass (11/11)** | `401`, `400`, `403`, `200` replay, `409` duplicate active shift, `500` binding failure, `201` create |
+| `backend/tests/qr-clock-in-endpoint-test.php` | `S2-11B` endpoint flow | **Pass (6/6)** | Unauthenticated `401`, missing `request_token` `400`, invalid token `400`, duplicate `409`, replay `200`, create `201` |
+| `node --test tests/*.test.js` | `S2-11A` & `S2-13A` frontend unit/component tests | **Pass (46/46)** | Scanner/camera lifecycle, URL `qrToken` extraction, error code mapping, retry token reuse |
+| Dependency & file wiring grep | `backend/` & `frontend/` | **Pass** | `qr-clock-in.php`, `IdempotencyService.php`, `sendIdempotencyResponse()`, `check-in.php`, `check-in.js`, `status-states.js` present |
+
+---
+
+## 2. Live Browser & Integration Observations
+
+- **Document root routing:** Serving directly from repo root caused `404`s on `/assets/*` CSS/JS files; serving with `frontend/` as document root and routing `/api/qr-clock-in` loaded the stylesheets and scripts.
+- **Missing `/api/clock-status` endpoint:** Page load and clicking **Try again** on the live attendance status card triggered `404 (Not Found)` on `/api/clock-status` (`S2-12B`), displaying the retryable unavailable card (`"Your attendance status is unavailable right now. Please try again."`).
+- **Manual QR token submission & error fallback:** Entering `test-qr-token-123` and clicking **Confirm check-in** displayed `"We couldn't clock you in right now. Please try again later."` with a **Try again** button and no raw PHP stack traces or console errors on the submit action.
+- **S2-13A / S2-13B end-to-end status:** Present in codebase and passing isolated unit/idempotency tests, but **not yet connected end-to-end** in live browser testing (full live `201` clock-in -> `409` duplicate block -> `200` idempotent replay cycle against MySQL remains to be verified end-to-end).
+- **S2-27 & S2-28 status:** Not started / deferred until core team tickets are verified on `team6`.
+
+---
+
+## 3. UI / Wireframe Findings (To Log in `S2-31`)
+
+1. **Missing Top Header & Navigation:** The **LC Attends** header bar (back arrow, logo, `Scan` indicator) and **Back to Dashboard** / **Back to Home** navigation controls are absent (`frontend/includes/header.php` and `navigation.php` not present in `team6`).
+2. **Visual & Copy Mismatch vs. Figma Wireframe:** Current page styling, button palette (missing lime-green primary / slate-teal secondary styling), headings (`"Check in with your QR code"` vs. `"Scan QR Code"`), `"Ready to scan?"` checklist card, and structured `"Scan unsuccessful"` error state (`"Before you try again"` tips + admin contact note) diverge from the Figma wireframe.
+3. **Missing `/api/clock-status` (`404`):** Live attendance status fails with `404` on load and retry in standalone `team6` testing.
+4. **End-to-End `S2-13A`/`S2-13B` Live Flow Unverified:** Live browser end-to-end verification of `S2-13A`/`S2-13B` (including live session/token success, `409` duplicate check, and `200` replay retry) is still pending full integration.
+
+---
+
+## 4. Next Steps
+
+- Log the findings above as defects/follow-ups under `S2-31`.
+- Re-test end-to-end in `local-test/app` once `S2-13A`/`S2-13B` live wiring, `/api/clock-status`, and `S2-11A` UI/wireframe updates are merged into `team6`.
+- Proceed with `S2-27` and `S2-28` after core team tickets are verified on `team6`.
