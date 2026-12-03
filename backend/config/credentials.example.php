@@ -8,6 +8,6 @@ return [
     'port'     => 3307,                 // use 3307 if your local MySQL runs on 3307
     'database' => 'attendance_db',
     'username' => 'attendance_app',     // limited user, NOT root
-    'password' => 'password123',
+    'password' => 'CHANGE_ME',
     'timezone' => 'Africa/Johannesburg',
 ];
