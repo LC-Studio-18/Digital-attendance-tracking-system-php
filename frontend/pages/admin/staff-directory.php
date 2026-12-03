@@ -58,6 +58,10 @@ $navigationConfig = [
 
     <!-- Load the styles dedicated to the Staff Directory page. -->
     <link rel="stylesheet" href="assets/css/pages/staff-directory.css">
+
+    <!-- S2-19a: Add Employee modal and Deactivate button styles. -->
+    <link rel="stylesheet" href="assets/css/pages/add-employee-modal.css">
+    <link rel="stylesheet" href="assets/css/pages/deactivate-button.css">
 </head>
 
 <body>
@@ -157,6 +161,9 @@ $navigationConfig = [
 
     </main>
 
+    <!-- S2-19a: Add Employee modal (hidden until the button opens it). -->
+    <?php include __DIR__ . '/../../includes/add-employee-modal.php'; ?>
+
     <!-- Reuse the shared application footer. -->
     <?php include __DIR__ . '/../../includes/footer.php'; ?>
 
@@ -166,7 +173,9 @@ $navigationConfig = [
     <!-- Load Staff Directory data and page behaviour. -->
     <script src="assets/js/pages/staff-directory.js" defer></script>
 
+    <!-- S2-19a: modal, validation, create and deactivate behaviour (Anela). -->
+    <script src="assets/js/pages/admin-staff.js" defer></script>
+
 </body>
 
 </html>
-
