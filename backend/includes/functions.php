@@ -100,7 +100,7 @@ function denyUnauthenticatedRequest(): void
 /**
  * Checks whether a user is logged in.
  */
-function requireLogin(): void
+function requireLogin(?callable $onDenied = null): void
 {
     // Load the existing session implementation.
     require_once __DIR__ . '/session.php';
@@ -115,14 +115,24 @@ function requireLogin(): void
     sendNoCacheHeaders();
 
     // Check that the required login details exist.
+    $deny = static function (string $reason) use ($onDenied): void {
+        if ($onDenied !== null) {
+            $onDenied($reason);
+            exit;
+        }
+
+        denyUnauthenticatedRequest();
+    };
+
     if (
         !isset($_SESSION['staff_id'], $_SESSION['role']) ||
         !is_scalar($_SESSION['staff_id']) ||
+        !ctype_digit((string) $_SESSION['staff_id']) ||
+        (int) $_SESSION['staff_id'] <= 0 ||
         !is_string($_SESSION['role']) ||
         trim($_SESSION['role']) === ''
     ) {
-        // Return the appropriate response for unauthenticated users.
-        denyUnauthenticatedRequest();
+        $deny('unauthenticated');
     }
 
     // Retrieve the latest role and account status from the database.
@@ -148,8 +158,7 @@ function requireLogin(): void
         // Clear invalid authentication details.
         unset($_SESSION['staff_id'], $_SESSION['role']);
 
-        // Return an unauthenticated response.
-        denyUnauthenticatedRequest();
+        $deny('forbidden');
     }
 
     // Synchronize the session with the latest database role.
