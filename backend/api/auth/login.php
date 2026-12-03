@@ -1,9 +1,9 @@
 <?php
 
-require_once __DIR__ . '/config/database.php';
-require_once __DIR__ . '/includes/Staff.php';
-require_once __DIR__ . '/includes/LoginController.php';
-require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../includes/staff.php';
+require_once __DIR__ . '/../../includes/login-controller.php';
+require_once __DIR__ . '/../../includes/session.php';
 
 if($_SERVER['REQUEST_METHOD'] !== 'POST') {
   header('Location: /login.php');
