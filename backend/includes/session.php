@@ -23,6 +23,7 @@ function configureSession(): void
     ini_set('session.use_trans_sid', '0');
 
     $params = session_get_cookie_params();
+
     session_set_cookie_params([
         'lifetime' => $params['lifetime'],
         'path' => $params['path'],
@@ -66,6 +67,7 @@ function destroySessionAndLogout(): void
 
     if (ini_get('session.use_cookies')) {
         $params = session_get_cookie_params();
+
         setcookie(session_name(), '', [
             'expires' => time() - 42000,
             'path' => $params['path'],
