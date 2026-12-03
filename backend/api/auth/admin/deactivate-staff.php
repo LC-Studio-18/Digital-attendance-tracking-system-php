@@ -22,7 +22,7 @@ if (!validateCsrfToken()) {
 // Read and validate the staff ID submitted by the administrator.
 $staffId = filter_input(INPUT_POST, 'staff_id', FILTER_VALIDATE_INT);
 
-if (!$staffId) {
+if (!is_int($staffId) || $staffId <= 0) {
     sendJsonResponse(400, false, 'A valid staff_id is required.');
 }
 
