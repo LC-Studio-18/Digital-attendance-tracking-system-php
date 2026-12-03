@@ -1,0 +1,327 @@
+/* =========================================
+   ADD EMPLOYEE MODAL (S2-19a)
+   Linked by the Staff Directory page.
+   Layout only: opening, validation and submit are handled by JavaScript.
+========================================= */
+
+.modal-overlay {
+  --modal-teal: #2f6b75;
+  --modal-error: #ff3f3f;
+  --modal-error-text: #c62828; /* darker red so error text stays readable on white */
+  --modal-field-bg: #f8f8f8;
+  --modal-field-border: #e4e4e4;
+  --modal-text: #554f4f;
+  --modal-muted: #8a8787;
+
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* above the sidebar (1000) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(14, 24, 31, 0.35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px); /* blurs the page behind the modal */
+  font-family: "Inter", "Roboto", sans-serif;
+}
+
+/* display: flex above would otherwise override the hidden attribute */
+.modal-overlay[hidden] {
+  display: none;
+}
+
+/* Stops the page scrolling behind the open modal */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* =========================================
+   MODAL CARD
+========================================= */
+
+.modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 28px 32px 32px;
+  border-radius: 20px;
+  background-color: #ffffff;
+  color: var(--modal-text);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* Header: title row, close icon and the lime underline.
+   The header is the positioning parent for the close icon. */
+
+.modal__header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 28px; /* same height as the close icon */
+  padding-right: 40px; /* keeps the title clear of the close icon */
+  padding-bottom: 14px;
+  margin-bottom: 24px;
+}
+
+/* Solid lime line, as in the Figma design (no fade) */
+.modal__header::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background-color: var(--color-lime);
+}
+
+.modal__title {
+  margin: 0;
+  color: #1f2933;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Close button: at the top right of the title row, level with the title
+   and flush with the end of the lime line (assets/images/cancel-icon.svg) */
+
+.modal__close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: block;
+  width: 28px;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 1;
+  transform: rotate(0deg);
+  cursor: pointer;
+}
+
+.modal__close:hover {
+  opacity: 0.75;
+}
+
+.modal__close img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* =========================================
+   FORM LAYOUT
+========================================= */
+
+.modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.modal__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.modal__message {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--modal-error);
+  border-radius: 10px;
+  color: var(--modal-error-text);
+  font-size: 14px;
+}
+
+.modal__message[hidden] {
+  display: none;
+}
+
+/* =========================================
+   FIELDS
+========================================= */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.form-field__label {
+  color: var(--modal-text);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.form-field__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--modal-field-border);
+  border-radius: 22px;
+  background-color: var(--modal-field-bg);
+  color: #1f2933;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.form-field__input::placeholder {
+  color: var(--modal-muted);
+}
+
+.form-field__input:focus {
+  border-color: var(--color-ink);
+  outline: 3px solid rgba(178, 237, 29, 0.6);
+  outline-offset: 0;
+}
+
+/* Department dropdown: custom chevron on a native select */
+
+.form-field__select {
+  padding-right: 44px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%230e181f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 18px center;
+  cursor: pointer;
+}
+
+/* Error state. JavaScript adds .form-field--error to the field wrapper. */
+
+.form-field--error .form-field__input {
+  border-color: var(--modal-error);
+}
+
+.form-field__error {
+  margin: 0;
+  color: var(--modal-error-text);
+  font-size: 13px;
+}
+
+.form-field__error[hidden] {
+  display: none;
+}
+
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.modal__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.modal__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 28px;
+  border-radius: 22px;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.modal__btn--cancel {
+  border: 1px solid var(--modal-teal);
+  background-color: #ffffff;
+  color: var(--modal-text);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.modal__btn--cancel:hover {
+  background-color: #f1f7f8;
+}
+
+/* White label on lime, as in the Figma design */
+.modal__btn--submit {
+  border: 0;
+  background-color: var(--color-lime);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.modal__btn--submit:hover {
+  background-color: #c4f34a;
+}
+
+.modal__btn--submit:disabled {
+  background-color: #8cb22a;
+  color: #6a6767;
+  cursor: not-allowed;
+}
+
+.modal__btn:focus-visible,
+.modal__close:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Loading spinner shown inside the submit button (white to match the label) */
+
+.modal__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: modal-spin 0.7s linear infinite;
+}
+
+.modal__spinner[hidden] {
+  display: none;
+}
+
+@keyframes modal-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   MOBILE (360px and up)
+========================================= */
+
+@media (max-width: 600px) {
+  .modal {
+    padding: 20px 20px 24px;
+  }
+
+  /* Smaller close icon so it does not crowd the title at 360px */
+  .modal__close {
+    width: 24px;
+    height: 23px;
+  }
+
+  .modal__header {
+    min-height: 24px;
+    padding-right: 36px;
+  }
+
+  .modal__row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal__actions {
+    gap: 12px;
+  }
+
+  .modal__btn {
+    flex: 1;
+    padding: 0 16px;
+  }
+}
