@@ -10,8 +10,8 @@ require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/session.php';
 require_once __DIR__ . '/../../includes/functions.php'; // Defines requireAdmin() and requireLogin()
-require_once __DIR__ . '/../../includes/audit_log_helper.php'; // Audit log insert helper
-require_once __DIR__ . '/../../includes/attendance_functions.php'; // Attendance fetch/update helpers
+require_once __DIR__ . '/../../includes/audit-logger.php'; // Audit log insert helper
+require_once __DIR__ . '/../../includes/attendance-functions.php'; // Attendance fetch/update helpers
 
 // ==========================================
 // 2. VERIFY USER IS AN ADMIN (QAASIM'S SUBTASK)
