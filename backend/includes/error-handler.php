@@ -5,6 +5,54 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/config.php';
 
 /**
+ * Append an internal diagnostic to the protected daily log directory.
+ * Cleanup is attempted at most once per date for this PHP process. Only files
+ * matching error-YYYY-MM-DD.log are considered for deletion.
+ */
+if (!function_exists('writeApplicationErrorLog')) {
+    function writeApplicationErrorLog(string $message): void
+    {
+        static $cleanupDate = null;
+
+        $logDirectory = __DIR__ . '/../logs';
+        if (!is_dir($logDirectory) || !is_writable($logDirectory)) {
+            error_log($message);
+            return;
+        }
+
+        $today = date('Y-m-d');
+        $logFile = $logDirectory . '/error-' . $today . '.log';
+
+        if ($cleanupDate !== $today) {
+            $cleanupDate = $today;
+            try {
+                $cutoff = strtotime('-30 days', strtotime($today . ' 00:00:00'));
+                if ($cutoff !== false) {
+                    $files = glob($logDirectory . '/error-????-??-??.log');
+                    if (is_array($files)) {
+                        foreach ($files as $file) {
+                            if (preg_match('/^error-\d{4}-\d{2}-\d{2}\.log$/', basename($file)) !== 1) {
+                                continue;
+                            }
+                            $fileDate = DateTimeImmutable::createFromFormat('!Y-m-d', substr(basename($file), 6, 10));
+                            if ($fileDate !== false && $fileDate->format('Y-m-d') < date('Y-m-d', $cutoff)) {
+                                @unlink($file);
+                            }
+                        }
+                    }
+                }
+            } catch (Throwable $ignored) {
+                // Logging must not disrupt request handling if cleanup fails.
+            }
+        }
+
+        if (@file_put_contents($logFile, $message . PHP_EOL, FILE_APPEND | LOCK_EX) === false) {
+            error_log($message);
+        }
+    }
+}
+
+/**
  * Sends a standard JSON API response and ends the current request.
  *
  * All API responses use status, message and code. Optional response payloads
@@ -26,7 +74,7 @@ if (!function_exists('sendJsonResponse')) {
         $technicalPattern = '/(SQLSTATE|PDOException|Exception:|stack\s*trace|password\s*=|passwd\s*=)/i';
 
         if (preg_match($technicalPattern, $message) === 1) {
-            error_log(
+            writeApplicationErrorLog(
                 'S2-13B: technical detail blocked from API response: '
                 . str_replace(["\r", "\n", "\0"], ' ', $message)
             );
@@ -130,7 +178,7 @@ if (!function_exists('sendIdempotencyResponse')) {
                 ? $result['message']
                 : '(none)';
 
-            error_log(
+            writeApplicationErrorLog(
                 'S2-13B: unrecognised idempotency result; generic response used. code='
                 . str_replace(["\r", "\n", "\0"], ' ', $loggedCode)
                 . ' message=' . str_replace(["\r", "\n", "\0"], ' ', $loggedMessage)
@@ -164,7 +212,7 @@ set_exception_handler(function (Throwable $exception): void {
         $logMessage .= PHP_EOL . $exception->getTraceAsString();
     }
 
-    error_log($logMessage);
+    writeApplicationErrorLog($logMessage);
 
     // Debug mode affects internal logging only; API responses stay generic.
     sendJsonError(500, 'An unexpected error occurred. Please try again later.', 'INTERNAL_SERVER_ERROR');
