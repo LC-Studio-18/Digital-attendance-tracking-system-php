@@ -1,27 +1,19 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-  session_start();
-}
+
+require_once __DIR__ . '/../backend/includes/session.php';
+
+startSession();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  header('Location: ./login.php');
-  exit;
+    redirectTo('/login.php');
 }
 
-$backendHandler = __DIR__ . '/../backend/login.php';
+$backendHandler = __DIR__ . '/../backend/api/auth/login.php';
 
 if (!file_exists($backendHandler)) {
-  $_SESSION['login_error'] = 'Backend handler (backend/login.php) not merged locally yet.';
-  $_SESSION['old_email'] = trim($_POST['email'] ?? '');
-  header('Location: ./login.php');
-  exit;
+    setLoginError('Backend handler (backend/api/auth/login.php) not found.');
+    $_SESSION['old_email'] = trim($_POST['email'] ?? '');
+    redirectTo('/login.php');
 }
 
 require_once $backendHandler;
-
-?>
-<?php if (isset($_GET['reset']) && $_GET['reset'] === 'success'): ?>
-  <div class="auth-alert auth-alert--success" role="status">
-    Your password has been updated. You can now sign in with your new password.
-  </div>
-<?php endif; ?>
