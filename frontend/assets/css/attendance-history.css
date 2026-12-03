@@ -61,6 +61,21 @@ select.box{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .table-scroll .who{overflow-wrap:anywhere}
 .table-scroll .c{white-space:nowrap}
 .table-scroll .row-actions{text-align:center}
+.edit-time-row-button{
+  width:32px;
+  height:32px;
+  display:inline-grid;
+  place-items:center;
+  padding:6px;
+  border:0;
+  border-radius:50%;
+  background:var(--lime);
+  color:#1a1a1a;
+  cursor:pointer;
+}
+.edit-time-row-button:hover{background:#a4dc12}
+.edit-time-row-button:focus-visible{outline:3px solid #176fdf;outline-offset:2px}
+.edit-time-row-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
 .av{width:42px;height:42px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:600;flex:none}
 .who strong{display:block;font-weight:500;font-size:13px}
 .who small{font-size:13px}

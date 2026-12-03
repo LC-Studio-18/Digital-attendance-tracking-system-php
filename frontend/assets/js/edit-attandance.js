@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
                 // Using the bridge URL
-                const response = await fetch('../includes/correct-attendance-bridge.php', {
+                const response = await fetch('/includes/correct-attendance-bridge.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)

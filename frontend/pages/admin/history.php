@@ -55,7 +55,7 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/component.css">
   <link rel="stylesheet" href="assets/css/attendance-history.css">
-  <link rel="stylesheet" href="assets/css/edit-time-modal.css">
+  <link rel="stylesheet" href="assets/css/pages/corrections.css">
 </head>
 <body>
 <?php foreach (['header.php', 'navigation.php'] as $part): ?>
@@ -290,12 +290,13 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
   <script src="assets/js/status-states.js" defer></script>
 <?php endif; ?>
 <template id="historyPencil">
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true" focusable="false">
     <path d="m14.7 5.3 4 4M4 20l4.5-1 10.1-10.1a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"></path>
   </svg>
 </template>
 <script src="assets/js/attendance-history.js" defer></script>
 <!-- Keep the existing modal UI. Only load correction submission scripts after ownership is resolved. -->
-<script src="assets/js/edit-time-modal.js" defer></script>
+<script src="assets/js/pages/admin-corrections.js" defer></script>
+<script src="assets/js/edit-attandance.js" defer></script>
 </body>
 </html>
