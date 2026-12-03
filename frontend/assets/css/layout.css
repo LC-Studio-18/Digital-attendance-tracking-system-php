@@ -427,6 +427,6 @@
 
   /* Space at the bottom so the bar does not cover the footer */
   .pf-main {
-    padding-bottom: 96px;
+    padding-bottom: 84px;
   }
 }
