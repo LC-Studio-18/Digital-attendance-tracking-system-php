@@ -2,33 +2,34 @@
 
 declare(strict_types=1);
 
+// Find the project files needed to protect and display this page.
 $frontendPath = dirname(__DIR__, 2);
 $projectPath = dirname($frontendPath);
 $authFunctions = $projectPath . '/backend/includes/functions.php';
 $sessionFile = $projectPath . '/backend/includes/session.php';
+$databaseFile = $projectPath . '/backend/config/database.php';
 
+// Keep this private page out of browser caches.
 header('Cache-Control: no-store');
-if (!is_file($authFunctions) || !is_file($sessionFile)) {
+// Stop safely if Team 1's sign-in files are missing.
+if (!is_file($authFunctions) || !is_file($sessionFile) || !is_file($databaseFile)) {
     http_response_code(503);
     exit('Attendance history is temporarily unavailable.');
 }
 
-try {
-    require_once $authFunctions;
-    if (!function_exists('requireAdmin')) {
-        http_response_code(503);
-        exit('Attendance history is temporarily unavailable.');
-    }
-    requireAdmin();
-} catch (Throwable $error) {
+require_once $authFunctions;
+if (!function_exists('requireAdmin')) {
     http_response_code(503);
     exit('Attendance history is temporarily unavailable.');
 }
+// Ask Team 1's guard to check the user before showing attendance.
+requireAdmin();
 
 // Enable live history only with Zaarah's approval and a verified same-origin route.
 $historyEndpoint = getenv('ATTENDANCE_HISTORY_ENDPOINT') ?: '';
 $useDummy = getenv('ATTENDANCE_HISTORY_USE_API') !== '1';
 
+// Tell the shared navigation which page is active.
 $navigationConfig = [
     'role' => $_SESSION['role'],
     'active' => 'attendance',

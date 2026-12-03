@@ -6,6 +6,7 @@ body{margin:0;background:#fff;font-family:Inter,Arial,sans-serif;color:var(--ink
 .history-content .page{max-width:1280px;margin:0 auto;padding:16px 8px 24px}
 .crumbs{margin:0;font-size:15px;color:#444}
 .sub{margin:16px 0 0;font-size:11px;color:#444}
+/* Place records and activity side by side when there is room. */
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,23%);gap:22px;margin-top:6px}
 .head{position:relative;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}
 .history-content h1{margin:0 6px 0 0;font-size:30px;font-weight:700;line-height:1.1}
@@ -15,6 +16,7 @@ body{margin:0;background:#fff;font-family:Inter,Arial,sans-serif;color:var(--ink
 .box{border:1.5px solid #222;border-radius:10px;background:#fff;font:500 11px Inter,sans-serif;padding:8px 12px;color:var(--ink);min-width:0}
 #rangeBtn{cursor:pointer;font-weight:600;padding:9px 18px}
 #rangeBtn.on{box-shadow:0 0 0 3px var(--lime)}
+/* Keep the date picker above the page content. */
 #rangePanel{
   position:absolute;z-index:10;inset-inline-start:0;top:calc(100% + 8px);
   background:#fff;border:2px solid var(--teal);border-radius:10px;padding:14px;
@@ -41,11 +43,13 @@ body{margin:0;background:#fff;font-family:Inter,Arial,sans-serif;color:var(--ink
 .date-fields input{width:100%;min-width:0;font:inherit;padding:4px;border:1px solid var(--grey);border-radius:5px}
 #dateError{margin:6px 0;color:var(--red);font-size:12px}
 .link{background:none;border:0;padding:0;font:600 12px Inter,sans-serif;color:var(--pill);text-align:left;text-decoration:underline;cursor:pointer}
+/* Arrange the search and filter controls in a grid. */
 .filters{display:grid;grid-template-columns:1.4fr 1fr .9fr .9fr .9fr;gap:12px;margin-bottom:16px}
 select.box{appearance:none;-webkit-appearance:none;padding-right:30px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 0h8L4 6z'/%3E%3C/svg%3E") no-repeat right 12px center;cursor:pointer}
 .filters label.box{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;cursor:pointer;position:relative}
 .filters input[type=time]{border:0;font:inherit;font-weight:500;width:72px;min-width:0;background:transparent;padding:0;color:var(--ink)}
 .log{border:1.5px solid var(--ink);border-radius:18px;min-width:0}
+/* Keep wide tables scrollable inside the page. */
 .table-scroll{max-height:410px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--pill) transparent;border-radius:inherit}
 .table-scroll table{width:100%;min-width:620px;border-collapse:separate;border-spacing:0;text-align:left;font-size:12px}
 .table-scroll thead{position:sticky;top:0;z-index:1;background:#fff}
@@ -75,6 +79,7 @@ select.box{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .history-feedback:has(#message:not([hidden])){padding:22px}
 .history-feedback:has(#emptyHistoryIcon:not([hidden])){min-height:310px;align-content:center}
 #message{margin:0;font-size:14px;font-weight:600}
+/* Leave room for the count and page controls. */
 .history-pagination{justify-content:space-between;margin-top:12px}
 #recordCount{font-size:12px;margin:0;min-height:1lh}
 #pagination button{padding:6px 10px;min-height:32px;border:1px solid var(--pill);border-radius:6px;background:#fff;color:var(--dark);cursor:pointer}
@@ -85,6 +90,7 @@ select.box{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--lime);border:0;border-radius:6px;padding:8px 12px;font:700 13px Inter,sans-serif;cursor:pointer}
 .btn:disabled{opacity:.6;cursor:not-allowed}
 #exportError{margin:8px 0 0;color:var(--red);font-size:12px}
+/* Give recent activity its own bordered panel. */
 .activity{border:1.5px solid #222;border-radius:18px;padding:16px 14px;align-self:start;max-height:600px;display:flex;flex-direction:column}
 .activity h2{margin:0 0 6px;font-size:25px;font-weight:700;line-height:1.1}
 .activity-sub{display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:14px}
