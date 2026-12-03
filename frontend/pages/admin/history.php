@@ -25,9 +25,8 @@ if (!function_exists('requireAdmin')) {
 // Ask Team 1's guard to check the user before showing attendance.
 requireAdmin();
 
-// Enable live history only with Zaarah's approval and a verified same-origin route.
-$historyEndpoint = getenv('ATTENDANCE_HISTORY_ENDPOINT') ?: '';
-$useDummy = getenv('ATTENDANCE_HISTORY_USE_API') !== '1';
+// Attendance history is always loaded from the attendance history API.
+$historyEndpoint = '../backend/api/admin/attendance-history.php';
 
 // Tell the shared navigation which page is active.
 $navigationConfig = [
@@ -63,9 +62,7 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 <?php endforeach; ?>
 <main class="page-content history-content">
 <div class="page" id="attendanceHistory"
-     data-mode="<?= $useDummy ? 'dummy' : 'api' ?>"
      data-endpoint="<?= htmlspecialchars($historyEndpoint, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
-  <?php if ($useDummy): ?><p class="history-demo">Demo data</p><?php endif; ?>
   <p class="crumbs">Workspace / Attendance Log</p>
   <p class="sub">Your Workspace's Attendance</p>
 
@@ -115,20 +112,11 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 
       <form class="filters" id="filters" role="search" method="get" action="pages/admin/history.php">
         <input class="box" type="search" id="search" name="employee" placeholder="Search by Name or Staff ID" aria-label="Search by name or staff ID">
-        <select class="box" id="department" aria-label="Department"><option value="">All Departments</option></select>
-        <select class="box" id="status" aria-label="Status">
-          <option value="">Status</option>
-          <option value="onsite">Still IN</option>
-          <option value="offsite">Completed</option>
-        </select>
-        <label class="box">In <input type="time" id="in" aria-label="Clocked in from"></label>
-        <label class="box">Out <input type="time" id="out" aria-label="Clocked out by"></label>
         <div class="filter-actions">
           <button class="btn" type="submit">Search</button>
           <button class="link" type="button" id="clearFilters">Clear filters</button>
         </div>
       </form>
-      <p id="filterAvailability" class="muted" hidden>Department, status and time filters are unavailable from the history service.</p>
 
       <section class="log" aria-label="Attendance records">
         <div class="table-scroll" role="region" aria-label="Attendance table, scroll to view all columns" tabindex="0" hidden>
@@ -297,5 +285,6 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 <script src="assets/js/attendance-history.js" defer></script>
 <!-- Keep the existing modal UI. Only load correction submission scripts after ownership is resolved. -->
 <script src="assets/js/edit-time-modal.js" defer></script>
+<script src="assets/js/export-csv.js" defer></script>
 </body>
 </html>

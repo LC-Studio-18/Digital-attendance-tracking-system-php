@@ -3,11 +3,9 @@
 
   const element = (id) => document.getElementById(id);
   const root = element("attendanceHistory");
-  const useDummy = root.dataset.mode === "dummy";
   // Keep each results page small and easy to read.
   const perPage = 25;
   const urlFields = { employee: "search", date_from: "from", date_to: "to" };
-  const demoFields = ["department", "status", "in", "out"];
   const colours = ["#8f1d1d", "#2d3a7a", "#3b8a2a", "#ad4a00", "#5149a1", "#8d218a", "#951b36"];
   const rows = element("records");
   const table = rows.closest(".table-scroll");
@@ -19,8 +17,6 @@
   let calendarDate;
   let choosingEnd = false;
   let currentRecords = [];
-  let fixture;
-  let departmentsLoaded = false;
   let activeRequest;
   let state;
 
@@ -47,11 +43,7 @@
       employee: (params.get("employee") || "").trim(),
       date_from: params.get("date_from") || "",
       date_to: params.get("date_to") || "",
-      page: /^[1-9]\d*$/.test(params.get("page") || "") && Number.isSafeInteger(page) ? page : 1,
-      demo: Object.fromEntries(demoFields.map((name) => [
-        name, useDummy && typeof history.state?.attendanceHistory?.[name] === "string"
-          ? history.state.attendanceHistory[name] : ""
-      ]))
+      page: /^[1-9]\d*$/.test(params.get("page") || "") && Number.isSafeInteger(page) ? page : 1
     };
   }
 
@@ -105,23 +97,17 @@
     const query = queryFor(state).toString();
     const url = location.pathname + (query ? "?" + query : "") + location.hash;
     history[replace ? "replaceState" : "pushState"](
-      { ...history.state, attendanceHistory: state.demo }, "", url
+      history.state, "", url
     );
   }
 
   // Update the controls to match the saved filters.
   function restoreControls() {
     for (const [field, id] of Object.entries(urlFields)) element(id).value = state[field];
-    for (const id of demoFields) element(id).value = state.demo[id];
     const fields = [state.date_from, state.date_to].filter(Boolean);
     element("rangeBtn").textContent = fields.length ? fields.join(" – ") + " ▾" : "Date Range ▾";
     element("rangeBtn").classList.toggle("on", fields.length > 0);
     element("dateError").hidden = true;
-    for (const pill of element("pills").querySelectorAll("button")) {
-      const pressed = useDummy && pill.dataset.status === state.demo.status;
-      pill.setAttribute("aria-pressed", String(pressed));
-      pill.classList.toggle("on", pressed);
-    }
   }
 
   // Apply a change and load the matching records.
@@ -182,7 +168,7 @@
     const validPage = page?.per_page === perPage && Number.isSafeInteger(page.current_page) &&
       page.current_page >= 1 && Number.isSafeInteger(page.total_records) && page.total_records >= 0 &&
       page.total_pages === Math.ceil(page.total_records / perPage);
-    if (!useDummy && (!validPage || records.length !== Math.min(perPage,
+    if ((!validPage || records.length !== Math.min(perPage,
       Math.max(0, page.total_records - (page.current_page - 1) * perPage)))) {
       throw new Error("Unexpected pagination response");
     }
@@ -199,31 +185,6 @@
     };
   }
 
-  // Filter all sample records before selecting a page.
-  function filterDummy(data, filters) {
-    const search = filters.employee.toLowerCase();
-    const { department, status, in: clockIn, out: clockOut } = filters.demo;
-    const matches = data.records.filter((record) =>
-      (!search || record.name.toLowerCase().includes(search) || record.employee.toLowerCase().includes(search)) &&
-      (!filters.date_from || record.date >= filters.date_from) &&
-      (!filters.date_to || record.date <= filters.date_to) &&
-      (!department || record.department === department) &&
-      (!status || (status === "onsite" ? !record.clockOut : !!record.clockOut)) &&
-      (!clockIn || record.clockIn >= clockIn) &&
-      (!clockOut || (record.clockOut && record.clockOut <= clockOut))
-    );
-    const offset = (filters.page - 1) * perPage;
-    return {
-      ...data,
-      records: matches.slice(offset, offset + perPage),
-      pagination: {
-        current_page: filters.page,
-        total_records: matches.length,
-        total_pages: Math.ceil(matches.length / perPage)
-      }
-    };
-  }
-
   class HistoryError extends Error {
     constructor(message, retry = false) {
       super(message);
@@ -231,22 +192,15 @@
     }
   }
 
-  // Load sample data or request the approved history API.
+  // Request the attendance history API.
   async function fetchData(filters, signal) {
-    if (useDummy && fixture) return filterDummy(fixture, filters);
-
-    let url;
-    if (useDummy) {
-      url = new URL("assets/data/attendance-history.json", document.baseURI);
-    } else {
-      if (!root.dataset.endpoint) throw new HistoryError("The attendance history service is not configured.");
-      url = new URL(root.dataset.endpoint, document.baseURI);
-      if (url.origin !== location.origin || !["https:", "http:"].includes(url.protocol)) {
-        throw new HistoryError("The attendance history service is not configured for this site.");
-      }
-      for (const key of [...Object.keys(urlFields), "page"]) url.searchParams.delete(key);
-      for (const [key, value] of queryFor(filters)) url.searchParams.set(key, value);
+    if (!root.dataset.endpoint) throw new HistoryError("The attendance history service is not configured.");
+    const url = new URL(root.dataset.endpoint, document.baseURI);
+    if (url.origin !== location.origin || !["https:", "http:"].includes(url.protocol)) {
+      throw new HistoryError("The attendance history service is not configured for this site.");
     }
+    for (const key of [...Object.keys(urlFields), "page"]) url.searchParams.delete(key);
+    for (const [key, value] of queryFor(filters)) url.searchParams.set(key, value);
 
     const response = await fetch(url, {
       method: "GET",
@@ -267,19 +221,14 @@
         ? payload.error : "Check the date range and search filters.");
     }
 
-    const data = adaptResponse(payload);
-    if (useDummy) {
-      fixture = data;
-      return filterDummy(data, filters);
-    }
-    return data;
+    return adaptResponse(payload);
   }
 
   // Use the shared status component when available, with a local fallback.
   function showState(kind, message = "", retry = false) {
     const shared = element("sharedHistoryState");
     const useShared = typeof window.StatusStates?.renderState === "function" &&
-      (kind === "loading" || (kind === "error" && retry));
+      (kind === "loading" || ((kind === "error" || kind === "offline") && retry));
     shared.hidden = !useShared;
     shared.replaceChildren();
     if (useShared) {
@@ -287,6 +236,7 @@
         state: kind,
         loadingText: message,
         errorText: message,
+        offlineText: message,
         retryLabel: "Try again",
         onRetry: () => load(true)
       });
@@ -306,7 +256,7 @@
     }
     const activity = data?.activity;
     element("activityLabel").textContent = activity?.length
-      ? (useDummy ? "Sample updates" : "Latest updates")
+      ? "Latest updates"
       : (activity ? "No recent activity" : "Activity unavailable");
     const items = (activity || []).map((item) => {
       const row = document.createElement("li");
@@ -316,14 +266,6 @@
       return row;
     });
     element("activity").replaceChildren(...items);
-    if (useDummy && fixture && !departmentsLoaded) {
-      departmentsLoaded = true;
-      const departments = [...new Set(fixture.records.map((record) => record.department).filter(Boolean))].sort();
-      element("department").replaceChildren(
-        new Option("All Departments", ""), ...departments.map((department) => new Option(department, department))
-      );
-      element("department").value = state.demo.department;
-    }
   }
 
   // Build a safe table row and pass the record details to Edit Time.
@@ -428,7 +370,7 @@
       for (const [key, label] of [["date_from", "start"], ["date_to", "end"]]) {
         if (filters[key] && !validDate(filters[key])) throw new HistoryError("Invalid " + label + " date. Use YYYY-MM-DD.");
       }
-      if (useDummy && filters.date_from && filters.date_to && filters.date_from > filters.date_to) {
+      if (filters.date_from && filters.date_to && filters.date_from > filters.date_to) {
         throw new HistoryError("The start date cannot be later than the end date.");
       }
 
@@ -454,7 +396,8 @@
     } catch (error) {
       if (activeRequest !== request) return;
       const known = error instanceof HistoryError;
-      showState("error", timedOut ? "The attendance history request timed out. Try again."
+      const offline = !navigator.onLine && !known;
+      showState(offline ? "offline" : "error", offline ? "You are offline. Check your connection and try again." : timedOut ? "The attendance history request timed out. Try again."
         : (known ? error.message : "Attendance history could not be loaded. Check your connection and try again."),
       timedOut || !known || error.retry);
     } finally {
@@ -556,8 +499,7 @@
   // Reset the filters and return to the first page.
   function clearFilters() {
     showRange(false);
-    go({ employee: "", date_from: "", date_to: "", page: 1,
-      demo: Object.fromEntries(demoFields.map((name) => [name, ""])) });
+    go({ employee: "", date_from: "", date_to: "", page: 1 });
     element("search").focus();
   }
 
@@ -566,18 +508,6 @@
     go({ employee: element("search").value.trim(), page: 1 });
   });
 
-  for (const id of demoFields) {
-    element(id).disabled = !useDummy;
-    element(id).addEventListener("change", () => {
-      if (useDummy) go({ employee: element("search").value.trim(), demo: { ...state.demo, [id]: element(id).value }, page: 1 });
-    });
-  }
-  element("filterAvailability").hidden = useDummy;
-  for (const pill of element("pills").querySelectorAll("button")) {
-    pill.disabled = !useDummy;
-    pill.addEventListener("click", () =>
-      go({ employee: element("search").value.trim(), demo: { ...state.demo, status: pill.dataset.status }, page: 1 }));
-  }
 
   element("calendarMonth").replaceChildren(...Array.from({ length: 12 }, (_, month) =>
     new Option(monthLabel.format(new Date(Date.UTC(2000, month, 1))), String(month))));
@@ -625,7 +555,7 @@
   element("applyDates").addEventListener("click", () => {
     const from = element("from").value;
     const to = element("to").value;
-    if (useDummy && from && to && from > to) {
+    if (from && to && from > to) {
       element("dateError").textContent = "The start date cannot be later than the end date.";
       element("dateError").hidden = false;
       return;
