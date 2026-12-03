@@ -1,10 +1,17 @@
+<?php
+require_once __DIR__ . '/../../../backend/includes/session.php';
+
+startSession();
+$requestMessage = $_SESSION['password_reset_request_message'] ?? '';
+unset($_SESSION['password_reset_request_message']);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Account Recovery — LC Attends</title>
-  <link rel="stylesheet" href="./assets/css/login.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -265,18 +272,25 @@
   </header>
 
   <main class="recovery-main">
-    <img src="./assets/images/LCLogo.svg" alt="Life Choices" class="recovery-logo">
+    <img src="../../assets/images/LCLogo.svg" alt="Life Choices" class="recovery-logo">
     <p class="recovery-kicker">ACCOUNT RECOVERY</p>
 
     <section class="recovery-card" aria-live="polite">
       <!-- State 1 & 2: Form + Error State -->
+      <?php if ($requestMessage !== ''): ?>
+      <div class="recovery-success is-visible" role="status">
+        <h1 class="recovery-card__title">Check your email</h1>
+        <p class="recovery-card__subtitle"><?= htmlspecialchars((string)$requestMessage, ENT_QUOTES, 'UTF-8') ?></p>
+        <a href="../../login.php" class="recovery-back">&larr; Back to Login</a>
+      </div>
+      <?php else: ?>
       <div id="recoveryFormView">
         <h1 class="recovery-card__title">Forgot your password?</h1>
         <p class="recovery-card__subtitle">
           Enter your registered email address and we'll send you instructions to reset your password.
         </p>
 
-        <form id="forgotPasswordForm" novalidate>
+        <form id="forgotPasswordForm" action="../../../backend/forgot-password.php" method="post" novalidate>
           <label for="recoveryEmail" class="recovery-label">Email address</label>
           <input
             type="email"
@@ -294,8 +308,9 @@
           <button type="submit" class="recovery-btn">Send Reset Link</button>
         </form>
 
-        <a href="./login.php" class="recovery-back">&larr; Back to Login</a>
+        <a href="../../login.php" class="recovery-back">&larr; Back to Login</a>
       </div>
+      <?php endif; ?>
 
       <!-- State 3: Check your email! -->
       <div id="recoverySuccessView" class="recovery-success">
@@ -309,7 +324,7 @@
         <p class="recovery-card__subtitle">
           We've sent a password reset link to your registered email address. Follow the instructions in the email to create a new password.
         </p>
-        <a href="./login.php" class="recovery-back">&larr; Back to Login</a>
+        <a href="../../login.php" class="recovery-back">&larr; Back to Login</a>
         <div>
           <a id="proceedResetLink" href="./reset-password.php" class="recovery-next-link">Continue to Create New Password &rarr;</a>
         </div>
@@ -325,29 +340,23 @@
   <script>
     (function () {
       const form = document.getElementById('forgotPasswordForm');
+      if (!form) return;
       const emailInput = document.getElementById('recoveryEmail');
       const errorMsg = document.getElementById('recoveryError');
-      const formView = document.getElementById('recoveryFormView');
-      const successView = document.getElementById('recoverySuccessView');
-      const proceedLink = document.getElementById('proceedResetLink');
 
       form.addEventListener('submit', function (event) {
-        event.preventDefault();
         const email = emailInput.value.trim();
         const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
         if (!isValid) {
+          event.preventDefault();
           emailInput.classList.add('is-invalid');
           errorMsg.classList.add('is-visible');
           emailInput.focus();
           return;
         }
 
-        emailInput.classList.remove('is-invalid');
-        errorMsg.classList.remove('is-visible');
-        proceedLink.href = './reset-password.php?email=' + encodeURIComponent(email);
-        formView.style.display = 'none';
-        successView.classList.add('is-visible');
+        emailInput.value = email;
       });
 
       emailInput.addEventListener('input', function () {

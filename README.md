@@ -62,8 +62,8 @@ Digital-attendance-tracking-system-php/
 ## Security
 
 - Database credentials must not be committed to GitHub.
-- Real credentials must be stored in `config/credentials.php` or environment variables.
-- `config/credentials.php` and `.env` must remain outside version control.
+- Real credentials must be stored in `backend/config/credentials.php` or environment variables.
+- `backend/config/credentials.php` and `.env` must remain outside version control.
 - The `frontend/` folder should contain only files intended to be accessed through the browser.
 - Backend configuration, credentials, controllers, models, and logs must not be placed inside `frontend/`.
 - PDO prepared statements must be used for database queries that include user input.
@@ -115,7 +115,9 @@ cp .env.example .env
 
 6. Open `.env` and add your local MySQL database details.
 
-7. Create `config/credentials.php` locally using the required database credentials.
+7. Create `backend/config/credentials.php` locally using the required database credentials.
+   Set its `environment` field to `local`; QA credentials should use `qa`. The test-account
+   seeder refuses to run unless this field is explicitly `local` or `qa`.
 
 8. Start the PHP development server:
 

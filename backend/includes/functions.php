@@ -5,11 +5,31 @@ declare(strict_types=1);
 /**
  * Redirects the user to the specified location.
  */
+/**
+ * Redirects the user to the specified location.
+ */
 function redirectTo(string $path): void
 {
     // Send the browser to the requested page.
+    // Send the browser to the requested page.
     header('Location: ' . $path);
     exit;
+}
+
+/**
+ * Validates a password's minimum character and maximum byte length.
+ */
+function validatePassword(string $password): bool
+{
+    $passwordLength = function_exists('mb_strlen')
+        ? mb_strlen($password, 'UTF-8')
+        : strlen($password);
+
+    return $passwordLength >= 8
+        && strlen($password) <= 1024
+        && preg_match('/[A-Z]/', $password) === 1
+        && preg_match('/[a-z]/', $password) === 1
+        && preg_match('/[0-9]/', $password) === 1;
 }
 
 /**
@@ -48,7 +68,7 @@ function denyUnauthenticatedRequest(): void
     }
 
     // Browser users are redirected to the production login page.
-    redirectTo('/login.php');
+    redirectTo('/frontend/login.php');
 }
 
 /**
@@ -140,4 +160,49 @@ function requireAdmin(): void
         // Display the agreed Frontend access-denied message.
         exit('Access denied. You do not have permission to access this page.');
     }
+}
+
+// Applies the shared login and administrator checks to API requests.
+function requireAdminApi(): void
+{
+    requireAdmin();
+}
+
+// Generate or retrieve the CSRF token for the current session.
+function generateCsrfToken(): string
+{
+    require_once __DIR__ . '/session.php';
+
+    startSession();
+
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf_token'];
+}
+
+// Validate the CSRF token submitted with a request.
+function validateCsrfToken(): bool
+{
+    require_once __DIR__ . '/session.php';
+
+    startSession();
+
+    $sessionToken = $_SESSION['csrf_token'] ?? null;
+
+    $submittedToken = $_SERVER['HTTP_X_CSRF_TOKEN']
+        ?? $_POST['csrf_token']
+        ?? null;
+
+    if (
+        !is_string($sessionToken) ||
+        !is_string($submittedToken) ||
+        $sessionToken === '' ||
+        $submittedToken === ''
+    ) {
+        return false;
+    }
+
+    return hash_equals($sessionToken, $submittedToken);
 }
