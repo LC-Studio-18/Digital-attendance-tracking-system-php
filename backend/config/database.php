@@ -17,7 +17,7 @@ function getDatabaseConnection(): PDO
         return $pdo;
     }
 
-    $credentials = require __DIR__ . '/../../config/credentials.php';
+    $credentials = require __DIR__ . '/credentials.php';
 
     // All timestamps in the system are SAST (Africa/Johannesburg, UTC+2, no DST)
     $timezone = $credentials['timezone'] ?? 'Africa/Johannesburg';
