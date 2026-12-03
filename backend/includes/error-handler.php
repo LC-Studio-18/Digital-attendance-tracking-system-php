@@ -157,15 +157,41 @@ if (!function_exists('sendIdempotencyResponse')) {
 }
 
 set_exception_handler(function (Throwable $exception): void {
-    $logMessage = 'Uncaught exception: ' . $exception->getMessage()
-        . ' in ' . $exception->getFile() . ':' . $exception->getLine();
+    log_error_entry(
+        'Uncaught ' . get_class($exception) . ': ' . $exception->getMessage(),
+        $exception->getFile(),
+        $exception->getLine()
+    );
 
-    if (APP_DEBUG) {
-        $logMessage .= PHP_EOL . $exception->getTraceAsString();
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+
+    // TODO: Plug in shared alert email helper here for critical exceptions if required by team
+
+    if (defined('APP_DEBUG') && APP_DEBUG) {
+        echo 'Error: ' . htmlspecialchars($exception->getMessage(), ENT_QUOTES, 'UTF-8');
+        return;
     }
 
     error_log($logMessage);
 
     // Debug mode affects internal logging only; API responses stay generic.
     sendJsonError(500, 'An unexpected error occurred. Please try again later.', 'INTERNAL_SERVER_ERROR');
+});
+
+register_shutdown_function(function (): void {
+    $lastError = error_get_last();
+    if ($lastError === null) {
+        return;
+    }
+
+    $fatalTypes = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR];
+    if (in_array($lastError['type'], $fatalTypes, true)) {
+        log_error_entry(
+            "Fatal Error ({$lastError['type']}): {$lastError['message']}",
+            $lastError['file'],
+            $lastError['line']
+        );
+    }
 });
