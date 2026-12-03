@@ -116,6 +116,8 @@ cp .env.example .env
 6. Open `.env` and add your local MySQL database details.
 
 7. Create `config/credentials.php` locally using the required database credentials.
+   Set its `environment` field to `local`; QA credentials should use `qa`. The test-account
+   seeder refuses to run unless this field is explicitly `local` or `qa`.
 
 8. Start the PHP development server:
 
