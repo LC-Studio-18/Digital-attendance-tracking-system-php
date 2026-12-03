@@ -14,7 +14,7 @@ if (!function_exists('writeApplicationErrorLog')) {
     {
         static $cleanupDate = null;
 
-        $logDirectory = __DIR__ . '/../logs';
+        $logDirectory = APP_LOG_DIR;
         if (!is_dir($logDirectory) || !is_writable($logDirectory)) {
             error_log($message);
             return;
