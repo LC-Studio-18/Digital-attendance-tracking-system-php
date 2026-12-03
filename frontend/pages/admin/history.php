@@ -285,5 +285,6 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 <script src="assets/js/attendance-history.js" defer></script>
 <!-- Keep the existing modal UI. Only load correction submission scripts after ownership is resolved. -->
 <script src="assets/js/edit-time-modal.js" defer></script>
+<script src="assets/js/export-csv.js" defer></script>
 </body>
 </html>
