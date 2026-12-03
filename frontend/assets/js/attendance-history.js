@@ -195,7 +195,7 @@
   // Request the attendance history API.
   async function fetchData(filters, signal) {
     if (!root.dataset.endpoint) throw new HistoryError("The attendance history service is not configured.");
-    const url = new URL(root.dataset.endpoint, document.baseURI);
+    const url = new URL("/includes/attendance-history-bridge.php", document.baseURI);
     if (url.origin !== location.origin || !["https:", "http:"].includes(url.protocol)) {
       throw new HistoryError("The attendance history service is not configured for this site.");
     }
