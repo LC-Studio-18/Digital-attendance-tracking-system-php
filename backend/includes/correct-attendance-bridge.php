@@ -1,0 +1,10 @@
+<?php
+
+declare(strict_types=1);
+
+// This file acts as a bridge.
+// Because the browser cannot access the 'backend' folder directly,
+// it sends the request here, and this file immediately hands it over
+// to the real API file in the backend.
+
+require_once __DIR__ . '/../../backend/api/admin/correct-attendance.php';
