@@ -25,7 +25,11 @@ function validatePassword(string $password): bool
         ? mb_strlen($password, 'UTF-8')
         : strlen($password);
 
-    return $passwordLength >= 8 && strlen($password) <= 1024;
+    return $passwordLength >= 8
+        && strlen($password) <= 1024
+        && preg_match('/[A-Z]/', $password) === 1
+        && preg_match('/[a-z]/', $password) === 1
+        && preg_match('/[0-9]/', $password) === 1;
 }
 
 /**

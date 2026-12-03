@@ -35,7 +35,7 @@ if (!is_array($data) || array_is_list($data)) {
     sendJsonResponse(400, false, 'A JSON object is required.');
 }
 
-$requiredFields = ['first_name', 'last_name', 'email'];
+$requiredFields = ['first_name', 'last_name', 'email', 'department'];
 foreach ($requiredFields as $field) {
     if (!isset($data[$field]) || !is_string($data[$field]) || trim($data[$field]) === '') {
         sendJsonResponse(400, false, 'All required staff fields must be provided.');
@@ -63,6 +63,7 @@ if ($employeeNumberWasGenerated) {
 $firstName = trim($data['first_name']);
 $lastName = trim($data['last_name']);
 $email = trim($data['email']);
+$department = trim($data['department']);
 $role = isset($data['role']) && is_string($data['role']) ? trim($data['role']) : 'staff';
 
 if (
@@ -70,6 +71,7 @@ if (
     strlen($firstName) > 50 ||
     strlen($lastName) > 50 ||
     strlen($email) > 100 ||
+    strlen($department) > 100 ||
     !filter_var($email, FILTER_VALIDATE_EMAIL) ||
     !in_array($role, ['staff'], true)
 ) {
@@ -85,14 +87,15 @@ try {
         sendJsonResponse(400, false, 'Email already exists.');
     }
 
-    $temporaryPassword = bin2hex(random_bytes(16));
+    // Fixed mixed-case and numeric characters plus random hex meet the shared rules.
+    $temporaryPassword = 'Aa1' . bin2hex(random_bytes(32));
     if (!validatePassword($temporaryPassword)) {
         throw new RuntimeException('Generated temporary password does not meet password requirements.');
     }
 
     $insert = $pdo->prepare(
-        'INSERT INTO staff (employee_number, first_name, last_name, email, password_hash, role, is_active) '
-        . 'VALUES (:employee_number, :first_name, :last_name, :email, :password_hash, :role, 1)'
+        'INSERT INTO staff (employee_number, first_name, last_name, email, department, password_hash, role, is_active) '
+        . 'VALUES (:employee_number, :first_name, :last_name, :email, :department, :password_hash, :role, 1)'
     );
     $passwordHash = password_hash($temporaryPassword, PASSWORD_DEFAULT);
     $maxInsertAttempts = $employeeNumberWasGenerated ? 3 : 1;
@@ -103,6 +106,7 @@ try {
                 ':first_name' => $firstName,
                 ':last_name' => $lastName,
                 ':email' => $email,
+                ':department' => $department,
                 ':password_hash' => $passwordHash,
                 ':role' => $role,
             ]);
@@ -128,6 +132,7 @@ try {
         'first_name' => $firstName,
         'last_name' => $lastName,
         'email' => $email,
+        'department' => $department,
         'role' => $role,
         'is_active' => 1,
         'temporary_password' => $temporaryPassword,

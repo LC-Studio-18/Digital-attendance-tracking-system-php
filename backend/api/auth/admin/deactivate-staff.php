@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../../includes/session.php';
+sendNoCacheHeaders();
 require_once __DIR__ . '/../../../includes/response.php';
 require_once __DIR__ . '/../../../includes/functions.php';
 require_once __DIR__ . '/../../../config/database.php';
@@ -45,7 +46,7 @@ if ($staffId === false) {
     sendJsonResponse(400, false, 'A valid staff_id is required.');
 }
 
-    if ((string) $staffId === (string) $_SESSION['staff_id']) {
+if ((string) $staffId === (string) $_SESSION['staff_id']) {
     sendJsonResponse(400, false, 'You cannot deactivate your own account.');
 }
 

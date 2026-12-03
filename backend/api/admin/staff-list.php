@@ -34,7 +34,7 @@ try {
             first_name,
             last_name,
             email,
-            NULL AS department,
+            department,
             role,
             CASE
                 WHEN is_active = 1 THEN "Active"
