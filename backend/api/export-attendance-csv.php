@@ -18,9 +18,7 @@ if (
     header('Content-Type: application/json; charset=utf-8');
     http_response_code(401);
 
-    echo json_encode([
-        'error' => 'Authentication required.'
-    ]);
+    echo json_encode(['error' => 'Authentication required.']);
     exit;
 }
 
@@ -29,9 +27,7 @@ if ($_SESSION['role'] !== 'admin') {
     header('Content-Type: application/json; charset=utf-8');
     http_response_code(403);
 
-    echo json_encode([
-        'error' => 'Access denied.'
-    ]);
+    echo json_encode(['error' => 'Access denied.']);
     exit;
 }
 
@@ -41,9 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     header('Content-Type: application/json; charset=utf-8');
     http_response_code(405);
 
-    echo json_encode([
-        'error' => 'Method not allowed.'
-    ]);
+    echo json_encode(['error' => 'Method not allowed.']);
     exit;
 }
 
@@ -52,12 +46,80 @@ function safeCsvCell($value): string
 {
     $value = (string) $value;
 
-    // Prefix potentially dangerous spreadsheet formulas with an apostrophe.
     if (preg_match('/^[\s]*[=+\-@]/', $value) === 1) {
         return "'" . $value;
     }
 
     return $value;
+}
+
+// Create a filename based on the selected date range.
+function buildAttendanceCsvFilename(
+    string $dateFrom,
+    string $dateTo
+): string {
+    if ($dateFrom !== '' && $dateTo !== '') {
+        return "attendance_{$dateFrom}_to_{$dateTo}.csv";
+    }
+
+    if ($dateFrom !== '') {
+        return "attendance_from_{$dateFrom}.csv";
+    }
+
+    if ($dateTo !== '') {
+        return "attendance_until_{$dateTo}.csv";
+    }
+
+    return 'attendance_all.csv';
+}
+
+// Calculate the duration between clock-in and clock-out.
+function formatAttendanceCsvDuration(
+    DateTimeImmutable $clockIn,
+    ?DateTimeImmutable $clockOut
+): string {
+    if ($clockOut === null) {
+        return '';
+    }
+
+    $seconds = $clockOut->getTimestamp() - $clockIn->getTimestamp();
+
+    if ($seconds < 0) {
+        throw new RuntimeException(
+            'Clock-out cannot be earlier than clock-in.'
+        );
+    }
+
+    $totalMinutes = intdiv($seconds, 60);
+    $hours = intdiv($totalMinutes, 60);
+    $minutes = $totalMinutes % 60;
+
+    return sprintf('%02d:%02d', $hours, $minutes);
+}
+
+// Format an attendance database record into six CSV columns.
+function formatAttendanceCsvRow(array $row): array
+{
+    $timezone = new DateTimeZone('Africa/Johannesburg');
+
+    $clockIn = new DateTimeImmutable((string) $row[3], $timezone);
+
+    $clockOut = !empty($row[4])
+        ? new DateTimeImmutable((string) $row[4], $timezone)
+        : null;
+
+    $fullName = trim($row[1] . ' ' . $row[2]);
+
+    $formattedRow = [
+        $row[0],
+        $fullName,
+        $clockIn->format('Y-m-d'),
+        $clockIn->format('H:i'),
+        $clockOut !== null ? $clockOut->format('H:i') : '',
+        formatAttendanceCsvDuration($clockIn, $clockOut),
+    ];
+
+    return array_map('safeCsvCell', $formattedRow);
 }
 
 try {
@@ -71,6 +133,17 @@ try {
 
     // Reuse the shared attendance history filters.
     $filterResult = buildAttendanceHistoryFilters($filters);
+
+    // Prepare safe date values for the download filename.
+    $dateFrom = is_string($filters['date_from'])
+        ? trim($filters['date_from'])
+        : '';
+
+    $dateTo = is_string($filters['date_to'])
+        ? trim($filters['date_to'])
+        : '';
+
+    $filename = buildAttendanceCsvFilename($dateFrom, $dateTo);
 
     $sql = "
         SELECT
@@ -104,34 +177,41 @@ try {
 
     // Send the CSV download headers.
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="attendance.csv"');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+
+    // Add the UTF-8 BOM for Excel compatibility.
     echo "\xEF\xBB\xBF";
 
     $output = fopen('php://output', 'w');
 
-    // Write the CSV column headings.
+    // Write the six required column headings.
     fputcsv($output, [
-        'Employee Number',
-        'First Name',
-        'Last Name',
-        'Clock In',
-        'Clock Out'
+        'Employee ID',
+        'Name',
+        'Date',
+        'Clock-in',
+        'Clock-out',
+        'Duration (hh:mm)'
     ], ',', '"', '');
 
-    // Write the first record.
+    // Write the first attendance record.
     fputcsv(
         $output,
-        array_map('safeCsvCell', $firstRow),
+        formatAttendanceCsvRow($firstRow),
         ',',
         '"',
         ''
     );
 
-    // Write the remaining records.
+    // Write all remaining matching records.
     while ($row = $statement->fetch(PDO::FETCH_NUM)) {
-        $safeRow = array_map('safeCsvCell', $row);
-
-        fputcsv($output, $safeRow, ',', '"', '');
+        fputcsv(
+            $output,
+            formatAttendanceCsvRow($row),
+            ',',
+            '"',
+            ''
+        );
     }
 
     fclose($output);
