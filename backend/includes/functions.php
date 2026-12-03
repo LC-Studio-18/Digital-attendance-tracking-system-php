@@ -13,6 +13,18 @@ function redirectTo(string $path): void
 }
 
 /**
+ * Validates a password's minimum character and maximum byte length.
+ */
+function validatePassword(string $password): bool
+{
+    $passwordLength = function_exists('mb_strlen')
+        ? mb_strlen($password, 'UTF-8')
+        : strlen($password);
+
+    return $passwordLength >= 8 && strlen($password) <= 1024;
+}
+
+/**
  * Checks whether the current request expects an API response.
  */
 function isApiRequest(): bool

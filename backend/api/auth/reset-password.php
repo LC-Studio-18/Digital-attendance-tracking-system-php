@@ -33,8 +33,7 @@ if (
     $redirectToLogin($failureMessage);
 }
 
-$passwordLength = function_exists('mb_strlen') ? mb_strlen($newPassword, 'UTF-8') : strlen($newPassword);
-if ($passwordLength < 8 || strlen($newPassword) > 1024 || $newPassword !== $confirmPassword) {
+if (!validatePassword($newPassword) || $newPassword !== $confirmPassword) {
     $redirectToLogin($failureMessage);
 }
 

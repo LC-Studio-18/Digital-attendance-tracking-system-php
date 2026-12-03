@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../../includes/session.php';
+sendNoCacheHeaders();
 require_once __DIR__ . '/../../../includes/response.php';
 require_once __DIR__ . '/../../../includes/functions.php';
 require_once __DIR__ . '/../../../config/database.php';
@@ -53,7 +54,7 @@ if (
     strlen($lastName) > 50 ||
     strlen($email) > 100 ||
     !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-    !in_array($role, ['staff', 'manager', 'admin'], true)
+    !in_array($role, ['staff'], true)
 ) {
     sendJsonResponse(400, false, 'One or more staff fields are invalid.');
 }
@@ -68,6 +69,9 @@ try {
     }
 
     $temporaryPassword = bin2hex(random_bytes(16));
+    if (!validatePassword($temporaryPassword)) {
+        throw new RuntimeException('Generated temporary password does not meet password requirements.');
+    }
 
     $insert = $pdo->prepare(
         'INSERT INTO staff (employee_number, first_name, last_name, email, password_hash, role, is_active) '
