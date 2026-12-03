@@ -5,8 +5,12 @@ declare(strict_types=1);
 /**
  * Redirects the user to the specified location.
  */
+/**
+ * Redirects the user to the specified location.
+ */
 function redirectTo(string $path): void
 {
+    // Send the browser to the requested page.
     // Send the browser to the requested page.
     header('Location: ' . $path);
     exit;
@@ -60,7 +64,7 @@ function denyUnauthenticatedRequest(): void
     }
 
     // Browser users are redirected to the production login page.
-    redirectTo('/login.php');
+    redirectTo('/frontend/login.php');
 }
 
 /**

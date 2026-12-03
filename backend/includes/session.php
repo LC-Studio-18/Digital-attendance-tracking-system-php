@@ -59,7 +59,7 @@ function startAuthenticatedSession(array $staff): void
 }
 
 /** Clear session data and the session cookie, destroy the session, then redirect. */
-function destroySessionAndLogout(string $redirectPath = '/frontend/login.php'): void
+function destroySessionAndLogout(): void
 {
     startSession();
     $_SESSION = [];
@@ -77,7 +77,7 @@ function destroySessionAndLogout(string $redirectPath = '/frontend/login.php'): 
     }
 
     session_destroy();
-    redirectTo($redirectPath);
+    redirectTo('/frontend/login.php');
 }
 
 /** Store a one-time login error for the next page request. */
