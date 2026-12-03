@@ -241,6 +241,8 @@ cp .env.example .env
 6. Open `.env` and add your local MySQL database details.
 
 7. Create `config/credentials.php` locally using the required database credentials.
+   Set its `environment` field to `local`; QA credentials should use `qa`. The test-account
+   seeder refuses to run unless this field is explicitly `local` or `qa`.
 
 8. Start the PHP development server:
 
@@ -306,6 +308,43 @@ The project is currently in the initial setup phase. The folder structure and ba
 - Create a pull request for review before merging changes.
 - Raise blockers early so dependent tickets are not delayed.
 - Keep ticket status and blockers updated in the project tracker.
+
+## Attendance Status API (S2-12B)
+
+**Endpoint:** `GET /backend/api/attendance/status.php`
+
+Returns the authenticated user's current attendance status using the staff ID
+stored in the PHP session. Any staff ID supplied in the request is ignored.
+
+### Successful response
+
+The endpoint returns HTTP `200` with the standard API response envelope:
+
+- `status`: `success`
+- `message`: `Attendance status retrieved successfully.`
+- `code`: `ATTENDANCE_STATUS_RETRIEVED`
+- `data.status`: `IN` or `OUT`
+- `data.timestamp`: ISO 8601 timestamp with the SAST `+02:00` offset, or `null`
+  when the staff member has no attendance records.
+
+An open attendance record (`clock_out IS NULL`) means `IN`, including an open
+record from a previous day, and its original clock-in timestamp is returned.
+Otherwise, the latest closed record means `OUT` and its clock-out timestamp is
+returned. With no attendance records, the endpoint returns `OUT` and a `null`
+timestamp.
+
+### Error responses
+
+| HTTP status | Code | Meaning |
+| --- | --- | --- |
+| 401 | `UNAUTHENTICATED` | No valid staff session is present. |
+| 403 | `FORBIDDEN` | The staff account does not exist or is deactivated. |
+| 405 | `METHOD_NOT_ALLOWED` | The request method is not GET. |
+| 500 | `INTERNAL_SERVER_ERROR` | An unexpected server or database error occurred. |
+
+All responses use the standard JSON envelope with `status`, `message`, and
+`code`. The endpoint does not expose database or other technical details.
+
 
 ## Shared Status Components (loading, success, error, slow, offline)
 

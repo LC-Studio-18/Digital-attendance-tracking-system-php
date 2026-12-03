@@ -15,3 +15,7 @@ error_reporting(E_ALL);
 
 ini_set('display_errors', $showErrors ? '1' : '0');
 ini_set('display_startup_errors', $showErrors ? '1' : '0');
+define(
+    'APP_LOG_DIR',
+    rtrim(getenv('APP_LOG_DIR') ?: (__DIR__ . '/../logs'), '/\\')
+);
