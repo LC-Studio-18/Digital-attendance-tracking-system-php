@@ -158,43 +158,10 @@ function requireAdmin(): void
     }
 }
 
-// Checks whether the current session belongs to an administrator.
-// Returns JSON responses for API requests.
+// Applies the shared login and administrator checks to API requests.
 function requireAdminApi(): void
 {
-    require_once __DIR__ . '/session.php';
-    require_once __DIR__ . '/../config/database.php';
-    require_once __DIR__ . '/response.php';
-
-    startSession();
-
-    if (
-        !isset($_SESSION['staff_id'], $_SESSION['role']) ||
-        !is_scalar($_SESSION['staff_id']) ||
-        !is_string($_SESSION['role']) ||
-        trim($_SESSION['role']) === ''
-    ) {
-        sendJsonResponse(403, false, 'Admin access required.');
-    }
-
-    try {
-        $pdo = getDatabaseConnection();
-        $statement = $pdo->prepare(
-            'SELECT role, is_active FROM staff WHERE staff_id = :staff_id LIMIT 1'
-        );
-        $statement->execute([':staff_id' => $_SESSION['staff_id']]);
-        $staff = $statement->fetch(PDO::FETCH_ASSOC);
-    } catch (Throwable $exception) {
-        error_log('Admin authorization check failed.');
-        sendJsonResponse(500, false, 'Unable to verify administrator access.');
-    }
-
-    if (!$staff || (int) $staff['is_active'] !== 1 || $staff['role'] !== 'admin') {
-        unset($_SESSION['staff_id'], $_SESSION['role']);
-        sendJsonResponse(403, false, 'Admin access required.');
-    }
-
-    $_SESSION['role'] = $staff['role'];
+    requireAdmin();
 }
 
 // Generate or retrieve the CSRF token for the current session.

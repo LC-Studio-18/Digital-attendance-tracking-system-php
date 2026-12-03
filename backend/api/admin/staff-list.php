@@ -8,6 +8,9 @@ require_once __DIR__ . '/../../config/database.php';
 // Set the JSON response content type.
 header('Content-Type: application/json; charset=utf-8');
 
+// Only authenticated administrators may access this endpoint.
+requireAdminApi();
+
 // Only GET requests are supported.
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     header('Allow: GET');
@@ -20,9 +23,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     ]);
     exit;
 }
-
-// Only authenticated administrators may access this endpoint.
-requireAdmin();
 
 try {
     $pdo = getDatabaseConnection();

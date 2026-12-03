@@ -42,16 +42,24 @@ foreach ($requiredFields as $field) {
     }
 }
 
-if (
-    (array_key_exists('employee_number', $data) && !is_string($data['employee_number'])) ||
-    (array_key_exists('role', $data) && !is_string($data['role']))
-) {
+if (array_key_exists('role', $data) && !is_string($data['role'])) {
     sendJsonResponse(400, false, 'One or more staff fields are invalid.');
 }
 
-$employeeNumber = isset($data['employee_number']) && is_string($data['employee_number'])
-    ? trim($data['employee_number'])
-    : 'EMP-' . strtoupper(bin2hex(random_bytes(6)));
+$employeeNumberWasGenerated = !array_key_exists('employee_number', $data);
+if ($employeeNumberWasGenerated) {
+    $employeeNumber = 'EMP-' . strtoupper(bin2hex(random_bytes(6)));
+} else {
+    if (!is_string($data['employee_number'])) {
+        sendJsonResponse(400, false, 'One or more staff fields are invalid.');
+    }
+
+    $employeeNumber = trim($data['employee_number']);
+    if ($employeeNumber === '') {
+        sendJsonResponse(400, false, 'One or more staff fields are invalid.');
+    }
+}
+
 $firstName = trim($data['first_name']);
 $lastName = trim($data['last_name']);
 $email = trim($data['email']);
@@ -86,14 +94,33 @@ try {
         'INSERT INTO staff (employee_number, first_name, last_name, email, password_hash, role, is_active) '
         . 'VALUES (:employee_number, :first_name, :last_name, :email, :password_hash, :role, 1)'
     );
-    $insert->execute([
-        ':employee_number' => $employeeNumber,
-        ':first_name' => $firstName,
-        ':last_name' => $lastName,
-        ':email' => $email,
-        ':password_hash' => password_hash($temporaryPassword, PASSWORD_DEFAULT),
-        ':role' => $role,
-    ]);
+    $passwordHash = password_hash($temporaryPassword, PASSWORD_DEFAULT);
+    $maxInsertAttempts = $employeeNumberWasGenerated ? 3 : 1;
+    for ($attempt = 1; $attempt <= $maxInsertAttempts; $attempt++) {
+        try {
+            $insert->execute([
+                ':employee_number' => $employeeNumber,
+                ':first_name' => $firstName,
+                ':last_name' => $lastName,
+                ':email' => $email,
+                ':password_hash' => $passwordHash,
+                ':role' => $role,
+            ]);
+            break;
+        } catch (PDOException $exception) {
+            $isEmployeeNumberCollision =
+                ($exception->getCode() === '23000' || $exception->getCode() === 23000) &&
+                isset($exception->errorInfo[1], $exception->errorInfo[2]) &&
+                (int) $exception->errorInfo[1] === 1062 &&
+                strpos($exception->errorInfo[2], 'uq_staff_employee_number') !== false;
+
+            if (!$employeeNumberWasGenerated || !$isEmployeeNumberCollision || $attempt === $maxInsertAttempts) {
+                throw $exception;
+            }
+
+            $employeeNumber = 'EMP-' . strtoupper(bin2hex(random_bytes(6)));
+        }
+    }
 
     sendJsonResponse(200, true, 'Staff account created successfully.', [
         'staff_id' => (int) $pdo->lastInsertId(),
