@@ -20,13 +20,51 @@ function header(){
   $('greet-text').textContent = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
 }
 
-function setState(kind, msg){            // kind: loading | empty | error | null
-  const s = $('state'); s.className = 'f4-dashboard-admin__state' + (kind === 'error' ? ' f4-dashboard-admin__state--error' : ''); s.replaceChildren();
-  s.hidden = !kind; $('rows').parentElement.parentElement.setAttribute('aria-busy', kind === 'loading');
-  if (!kind) return;
-  if (kind === 'loading') s.append(h('div','f4-dashboard-admin__spin'));
-  s.append(h('div',null,msg));
-  if (kind === 'error'){ const b = h('button','f4-dashboard-admin__button','Try again'); b.onclick = () => load(); s.append(h('div'), b); }
+function setState(kind, msg) {
+    const state = $('state');
+    const tableWrapper = $('rows').parentElement.parentElement;
+
+    state.replaceChildren();
+
+    state.className = 'f4-dashboard-admin__state';
+
+    state.hidden = !kind;
+
+    tableWrapper.setAttribute(
+        'aria-busy',
+        kind === 'loading' ? 'true' : 'false'
+    );
+
+    if (!kind) return;
+
+    // Loading state
+    if (kind === 'loading') {
+        const spinner = h('div', 'f4-dashboard-admin__spin');
+        state.append(spinner);
+    }
+
+    // Message
+    const message = h('div', null, msg);
+    state.append(message);
+
+    // Error state with retry button
+    if (kind === 'error') {
+        state.classList.add('f4-dashboard-admin__state--error');
+
+        const retryButton = h(
+            'button',
+            'f4-dashboard-admin__button',
+            'Try again'
+        );
+
+        retryButton.type = 'button';
+
+        retryButton.addEventListener('click', () => {
+            load(true);
+        });
+
+        state.append(retryButton);
+    }
 }
 
 function renderRows(){
