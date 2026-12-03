@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     
                     // Call Chad's callback
                     if (window.EditTime && typeof window.EditTime.applySuccessfulCorrection === 'function') {
-                        window.EditTime.applySuccessfulCorrection(recordId, newClockIn, newClockOut);
+                        window.EditTime.applySuccessfulCorrection(recordId, newClockIn, newClockOut, reason);
                     } else {
                         alert("Time updated, but UI failed to refresh.");
                     }

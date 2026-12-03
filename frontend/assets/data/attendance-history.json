@@ -65,17 +65,18 @@
     {"record_id": 61, "employee_number": "DEMO-001", "first_name": "Ari", "last_name": "Example", "clock_in": "2026-11-11 08:00:00", "clock_out": null, "status": "Still IN", "duration": null}
   ],
   "recent_activity": [
-    {"time": "15:00", "name": "Paige Matthews", "action": "Clocked Out"},
-    {"time": "14:20", "name": "Mira Hendricks", "action": "Clocked Out"},
-    {"time": "13:00", "name": "HR Team Meeting", "action": null},
-    {"time": "12:40", "name": "Junaid Fredricks", "action": "Clocked In"},
-    {"time": "12:20", "name": "Placements Team Meeting", "action": null},
-    {"time": "11:00", "name": "Meeting with Cole Turner", "action": null},
-    {"time": "10:40", "name": "Student Brief", "action": null},
-    {"time": "09:20", "name": "Laura Trudeau", "action": "Clocked In"},
-    {"time": "09:10", "name": "Aisha Naidoo", "action": "Clocked In"},
-    {"time": "09:01", "name": "Cohort 19 Brief", "action": null},
-    {"time": "08:53", "name": "Prue Halliwell", "action": "Clocked In"},
-    {"time": "08:30", "name": "Amara Hendricks", "action": "Clocked In"}
+    { "time": "15:20", "name": "Prue Halliwell", "staff_id": "LC-322", "clock_in": "08:26", "clock_out": "15:20", "action": "Time Corrected", "reason": "Prue Halliwell left early for an appointment" },
+    { "time": "15:00", "name": "Paige Matthews", "action": "Clocked Out" },
+    { "time": "14:20", "name": "Mira Hendricks", "action": "Clocked Out" },
+    { "time": "13:00", "name": "HR Team Meeting", "action": null },
+    { "time": "12:40", "name": "Junaid Fredricks", "action": "Clocked In" },
+    { "time": "12:20", "name": "Placements Team Meeting", "action": null },
+    { "time": "11:00", "name": "Meeting with Cole Turner", "action": null },
+    { "time": "10:40", "name": "Student Brief", "action": null },
+    { "time": "09:20", "name": "Laura Trudeau", "action": "Clocked In" },
+    { "time": "09:10", "name": "Aisha Naidoo", "action": "Clocked In" },
+    { "time": "09:01", "name": "Cohort 19 Brief", "action": null },
+    { "time": "08:53", "name": "Prue Halliwell", "action": "Clocked In" },
+    { "time": "08:30", "name": "Amara Hendricks", "action": "Clocked In" }
   ]
 }
