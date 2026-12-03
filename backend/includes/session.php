@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/functions.php';
@@ -48,8 +47,15 @@ function startSession(): void
  */
 function startAuthenticatedSession(array $staff): void
 {
-    if (!isset($staff['staff_id'], $staff['role']) || !is_scalar($staff['staff_id']) || !is_string($staff['role']) || trim($staff['role']) === '') {
-        throw new InvalidArgumentException('Staff ID and role are required to start an authenticated session.');
+    if (
+        !isset($staff['staff_id'], $staff['role']) ||
+        !is_scalar($staff['staff_id']) ||
+        !is_string($staff['role']) ||
+        trim($staff['role']) === ''
+    ) {
+        throw new InvalidArgumentException(
+            'Staff ID and role are required to start an authenticated session.'
+        );
     }
 
     startSession();
@@ -93,6 +99,7 @@ function setLoginError(string $message): void
 function getAndClearLoginError(): ?string
 {
     startSession();
+
     $message = $_SESSION['login_error'] ?? null;
     unset($_SESSION['login_error']);
 

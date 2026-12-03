@@ -7,7 +7,6 @@ declare(strict_types=1);
  */
 function redirectTo(string $path): void
 {
-    // Send the browser to the requested page.
     header('Location: ' . $path);
     exit;
 }
@@ -17,12 +16,10 @@ function redirectTo(string $path): void
  */
 function isApiRequest(): bool
 {
-    // Read the current request path and headers.
     $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
     $acceptHeader = $_SERVER['HTTP_ACCEPT'] ?? '';
     $requestedWith = $_SERVER['HTTP_X_REQUESTED_WITH'] ?? '';
 
-    // Identify API routes, JSON requests and AJAX requests.
     return
         strpos($requestPath, '/api/') !== false ||
         stripos($acceptHeader, 'application/json') !== false ||
@@ -34,7 +31,6 @@ function isApiRequest(): bool
  */
 function denyUnauthenticatedRequest(): void
 {
-    // API clients receive JSON with HTTP 401.
     if (isApiRequest()) {
         http_response_code(401);
         header('Content-Type: application/json; charset=utf-8');
@@ -47,7 +43,6 @@ function denyUnauthenticatedRequest(): void
         exit;
     }
 
-    // Browser users are redirected to the production login page.
     redirectTo('/login.php');
 }
 
@@ -56,30 +51,21 @@ function denyUnauthenticatedRequest(): void
  */
 function requireLogin(): void
 {
-    // Load the existing session implementation.
     require_once __DIR__ . '/session.php';
-
-    // Load the existing database connection.
     require_once __DIR__ . '/../config/database.php';
 
-    // Start the session using the project's security settings.
     startSession();
-
-    // Prevent authenticated pages from being stored in the browser cache.
     sendNoCacheHeaders();
 
-    // Check that the required login details exist.
     if (
         !isset($_SESSION['staff_id'], $_SESSION['role']) ||
         !is_scalar($_SESSION['staff_id']) ||
         !is_string($_SESSION['role']) ||
         trim($_SESSION['role']) === ''
     ) {
-        // Return the appropriate response for unauthenticated users.
         denyUnauthenticatedRequest();
     }
 
-    // Retrieve the latest role and account status from the database.
     $pdo = getDatabaseConnection();
 
     $sql = 'SELECT role, is_active FROM staff
@@ -93,20 +79,15 @@ function requireLogin(): void
 
     $staff = $statement->fetch(PDO::FETCH_ASSOC);
 
-    // Reject accounts that no longer exist or have been deactivated.
     if (
         !$staff ||
         (int) $staff['is_active'] !== 1 ||
         !in_array($staff['role'], ['staff', 'manager', 'admin'], true)
     ) {
-        // Clear invalid authentication details.
         unset($_SESSION['staff_id'], $_SESSION['role']);
-
-        // Return an unauthenticated response.
         denyUnauthenticatedRequest();
     }
 
-    // Synchronize the session with the latest database role.
     $_SESSION['role'] = $staff['role'];
 }
 
@@ -115,13 +96,9 @@ function requireLogin(): void
  */
 function requireAdmin(): void
 {
-    // First make sure the user is logged in.
     requireLogin();
 
-    // Only users with the admin role can continue.
     if ($_SESSION['role'] !== 'admin') {
-
-        // Return JSON for API requests without admin permission.
         if (isApiRequest()) {
             http_response_code(403);
             header('Content-Type: application/json; charset=utf-8');
@@ -134,10 +111,8 @@ function requireAdmin(): void
             exit;
         }
 
-        // Return HTTP 403 for browser users without permission.
         http_response_code(403);
 
-        // Display the agreed Frontend access-denied message.
         exit('Access denied. You do not have permission to access this page.');
     }
 }
