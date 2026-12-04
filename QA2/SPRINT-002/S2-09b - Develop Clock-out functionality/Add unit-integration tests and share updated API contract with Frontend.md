@@ -47,7 +47,7 @@
 
 - Tester: Saajidah.
 - Test case ID: TC-01 to TC-09.
-- Branch: QA2.
+- Branch: `frontend2-feature/s2-09a-ui` .
 - Commit SHA / Figma version: Not yet recorded.
 - Environment: Windows, PHP 8.2.12, XAMPP/MySQL on port 3306.
 - Test command: `C:\xampp\php\php.exe tests\clock_out_test.php`

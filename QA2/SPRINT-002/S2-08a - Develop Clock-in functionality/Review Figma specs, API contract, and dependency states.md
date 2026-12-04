@@ -69,7 +69,7 @@ Pass.
 
 #### Evidence
 - Figma design: [S1-08 Clock-in Design](https://www.figma.com/design/Tlkxebvj6tGK2rqH57wFXN/S1-08?node-id=0-1&t=0aqGnl5ErYzrNuwV-1).
-- S2-08B API contract documentation.
+- S2-08B API documentation.
 - Dependency ticket references: S2-04, S2-07, S2-08B and S2-13A.
 
 #### Notes

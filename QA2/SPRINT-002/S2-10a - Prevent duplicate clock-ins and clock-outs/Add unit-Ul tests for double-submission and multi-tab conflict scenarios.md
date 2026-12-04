@@ -45,7 +45,7 @@
 
 - Tester: Saajidah.
 - Test case ID: TC-01 to TC-08.
-- Branch: QA2.
+- Branch: `frontend2-feature/s2-10a-error-handling`.
 - Commit SHA / Figma version: Not yet recorded.
 - Environment: Windows, Node.js automated testing environment.
 - Preconditions:

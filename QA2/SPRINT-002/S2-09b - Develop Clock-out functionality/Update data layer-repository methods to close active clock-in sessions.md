@@ -40,7 +40,7 @@
 
 - Tester: Saajidah.
 - Test case ID: TC-01 to TC-07.
-- Branch: QA2.
+- Branch: `frontend2-feature/s2-09a-ui`.
 - Commit SHA / Figma version: Not yet recorded.
 - Environment: Windows, local PHP application using XAMPP, MySQL database and VS Code.
 - Preconditions:

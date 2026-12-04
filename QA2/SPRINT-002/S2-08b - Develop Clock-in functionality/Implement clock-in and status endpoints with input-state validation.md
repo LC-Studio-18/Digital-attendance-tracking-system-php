@@ -49,7 +49,7 @@
 
 - **Tester:** Saajidah
 - **Test case ID:** TC-01 to TC-11
-- **Branch:** `backend2-feature/s2-08b-validation`
+- **Branch:** `frontend2-feature/s2-08a-ui`.
 - **Commit SHA / Figma version:** `43096dcefdf41172011820e85f6a74c878bd9d45`
 - **Environment:** ZIP project review, VS Code code inspection and backend implementation review.
 - **Preconditions:**

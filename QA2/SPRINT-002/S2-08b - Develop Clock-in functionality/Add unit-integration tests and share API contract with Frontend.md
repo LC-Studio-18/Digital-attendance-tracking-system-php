@@ -44,7 +44,7 @@
 - **Date:** 03/12/2026
 - **Tester:** Saajidah
 - **Test Case IDs:** TC-01 to TC-11
-- **Branch:** QA2
+- **Branch:** `frontend2-feature/s2-08a-ui` .
 - **Environment:** XAMPP / PHP / MySQL / VS Code
 - **Preconditions:**
   - Project files available.

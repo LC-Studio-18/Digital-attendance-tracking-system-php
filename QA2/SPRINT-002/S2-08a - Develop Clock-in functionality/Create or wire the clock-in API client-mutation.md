@@ -38,7 +38,7 @@
 ### 4 December 2026 - Clock-in API client and request handling review
 - Tester: Saajidah.
 - Test case IDs: TC-01, TC-02, TC-03, TC-04, TC-05, TC-06.
-- Branch: Pending developer branch confirmation.
+- Branch: `frontend2-feature/s2-08a-ui` .
 - Commit SHA / Figma version: Commit SHA pending confirmation; approved Figma design `S1-08`.
 - Environment: VS Code, local frontend application and browser Developer Tools.
 - Preconditions: Developer implementation available for review; S2-08B API contract accessible for comparison. Backend or mocked API responses available for request and response testing.

@@ -36,7 +36,7 @@
 ### 4 December 2026 - Initial component and UI review
 - Tester: Saajidah.
 - Test case IDs: TC-01, TC-02, TC-03, TC-04, TC-05.
-- Branch: Pending developer branch confirmation.
+- Branch: `frontend2-feature/s2-08a-ui`
 - Commit SHA / Figma version: Approved Figma design `S1-08`; commit SHA pending confirmation.
 - Environment: Local frontend application, browser and VS Code.
 - Preconditions: Developer implementation available for review; approved Figma design accessible for comparison.

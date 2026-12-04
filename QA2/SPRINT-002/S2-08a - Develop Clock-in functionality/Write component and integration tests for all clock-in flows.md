@@ -40,7 +40,7 @@
 ### 4 December 2026 - Clock-in component and integration test review
 - Tester: Saajidah.
 - Test case IDs: TC-01, TC-02, TC-03, TC-04, TC-05, TC-06, TC-07.
-- Branch: Pending developer branch confirmation.
+- Branch: `frontend2-feature/s2-08a-ui` .
 - Commit SHA / Figma version: Commit SHA pending confirmation; approved Figma design `S1-08`.
 - Environment: VS Code, frontend project, integrated terminal and available automated testing tools.
 - Preconditions: Developer implementation, automated test files, required project dependencies and testing scripts available.
@@ -92,4 +92,5 @@ Pass.
 - Component tests verify individual UI components and their behaviour.
 - Integration tests verify that different frontend parts work together, particularly the clock-in UI and API mutation.
 - Passing mocked integration tests does not establish that live backend or database integration works.
-- Passing this subtask does not mean the complete S2-08A clock-in functionality has passed QA.       
+- Passing this subtask does not mean the complete S2-08A clock-in functionality has passed QA. 
+- This is the       

@@ -43,7 +43,7 @@
 ### 2026-12-02 - Database constraint and concurrency review
 - Tester: Saajidah.
 - Test case ID: TC-01 to TC-08.
-- Branch: QA2.
+- Branch: `backend2-feature/s2-10b-error-handling`.
 - Commit SHA / Figma version: Not recorded.
 - Environment: Windows, PHP 8.2.12, MariaDB 10.4.32, InnoDB; migration/concurrency run on a disposable database.
 - Preconditions: Attendance database and relevant clock-in functionality are available. The database migration, constraint/index and transaction-handling implementation have been provided for review and testing.

@@ -46,7 +46,7 @@
 ### 2026-12-02 - Concurrency integration testing and API contract review
 - Tester: Saajidah.
 - Test case ID: TC-01 to TC-09.
-- Branch: QA2.
+- Branch: `backend2-feature/s2-10b-error-handling`.
 - Commit SHA / API contract version: Not recorded.
 - Environment: Windows, PHP 8.2.12, MariaDB 10.4.32/InnoDB; concurrency and API tests used disposable databases.
 - Preconditions: Clock-in and clock-out endpoints, database constraints, transactional locking and standardized conflict handling are implemented. The backend integration testing environment and API documentation are available.

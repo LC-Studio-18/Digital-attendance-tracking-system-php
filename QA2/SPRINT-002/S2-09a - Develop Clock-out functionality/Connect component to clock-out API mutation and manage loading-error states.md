@@ -48,7 +48,7 @@
 
 - **Tester:** Saajidah
 - **Test case ID:** TC-01 to TC-10
-- **Branch:** QA2
+- **Branch:** `frontend2-feature/s2-09a-ui`. 
 - **Commit SHA / Figma version:** Not yet recorded
 - **Environment:** Local PHP/MySQL environment using XAMPP, browser and VS Code
 - **Preconditions:**

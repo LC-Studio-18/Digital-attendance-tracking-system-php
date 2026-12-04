@@ -47,7 +47,7 @@
 ### 2026-12-02 - Backend endpoint validation and conflict response review
 - Tester: Saajidah.
 - Test case ID: TC-01 to TC-09.
-- Branch: QA2.
+- Branch: `backend2-feature/s2-10b-error-handling`.
 - Commit SHA / API contract version: Not recorded.
 - Environment: Windows, PHP 8.2.12, MariaDB 10.4.32/InnoDB; PHP integration tests on disposable databases.
 - Preconditions: Clock-in and clock-out backend endpoints are implemented. The attendance database is available, and a test employee account can be used to create and close attendance sessions.
