@@ -394,9 +394,6 @@
         valueNode("span", "Clock Out"),
         valueNode("strong", item.correction.clockOut)
       );
-      const badge = valueNode("span", "M", "activity-change-card__badge");
-      badge.setAttribute("aria-hidden", "true");
-      clockOut.append(badge);
       times.append(clockIn, clockOut);
 
       const reasonLabel = valueNode("strong", "Reason for Change", "activity-change-card__reason-label");

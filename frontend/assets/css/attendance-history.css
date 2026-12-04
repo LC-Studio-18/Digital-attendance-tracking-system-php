@@ -144,7 +144,6 @@ select.box{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .activity-change-card__field{position:relative;display:grid;gap:7px;min-width:0;color:#555;font-size:14px}
 .activity-change-card__field strong{display:block;min-height:27px;padding:4px 8px;border:1px solid #92999b;border-radius:5px;color:#090d0e;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .activity-change-card__field--out strong{border-color:var(--pill);color:var(--pill)}
-.activity-change-card__badge{position:absolute;z-index:2;top:-25px;right:-8px;display:grid;width:34px;height:34px;place-items:center;border-radius:50%;background:#ff4c32;border:3px solid #fff;color:#fff;font-size:16px;font-weight:800;line-height:1}
 .activity-change-card__reason-label{margin-bottom:-13px;color:#555;font-size:12px}
 .activity-change-card__reason{min-height:31px;padding:7px 8px;border:1px solid #92999b;border-radius:5px;color:#15191b;font-size:12px;line-height:1.25;overflow-wrap:anywhere}
 /* Tablet */
