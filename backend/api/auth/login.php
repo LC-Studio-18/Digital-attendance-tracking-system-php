@@ -1,13 +1,20 @@
 <?php
 
-require_once __DIR__ . '/config/database.php';
-require_once __DIR__ . '/includes/Staff.php';
-require_once __DIR__ . '/includes/LoginController.php';
-require_once __DIR__ . '/includes/session.php';
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../includes/Staff.php';
+require_once __DIR__ . '/../../includes/login-controller.php';
+require_once __DIR__ . '/../../includes/session.php';
 
-if($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  header('Location: /login.php');
-  exit;
+$scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$projectPath = '';
+if (preg_match('~^(.*)/(?:backend/api/auth/login|frontend/login-submit)\.php$~', $scriptName, $matches) === 1) {
+  $projectPath = $matches[1];
+}
+$loginUrl = $projectPath . '/frontend/login.php';
+$indexUrl = $projectPath . '/frontend/index.php';
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+  redirectTo($loginUrl);
 }
 
 $pdo = getDatabaseConnection();
@@ -22,9 +29,9 @@ if ($result['success']) {
     'role' => $user['role'],
   ]);
 
-  header('Location: /index.php');
+  header('Location: ' . $indexUrl);
   exit;
 }
 
 setLoginError($result['error']);
-redirectTo('/login.php');
+redirectTo($loginUrl);
