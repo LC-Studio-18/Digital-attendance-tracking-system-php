@@ -16,14 +16,14 @@ ini_set('display_errors', '0');
 header('Content-Type: application/json; charset=utf-8');
 
 // Matthew's file: getDatabaseConnection()
-require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../../config/database.php';
 
 // Vuvu's file: getStaffCurrentStatus(), getStaffHoursSummary(),
 // getRecentAttendanceRecords()
-require_once __DIR__ . '/../includes/dashboard-queries.php';
+require_once __DIR__ . '/../../includes/dashboard-queries.php';
 
 // Team 1's helper: startSession() (same session settings as login)
-require_once __DIR__ . '/../includes/session.php';
+require_once __DIR__ . '/../../includes/session.php';
 
 // A clock-in after this time is shown as "Late" (confirm with the team).
 const LATE_AFTER = '08:00:00';
