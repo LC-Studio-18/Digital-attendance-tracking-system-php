@@ -83,12 +83,16 @@ try {
         exit;
     }
 
+    $attendanceDate = date('Y-m-d', strtotime($oldTimes['clock_in']));
+    $newClockIn = $attendanceDate . ' ' . date('H:i:s', strtotime($newIn));
+    $newClockOut = $attendanceDate . ' ' . date('H:i:s', strtotime($newOut));
+
     // Update the attendance row with the corrected times
     $updateSuccess = updateAttendanceTimes(
         $pdo,
         $recordId,
-        $newIn,
-        $newOut
+        $newClockIn,
+        $newClockOut
     );
 
     if (!$updateSuccess) {
@@ -110,8 +114,8 @@ try {
         $adminId,
         $oldTimes['clock_in'],
         $oldTimes['clock_out'],
-        $newIn,
-        $newOut,
+        $newClockIn,
+        $newClockOut,
         $reason
     );
 

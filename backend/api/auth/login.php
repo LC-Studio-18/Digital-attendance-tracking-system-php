@@ -6,8 +6,8 @@ require_once __DIR__ . '/../../includes/login-controller.php';
 require_once __DIR__ . '/../../includes/session.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../../frontend/login.php');
-    exit;
+        header('Location: /../login.php');
+exit;
 }
 
 try {
@@ -32,15 +32,15 @@ try {
             $user['first_name'] . ' ' . $user['last_name']
         );
 
-        header('Location: ' . $basePath . '/frontend/dashboard-admin.php');
+        header('Location:  /dashboard-admin.php');
         exit;
     }
 
     $_SESSION['login_error'] = $result['error'];
     $_SESSION['old_email'] = trim($_POST['email'] ?? '');
 
-    header('Location: ' . $basePath . '/frontend/login.php');
-    exit;
+    header('Location: /login.php');
+exit;
 
 } catch (Throwable $e) {
     error_log($e->getMessage());
@@ -48,6 +48,6 @@ try {
     $_SESSION['login_error'] = 'Unable to sign in. Please try again.';
 
     $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME'], 4), '/\\');
-    header('Location: ' . $basePath . '/frontend/dashboard-admin.php');
-    exit;
+    header('Location:  /dashboard-admin.php');
+        exit;
 }
