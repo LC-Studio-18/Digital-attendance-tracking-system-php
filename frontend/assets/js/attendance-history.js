@@ -136,7 +136,7 @@
   function formatCorrectionTime(value) {
     if (value === null) return "Not set";
     const parsed = timestamp(value);
-    return parsed ? parsed.date + " " + parsed.time : "Unavailable";
+    return parsed ? parsed.time : "Unavailable";
   }
 
   // Turn one backend record into the fields this page displays.
@@ -178,10 +178,8 @@
 
     if (raw.action === "Attendance corrected") {
       activity.correction = {
-        oldClockIn: formatCorrectionTime(raw.old_clock_in),
-        oldClockOut: formatCorrectionTime(raw.old_clock_out),
-        newClockIn: formatCorrectionTime(raw.new_clock_in),
-        newClockOut: formatCorrectionTime(raw.new_clock_out),
+        clockIn: formatCorrectionTime(raw.new_clock_in),
+        clockOut: formatCorrectionTime(raw.new_clock_out),
         reason: typeof raw.reason === "string" ? raw.reason : ""
       };
     }
@@ -295,8 +293,9 @@
     const maxTop = Math.max(edge, window.innerHeight - cardRect.height - edge);
     const top = Math.min(Math.max(edge, preferredTop), maxTop);
     const maxLeft = Math.max(edge, window.innerWidth - cardRect.width - edge);
-    const left = Math.min(Math.max(edge, markerRect.left + markerRect.width / 2 - cardRect.width / 2), maxLeft);
-    const tailLeft = Math.min(cardRect.width - 16, Math.max(16, markerRect.left + markerRect.width / 2 - left));
+    const markerCenter = markerRect.left + markerRect.width / 2;
+    const left = Math.min(Math.max(edge, markerCenter - cardRect.width), maxLeft);
+    const tailLeft = Math.min(cardRect.width - 16, Math.max(16, markerCenter - left));
 
     card.classList.toggle("activity-change-card--below", placeBelow);
     card.style.left = left + "px";
@@ -388,13 +387,16 @@
       const clockIn = valueNode("div", "", "activity-change-card__field");
       clockIn.append(
         valueNode("span", "Clock In"),
-        valueNode("strong", item.correction.oldClockIn + " -> " + item.correction.newClockIn)
+        valueNode("strong", item.correction.clockIn)
       );
       const clockOut = valueNode("div", "", "activity-change-card__field activity-change-card__field--out");
       clockOut.append(
         valueNode("span", "Clock Out"),
-        valueNode("strong", item.correction.oldClockOut + " -> " + item.correction.newClockOut)
+        valueNode("strong", item.correction.clockOut)
       );
+      const badge = valueNode("span", "M", "activity-change-card__badge");
+      badge.setAttribute("aria-hidden", "true");
+      clockOut.append(badge);
       times.append(clockIn, clockOut);
 
       const reasonLabel = valueNode("strong", "Reason for Change", "activity-change-card__reason-label");
