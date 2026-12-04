@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS staff (
   first_name      VARCHAR(50)  NOT NULL,
   last_name       VARCHAR(50)  NOT NULL,
   email           VARCHAR(100) NOT NULL,
+  department      VARCHAR(100) NULL,
   password_hash   VARCHAR(255) NOT NULL,
   role            ENUM('staff','manager','admin') NOT NULL DEFAULT 'staff',
   is_active       TINYINT(1)   NOT NULL DEFAULT 1,
@@ -77,3 +78,60 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   INDEX idx_audit_record     (record_id),
   INDEX idx_audit_changed_by (changed_by)
 ) ENGINE=InnoDB;
+
+
+SHOW DATABASES;
+
+INSERT INTO staff (
+    employee_number,
+    first_name,
+    last_name,
+    email,
+    password_hash,
+    role,
+    is_active
+)
+VALUES (
+    'TEST001',
+    'Test',
+    'Employee',
+    'test.employee@example.com',
+    'temporary_hash_not_for_login',
+    'staff',
+    1
+);
+
+SELECT staff_id, employee_number, email, is_active
+FROM staff
+WHERE employee_number = 'TEST001';
+
+SELECT
+    staff_id,
+    employee_number,
+    first_name,
+    last_name,
+    email,
+    role,
+    is_active
+FROM staff
+WHERE role = 'admin';
+
+SELECT staff_id, employee_number, email, role, is_active
+FROM attendance_db.staff;
+
+SELECT staff_id, employee_number, email, role, is_active
+FROM staff
+WHERE email = 'admin@test.com';
+
+UPDATE staff
+SET role = 'admin'
+WHERE employee_number = 'TEST001';
+
+
+SELECT role, COUNT(*) AS total
+FROM attendance_db.staff
+GROUP BY role;
+
+SELECT staff_id, employee_number, email, role, is_active
+FROM staff
+WHERE employee_number = 'TEST001';

@@ -1,4 +1,3 @@
-
 /*
  * Staff Directory JavaScript — S2-19c
  *
@@ -23,10 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // API endpoint owned by the S2-19d backend task.
     const STAFF_LIST_API = '../backend/api/admin/staff-list.php';
-
-    // Keep mock data disabled. The page must show an error if the API
-    // is not available instead of silently displaying fake staff records.
-    const USE_MOCK_DATA = false;
 
     // Display a feedback message and hide the table.
     function showFeedback(message, state = 'loading') {
@@ -106,11 +101,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const row = document.createElement('tr');
 
             // Preserve the backend staff ID for future S2-19a actions.
-            // dataset assignment safely handles the attribute value.
             row.dataset.staffId = safeText(member.id);
 
+            // Display the employee identification number.
             row.appendChild(createCell(member.employee_id));
 
+            // Combine first and last names into one display value.
             const fullName = [
                 safeText(member.first_name),
                 safeText(member.last_name)
@@ -120,24 +116,29 @@ document.addEventListener('DOMContentLoaded', () => {
             row.appendChild(createCell(member.email));
             row.appendChild(createCell(member.department));
 
+            // Display the employee role.
             const roleCell = document.createElement('td');
             roleCell.appendChild(createLabel(member.role, 'role'));
             row.appendChild(roleCell);
 
+            // Display the employee account status.
             const statusCell = document.createElement('td');
             statusCell.appendChild(createLabel(member.status, 'status'));
             row.appendChild(statusCell);
 
-            // This cell is reserved for future staff management actions.
+            // Reserve this cell for future S2-19a staff actions.
             const actionsCell = createCell('', 'staff-directory__actions-cell');
             actionsCell.dataset.staffId = safeText(member.id);
             row.appendChild(actionsCell);
 
+            // Add the completed row to the table.
             tableBody.appendChild(row);
         });
 
-        // Update the count and display the completed table.
-        staffCount.textContent = `${staff.length} staff member${staff.length === 1 ? '' : 's'}`;
+        // Update the staff count and display the completed table.
+        staffCount.textContent =
+            `${staff.length} staff member${staff.length === 1 ? '' : 's'}`;
+
         feedback.hidden = true;
         tableWrapper.hidden = false;
     }
@@ -148,66 +149,37 @@ document.addEventListener('DOMContentLoaded', () => {
         staffCount.textContent = 'Loading staff members...';
 
         try {
-            let responseData;
-
-            if (USE_MOCK_DATA) {
-                // Development-only sample data matching the S2-19d contract.
-                responseData = {
-                    status: 'success',
-                    data: {
-                        count: 2,
-                        staff: [
-                            {
-                                id: 1,
-                                employee_id: 'EMP001',
-                                first_name: 'Sample',
-                                last_name: 'Staff',
-                                email: 'staff@example.com',
-                                department: 'Administration',
-                                role: 'staff',
-                                status: 'Active'
-                            },
-                            {
-                                id: 2,
-                                employee_id: 'EMP002',
-                                first_name: 'Sample',
-                                last_name: 'Manager',
-                                email: 'manager@example.com',
-                                department: 'Management',
-                                role: 'manager',
-                                status: 'Active'
-                            }
-                        ]
-                    }
-                };
-            } else {
-                // Request the current staff list from the S2-19d endpoint.
-                const response = await fetch(STAFF_LIST_API, {
-                    method: 'GET',
-                    credentials: 'same-origin',
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                });
-
-                // Read the response even when the HTTP status indicates an error.
-                responseData = await response.json();
-
-                if (!response.ok) {
-                    const errorMessage =
-                        responseData.message ||
-                        responseData.error?.message ||
-                        'Unable to load the staff list right now.';
-
-                    throw new Error(errorMessage);
+            // Request the current staff list from the S2-19d endpoint.
+            const response = await fetch(STAFF_LIST_API, {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json'
                 }
+            });
+
+            // Read the response even when the HTTP status indicates an error.
+            const responseData = await response.json();
+
+            // Handle unsuccessful HTTP responses.
+            if (!response.ok) {
+                const errorMessage =
+                    responseData.message ||
+                    responseData.error?.message ||
+                    'Unable to load the staff list right now.';
+
+                throw new Error(errorMessage);
             }
 
-            // Validate the expected API response structure.
+            // Support both the documented contract and Avela's current API.
+            const staffRecords = Array.isArray(responseData.data)
+                ? responseData.data
+                : responseData.data?.staff;
+
+            // Validate the API response before rendering.
             if (
                 responseData.status !== 'success' ||
-                !responseData.data ||
-                !Array.isArray(responseData.data.staff)
+                !Array.isArray(staffRecords)
             ) {
                 throw new Error(
                     responseData.message ||
@@ -216,10 +188,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Display the staff records.
-            renderStaff(responseData.data.staff);
+            renderStaff(staffRecords);
 
         } catch (error) {
-            // Log technical details for developers without exposing them to users.
+            // Log technical details for developers without exposing them in the page.
             console.error('Staff Directory loading error:', error);
 
             staffCount.textContent = 'Staff list unavailable';
@@ -232,10 +204,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Expose a refresh hook for future Add Employee integration.
-    // The Add Employee form can call this after a successful submission.
     window.refreshStaffDirectory = loadStaff;
 
     // Load the staff roster when the page opens.
     loadStaff();
 });
-

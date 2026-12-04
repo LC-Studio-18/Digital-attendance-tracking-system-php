@@ -6,13 +6,10 @@ require_once __DIR__ . '/../backend/config/config.php';
 require_once __DIR__ . '/../backend/includes/session.php';
 require_once __DIR__ . '/../backend/includes/functions.php';
 
-sendNoCacheHeaders();
-
 // Require the user to be logged in before accessing the dashboard.
 requireLogin();
 
-// The shared navigation and footer follow the role saved in the session
-// ('admin', 'manager' or 'staff').
+// The shared navigation and footer follow the role saved in the session.
 $navigationConfig = [
   'role' => $_SESSION['role'],
   'active' => 'dashboard',
