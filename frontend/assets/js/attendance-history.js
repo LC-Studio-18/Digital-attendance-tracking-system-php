@@ -149,6 +149,7 @@
       date: clockIn.date,
       clockIn: clockIn.time,
       clockOut: clockOut?.time ?? "",
+      clockOutDate: clockOut?.date ?? "",
       status: raw.clock_out === null ? "Still IN" : "Completed",
       department: typeof raw.department === "string" ? raw.department : "",
       late: raw.late === true
@@ -195,7 +196,7 @@
   // Request the attendance history API.
   async function fetchData(filters, signal) {
     if (!root.dataset.endpoint) throw new HistoryError("The attendance history service is not configured.");
-    const url = new URL("/includes/attendance-history-bridge.php", document.baseURI);
+    const url = new URL("includes/attendance-history-bridge.php", document.baseURI);
     if (url.origin !== location.origin || !["https:", "http:"].includes(url.protocol)) {
       throw new HistoryError("The attendance history service is not configured for this site.");
     }
@@ -301,8 +302,10 @@
     edit.dataset.recordId = record.id;
     edit.dataset.editTimeStaffName = record.name;
     edit.dataset.editTimeStaffId = record.employee;
+    edit.dataset.editTimeDate = record.date;
     edit.dataset.editTimeClockIn = record.clockIn;
     edit.dataset.editTimeClockOut = record.clockOut;
+    edit.dataset.editTimeClockOutDate = record.clockOutDate;
     edit.setAttribute("aria-haspopup", "dialog");
     edit.setAttribute("aria-controls", "edit-time-modal");
     edit.setAttribute("aria-label", "View attendance times for " + record.name + " (" + record.employee + ")");
@@ -575,18 +578,23 @@
   });
 
   window.EditTime = window.EditTime || {};
+  window.EditTime.reloadAttendanceHistory = () => load();
   // Let the corrections team update the matching row after a successful edit.
-  window.EditTime.updateAttendanceRow = function (recordId, clockIn, clockOut) {
+  window.EditTime.updateAttendanceRow = function (recordId, clockIn, clockOut, clockInDate, clockOutDate) {
     const record = currentRecords.find((item) => item.id === String(recordId));
     const currentRow = [...rows.children].find((row) => row.dataset.recordId === String(recordId));
     if (!record || !currentRow) throw new Error("The attendance record is not on this page.");
 
     const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-    if (!timePattern.test(clockIn) || (clockOut && !timePattern.test(clockOut))) {
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    if (!timePattern.test(clockIn) || (clockOut && !timePattern.test(clockOut)) ||
+        !datePattern.test(clockInDate) || (clockOutDate && !datePattern.test(clockOutDate))) {
       throw new Error("The corrected times are invalid.");
     }
+    record.date = clockInDate;
     record.clockIn = clockIn;
     record.clockOut = clockOut || "";
+    record.clockOutDate = clockOutDate || "";
     record.status = record.clockOut ? "Completed" : "Still IN";
     currentRow.replaceWith(renderRow(record));
   };
