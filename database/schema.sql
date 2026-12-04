@@ -11,6 +11,26 @@ CREATE DATABASE IF NOT EXISTS attendance_db
 
 USE attendance_db;
 
+
+
+CREATE TABLE IF NOT EXISTS departments (
+    department_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    department_name VARCHAR(100) NOT NULL UNIQUE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+
+department_id INT UNSIGNED NULL,
+
+CONSTRAINT fk_staff_department
+    FOREIGN KEY (department_id)
+    REFERENCES departments(department_id)
+    ON UPDATE CASCADE
+    ON DELETE SET NULL,
+
+INDEX idx_staff_department (department_id)
+
+
 CREATE TABLE IF NOT EXISTS staff (
   staff_id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   employee_number VARCHAR(20)  NOT NULL,
