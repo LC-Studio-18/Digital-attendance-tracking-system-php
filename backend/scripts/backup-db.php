@@ -222,6 +222,21 @@ if (!is_file($archivePath) || filesize($archivePath) <= 0) {
 $deletedFiles = rotateBackups($backupDir, $keepCount);
 $fileSize = (int) filesize($archivePath);
 
+$logDir = $backendDir . '/logs';
+if (!is_dir($logDir)) {
+    @mkdir($logDir, 0750, true);
+}
+
+$logFile = $logDir . '/backup.log';
+$logLine = sprintf(
+    '[%s] OK file=%s size=%d bytes%s',
+    $now->format('Y-m-d H:i:s'),
+    $fileName,
+    $fileSize,
+    PHP_EOL
+);
+@file_put_contents($logFile, $logLine, FILE_APPEND | LOCK_EX);
+
 echo sprintf(
     '[BACKUP OK] file=%s size=%d bytes pruned=%d%s',
     $fileName,
