@@ -15,14 +15,19 @@ if (
 }
 
 // Admin details.
+$adminDisplayName = trim((string) ($_SESSION['name'] ?? ''));
+if ($adminDisplayName === '') {
+    $adminDisplayName = 'Admin';
+}
+
 $adminName = htmlspecialchars(
-    $_SESSION['name'] ?? 'Admin',
+    $adminDisplayName,
     ENT_QUOTES,
     'UTF-8'
 );
 
-$firstInitial = mb_substr($_SESSION['name'] ?? 'Admin', 0, 1);
-$remainingName = trim(mb_substr($_SESSION['name'] ?? 'Admin', 1));
+$firstInitial = mb_substr($adminDisplayName, 0, 1);
+$remainingName = trim(mb_substr($adminDisplayName, 1));
 $secondInitial = $remainingName !== ''
     ? mb_substr($remainingName, 0, 1)
     : '';
@@ -92,7 +97,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
                 Dashboard
             </a>
 
-            <a href="attendance-log.php">
+            <a href="pages/admin/history.php">
                 <svg class="f4-dashboard-admin__ic" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="9"/>
                     <path d="M12 7v5l3 2"/>
@@ -219,11 +224,11 @@ $dataUrl = '../backend/api/staff-onsite.php';
             </p>
 
             <div>
-                <a class="f4-dashboard-admin__btn" href="attendance-log.php">
+                <a class="f4-dashboard-admin__btn" href="pages/admin/history.php">
                     View Staff<span class="f4-dashboard-admin__hide-m"> Attendance</span>
                 </a>
 
-                <a class="f4-dashboard-admin__btn" href="attendance-log.php">
+                <a class="f4-dashboard-admin__btn" href="pages/admin/history.php">
                     Attendance<span class="f4-dashboard-admin__hide-m"> Log</span>
                 </a>
             </div>
@@ -587,7 +592,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
 
         <a
             class="f4-dashboard-admin__bn-link"
-            href="attendance-log.php"
+            href="pages/admin/history.php"
             aria-label="Attendance"
         >
             <svg viewBox="0 0 24 24" aria-hidden="true">

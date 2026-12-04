@@ -112,6 +112,10 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 
       <form class="filters" id="filters" role="search" method="get" action="pages/admin/history.php">
         <input class="box" type="search" id="search" name="employee" placeholder="Search by Name or Staff ID" aria-label="Search by name or staff ID">
+        <select class="box" data-design-placeholder disabled aria-label="Department filter (not available yet)" title="Departments are not available yet"><option>All Departments</option></select>
+        <select class="box" data-design-placeholder disabled aria-label="Status filter (not available yet)" title="Not available yet"><option>Status</option></select>
+        <label class="box">In <input type="time" disabled aria-label="Clock-in filter (not available yet)"></label>
+        <label class="box">Out <input type="time" disabled aria-label="Clock-out filter (not available yet)"></label>
         <div class="filter-actions">
           <button class="btn" type="submit">Search</button>
           <button class="link" type="button" id="clearFilters">Clear filters</button>
@@ -157,7 +161,7 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 
       <div class="under">
         <!-- S2-18B integration hook. -->
-        <button type="button" class="btn" id="exportBtn" disabled>
+        <button type="button" class="btn" id="exportBtn">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M12 10v7m-3-3l3 3 3-3"/></svg>
           Download attendance records
         </button>
@@ -285,6 +289,7 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 <script src="assets/js/attendance-history.js" defer></script>
 <!-- Keep the existing modal UI. Only load correction submission scripts after ownership is resolved. -->
 <script src="assets/js/edit-time-modal.js" defer></script>
+<script src="assets/js/export-feedback.js" defer></script>
 <script src="assets/js/export-csv.js" defer></script>
 </body>
 </html>
