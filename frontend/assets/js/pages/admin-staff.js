@@ -1,14 +1,10 @@
 /**
  * Admin Staff Directory (S2-19a)
- * Aligned with add-employee-modal.php and staff-directory.php hooks:
- * - #add-employee-btn, #add-employee-modal, [data-modal-close]
- * - #add-employee-form (first_name, last_name, email, department)
- * - #first-name-error, #last-name-error, #email-error, #department-error
- * - #add-employee-form-message, #add-employee-submit, #add-employee-spinner
- * - [data-deactivate-id] inside staff table body
+ * Integrated with add-employee-modal.php, S2-19c (#staff-directory-table-body),
+ * and S2-19b endpoints (csrf-token.php, create-staff.php, deactivate-staff.php).
  */
 
-const USE_MOCK_API = true;
+const USE_MOCK_API = false;
 
 document.addEventListener('DOMContentLoaded', () => {
   const openModalBtn = document.querySelector('#add-employee-btn');
@@ -19,8 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const submitSpinner = document.querySelector('#add-employee-spinner');
   const closeModalTriggers = modal ? modal.querySelectorAll('[data-modal-close]') : [];
   const staffTableBody =
+    document.querySelector('#staff-directory-table-body') ||
     document.querySelector('#staffTableBody') ||
-    document.querySelector('#staff-table-body') ||
     document.querySelector('table tbody');
 
   if (!modal || !form) {
@@ -29,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let lastFocusedElement = null;
   let isSubmitting = false;
+  let cachedCsrfToken = '';
 
   const FIELD_CONFIG = {
     first_name: { inputId: 'first-name', errorId: 'first-name-error' },
@@ -37,31 +34,66 @@ document.addEventListener('DOMContentLoaded', () => {
     department: { inputId: 'department', errorId: 'department-error' }
   };
 
-  // --- Subdirectory-safe API & CSRF resolution ---
-  function getCsrfToken() {
-    return (
+  // --- Subdirectory-safe base path & S2-19b endpoint resolution ---
+  function getAppBasePath() {
+    const path = window.location.pathname || '/';
+    const frontendIdx = path.indexOf('/frontend/');
+    if (frontendIdx !== -1) {
+      return path.slice(0, frontendIdx);
+    }
+    const parts = path.split('/').filter(Boolean);
+    return parts.length > 1 ? `/${parts[0]}` : '';
+  }
+
+  function resolveApiUrl(relativePath) {
+    const cleanRel = relativePath.replace(/^\/+/, '');
+    const base = getAppBasePath();
+    return `${base}/${cleanRel}`.replace(/\/{2,}/g, '/');
+  }
+
+  async function fetchCsrfToken(forceRefresh = false) {
+    if (!forceRefresh && cachedCsrfToken) {
+      return cachedCsrfToken;
+    }
+
+    const attrToken =
       form.dataset.csrfToken ||
       form.querySelector('input[name="csrf_token"]')?.value ||
       document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
-      ''
-    );
-  }
+      '';
 
-  function getCreateEndpoint() {
-    return (
-      form.dataset.createUrl ||
-      form.getAttribute('action') ||
-      '../../../backend/api/admin/employees.php'
-    );
-  }
+    if (!forceRefresh && attrToken) {
+      cachedCsrfToken = attrToken;
+      return cachedCsrfToken;
+    }
 
-  function getDeactivateEndpoint(staffId) {
-    const base =
-      staffTableBody?.dataset.deactivateUrl ||
-      form.dataset.deactivateUrl ||
-      '../../../backend/api/admin/employees.php';
-    const sep = base.includes('?') ? '&' : '?';
-    return `${base}${sep}id=${encodeURIComponent(staffId)}`;
+    if (USE_MOCK_API) {
+      cachedCsrfToken = 'mock-csrf-token';
+      return cachedCsrfToken;
+    }
+
+    const res = await fetch(resolveApiUrl('backend/api/auth/csrf-token.php'), {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' }
+    });
+
+    if (!res.ok) {
+      return attrToken;
+    }
+
+    const json = await res.json().catch(() => ({}));
+    const token =
+      json.csrf_token ||
+      json.data?.csrf_token ||
+      json.token ||
+      attrToken ||
+      '';
+
+    if (token) {
+      cachedCsrfToken = token;
+    }
+    return cachedCsrfToken;
   }
 
   // --- 1. Modal Open / Close ---
@@ -111,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape' && !modal.hidden) closeModal();
   });
 
-  // --- 2. Field & General Error Helpers (toggles `hidden` attribute) ---
+  // --- 2. Validation Helpers (TC-04) ---
   function setFieldError(fieldName, message) {
     const cfg = FIELD_CONFIG[fieldName];
     if (!cfg) return;
@@ -123,7 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
       input.classList.add('is-invalid');
       input.setAttribute('aria-invalid', 'true');
     }
-
     if (errorEl) {
       errorEl.textContent = message;
       errorEl.hidden = false;
@@ -312,10 +343,73 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(notice);
   }
 
-  // --- 5. Create Employee Request (TC-05 / TC-06 / TC-07) ---
+  // --- 5. Directory Refresh & Row Action Controls ---
+  function ensureDeactivateButtons() {
+    if (!staffTableBody) return;
+
+    staffTableBody.querySelectorAll('tr').forEach((row) => {
+      const staffId =
+        row.dataset.staffId ||
+        row.querySelector('.staff-directory__actions-cell')?.dataset.staffId ||
+        '';
+      const actionsCell = row.querySelector('.staff-directory__actions-cell');
+      if (!staffId || !actionsCell) return;
+
+      const existingBtn = actionsCell.querySelector('[data-deactivate-id]');
+      if (existingBtn) return;
+
+      const statusText = (row.textContent || '').toLowerCase();
+      const isInactive =
+        row.dataset.status === 'inactive' ||
+        row.classList.contains('is-inactive') ||
+        (statusText.includes('inactive') && !statusText.includes('active'));
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-deactivate-id', staffId);
+      btn.className = 'staff-directory__deactivate-btn';
+      btn.textContent = isInactive ? 'Inactive' : 'Deactivate';
+      if (isInactive) {
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+      }
+      actionsCell.appendChild(btn);
+    });
+  }
+
+  async function refreshStaffDirectory() {
+    if (!staffTableBody) return;
+
+    if (USE_MOCK_API) {
+      ensureDeactivateButtons();
+      return;
+    }
+
+    try {
+      const res = await fetch(window.location.href, {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      if (!res.ok) return;
+
+      const html = await res.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const freshTbody = doc.querySelector('#staff-directory-table-body');
+      if (freshTbody) {
+        staffTableBody.innerHTML = freshTbody.innerHTML;
+        ensureDeactivateButtons();
+      }
+    } catch {
+      // Keep current table rows if background refresh encounters a transient error
+    }
+  }
+
+  // --- 6. Create Employee Request (TC-05 / TC-06 / TC-07) ---
   async function sendCreateEmployeeRequest(payload) {
     if (USE_MOCK_API) {
-      await new Promise((resolve) => setTimeout(resolve, 400));
+      await new Promise((resolve) => setTimeout(resolve, 350));
       const rand = Math.floor(1000 + Math.random() * 9000);
       return {
         ok: true,
@@ -323,19 +417,19 @@ document.addEventListener('DOMContentLoaded', () => {
         data: {
           success: true,
           employee: { id: Date.now(), ...payload, status: 'Active' },
-          temporary_password: `LC#${rand}Tmp!`
+          temporary_password: `LC@${rand}Tmp!`
         }
       };
     }
 
-    const csrfToken = getCsrfToken();
-    const response = await fetch(getCreateEndpoint(), {
+    const csrfToken = await fetchCsrfToken();
+    const response = await fetch(resolveApiUrl('backend/api/auth/admin/create-staff.php'), {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {})
       },
       body: JSON.stringify({
         ...payload,
@@ -343,13 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
       })
     });
 
-    let data = {};
-    try {
-      data = await response.json();
-    } catch {
-      data = {};
-    }
-
+    const data = await response.json().catch(() => ({}));
     return { ok: response.ok, status: response.status, data };
   }
 
@@ -368,8 +456,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!ok || data.success === false) {
         const msg =
           status === 403
-            ? 'Session or CSRF check failed (403). Refresh and try again.'
-            : data.message || `Could not create employee (HTTP ${status}).`;
+            ? 'Session or CSRF validation failed (403). Refresh and try again.'
+            : data.message || `Could not add employee (HTTP ${status}).`;
         setFormMessage(msg);
         showToast(msg, true);
         return;
@@ -378,6 +466,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const tempPassword = data.temporary_password || data.data?.temporary_password;
       const displayName = `${payload.first_name} ${payload.last_name}`.trim();
       closeModal();
+      await refreshStaffDirectory();
 
       if (tempPassword) {
         showOneTimePasswordToast(displayName, tempPassword);
@@ -393,36 +482,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // --- 6. Row Deactivate Action & In-Place Status Update (TC-08 / TC-09 / TC-10) ---
+  // --- 7. Deactivate Staff Action & In-Place Row Update (TC-08 / TC-09 / TC-10) ---
   async function sendDeactivateRequest(staffId) {
+    const numericId = /^\d+$/.test(String(staffId)) ? Number(staffId) : staffId;
+
     if (USE_MOCK_API) {
-      await new Promise((resolve) => setTimeout(resolve, 350));
-      return { ok: true, status: 200, data: { success: true, id: staffId, status: 'Inactive' } };
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return { ok: true, status: 200, data: { success: true, staff_id: numericId, status: 'Inactive' } };
     }
 
-    const csrfToken = getCsrfToken();
-    const response = await fetch(getDeactivateEndpoint(staffId), {
-      method: 'PATCH',
+    const csrfToken = await fetchCsrfToken();
+    const response = await fetch(resolveApiUrl('backend/api/auth/admin/deactivate-staff.php'), {
+      method: 'POST',
       credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {})
       },
       body: JSON.stringify({
-        id: staffId,
-        status: 'Inactive',
+        staff_id: numericId,
         ...(csrfToken ? { csrf_token: csrfToken } : {})
       })
     });
 
-    let data = {};
-    try {
-      data = await response.json();
-    } catch {
-      data = {};
-    }
-
+    const data = await response.json().catch(() => ({}));
     return { ok: response.ok, status: response.status, data };
   }
 
@@ -451,19 +535,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  ensureDeactivateButtons();
+
   if (staffTableBody) {
     staffTableBody.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-deactivate-id]');
       if (!btn || btn.disabled || btn.dataset.loading === 'true') return;
 
-      const staffId = btn.getAttribute('data-deactivate-id');
       const row = btn.closest('tr');
+      const staffId =
+        btn.getAttribute('data-deactivate-id') ||
+        btn.closest('.staff-directory__actions-cell')?.dataset.staffId ||
+        row?.dataset.staffId;
+
+      if (!staffId) return;
+
       const staffName =
         btn.getAttribute('data-employee-name') ||
         row?.querySelector('[data-employee-name], td:first-child')?.textContent.trim() ||
         'this staff member';
 
-      // Cancel sends zero requests (TC-08)
       const confirmed = window.confirm(
         `Deactivate ${staffName}? They will no longer be able to access LC Attends.`
       );
@@ -482,15 +573,16 @@ document.addEventListener('DOMContentLoaded', () => {
           btn.textContent = originalText;
           const errMsg =
             status === 403
-              ? 'Permission or CSRF error (403) while deactivating.'
+              ? 'Permission or CSRF validation failed (403).'
               : status === 404
-              ? 'Staff record not found (404).'
+              ? 'Staff member not found (404).'
               : data.message || `Failed to deactivate ${staffName} (HTTP ${status}).`;
           showToast(errMsg, true);
           return;
         }
 
         updateRowToInactive(row, btn);
+        await refreshStaffDirectory();
         showToast(`${staffName} is now Inactive.`);
       } catch {
         btn.disabled = false;
