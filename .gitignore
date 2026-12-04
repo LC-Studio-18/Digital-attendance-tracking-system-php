@@ -12,9 +12,14 @@ vendor/
 # Logs
 storage/logs/*
 !storage/logs/.gitkeep
+backup.log
 backend/logs/*.log
 
 # System files
 .DS_Store
 Thumbs.db
 **/credentials.php
+
+# Ignore generated database backups
+backend/backups/*.sql.gz
+!backend/backups/.gitkeep
