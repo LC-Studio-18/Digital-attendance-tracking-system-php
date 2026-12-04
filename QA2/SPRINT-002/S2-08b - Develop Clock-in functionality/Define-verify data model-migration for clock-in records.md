@@ -1,119 +1,94 @@
-# ST-01 – Define/Verify Data Model and Migration for Clock-in Records
+# ST-01 - Define/Verify Data Model and Migration for Clock-in Records
 
 ## Information
-
 - **Ticket ID:** S2-08B
 - **Subtask:** Define/Verify Data Model and Migration for Clock-in Records
 - **Assigned developer:** Nonhlanhla Kunene
 - **Tester:** Saajidah
-- **Current QA status:** Not Started
+- **Current QA status:** Pass (Code Review)
 
 ## Objective
-
-- Verify that the database structure supports recording employee clock-in events.
-- Confirm that the required database tables and columns are defined correctly.
-- Verify that clock-in records can be associated with the correct employee or authenticated user.
-- Check that timestamp fields support reliable storage of clock-in times.
-- Confirm that appropriate relationships, constraints and indexes are defined to maintain data integrity.
-- Verify that the database migration can be executed successfully without affecting existing attendance data.
+- Verify that the database structure and migration support storing clock-in records correctly.
+- Ensure that clock-in records are associated with the correct user and contain the required timestamp and attendance information.
 
 ## Acceptance Criteria
-
-- [ ] Database model supports storing clock-in attendance records.
-- [ ] Required columns for clock-in records are defined.
-- [ ] Clock-in records can be associated with the correct employee/user.
-- [ ] Timestamp fields support storing the recorded clock-in time.
-- [ ] Appropriate primary keys and foreign-key relationships are defined.
-- [ ] Relevant database constraints and indexes are implemented where required.
-- [ ] Migration creates or updates the required database structure successfully.
-- [ ] Existing database functionality and attendance records are not negatively affected by the migration.
+- [x] A database table or approved data model exists for storing clock-in records.
+- [x] Each clock-in record is associated with the correct user through an appropriate user reference.
+- [x] The data model contains the required fields for recording clock-in information.
+- [x] The clock-in timestamp uses an appropriate date/time data type.
+- [x] Appropriate primary keys, foreign keys, and constraints are defined.
+- [x] The schema file contains the required instructions to create the clock-in database structure.
+- [x] The schema uses IF NOT EXISTS to prevent duplicate table creation when re-run.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Review the proposed clock-in data model. | Database structure contains the necessary fields and relationships for clock-in records. | Not Started |
-| TC-02 | Inspect the clock-in record columns. | Required fields, including record identification, user association and timestamp information, are appropriately defined. | Not Started |
-| TC-03 | Review primary-key and foreign-key relationships. | Clock-in records are correctly associated with the relevant employee/user records. | Not Started |
-| TC-04 | Inspect timestamp field definitions. | Timestamp fields support storing clock-in dates and times in the agreed format. | Not Started |
-| TC-05 | Review database constraints and indexes. | Appropriate constraints and indexes support data integrity and efficient record retrieval. | Not Started |
-| TC-06 | Execute the database migration. | Migration completes successfully and creates or updates the required database structure. | Not Started |
-| TC-07 | Inspect the resulting database structure. | Database tables, columns, relationships and constraints match the approved data model. | Not Started |
-| TC-08 | Verify existing database functionality after migration. | Existing attendance tables and records remain intact and unaffected. | Not Started |
-| TC-09 | Review migration rollback, if supported. | Migration can be reversed according to the project's migration procedures without unintended data loss. | Not Started |
+| TC-01 | Review the clock-in database table or data model in VS Code. | The required table/model exists and supports storing clock-in records. | Passed |
+| TC-02 | Review the database columns and their data types. | Required fields, including the user reference and clock-in timestamp, use appropriate data types. | Passed |
+| TC-03 | Review the primary key and user relationship. | Each record has a unique identifier and is associated with the correct user. | Passed |
+| TC-04 | Review the database constraints. | Relevant foreign keys and constraints help prevent invalid or unrelated records. | Passed |
+| TC-05 | Review the migration file. | The schema file contains the correct instructions to create the clock-in database structure. | Passed |
+| TC-06 | Run the migration in the approved local test environment, if permitted. | The migration executes successfully and creates the expected database structure. | Not Run |
+| TC-07 | Inspect the database in phpMyAdmin after migration. | The expected table, columns, data types, indexes, and relationships are visible. | Not Run |
+| TC-08 | Check whether the migration can be run again safely, where supported. | The base schema uses IF NOT EXISTS to avoid duplicate table creation. | Passed (Code Review) |
 
 ## Linked Bugs
-
-- [Add bug references here if issues are identified during testing.]
+- None recorded.
+- No database structure issues were identified during the code review.
 
 ## Testing History
 
-### [Date] – Initial Clock-in Data Model and Migration Review
+### Initial QA Review - Pass (Code Review)
 
-- **Tester:** [Your name]
-- **Test Case IDs:** [TC-01 to TC-09]
-- **Branch:** [Developer branch]
-- **Commit SHA:** [Commit SHA]
-- **Database:** MySQL
-- **Environment:** [Operating system, MySQL version and local development environment]
-- **Preconditions:** MySQL database and existing attendance tables are available. Proposed clock-in data model and migration files have been provided for review.
+- **Tester:** Saajidah
+- **Test case ID:** TC-01 to TC-08
+- **Branch:** `backend2-feature/s2-08b-validation`
+- **Commit SHA / Figma version:** `43096dcefdf41172011820e85f6a74c878bd9d45`
+- **Environment:** ZIP project review, VS Code code inspection and database schema review.
+- **Preconditions:**
+  - The developer's S2-08B work was available in the project ZIP.
+  - The database schema and configuration files were accessible.
+  - The database structure was reviewed against the project requirements.
 
 #### Steps to Reproduce
-
-1. Open the project in the designated development/testing environment.
-2. Locate the database schema or data model definitions for clock-in records.
-3. Review the proposed table structure and identify the fields required to store clock-in information.
-4. Inspect the primary-key and foreign-key relationships.
-5. Verify that clock-in timestamp fields are appropriately defined.
-6. Review the database constraints and indexes.
-7. Locate the migration file responsible for creating or updating the clock-in database structure.
-8. Execute the migration using the project's documented migration procedure.
-9. Inspect the resulting database tables and columns using MySQL Workbench or the appropriate database management tool.
-10. Compare the resulting database structure against the approved data model.
-11. Verify that existing attendance tables and records remain intact.
-12. If rollback functionality is supported, review and verify the migration rollback procedure.
+1. Open the project in VS Code.
+2. Navigate to the database folder.
+3. Open `schema.sql`.
+4. Locate the `attendance` table definition.
+5. Review the table columns and their data types.
+6. Check the primary key and the foreign key connecting `staff_id` to the `staff` table.
+7. Review the unique constraints, check constraint and indexes.
+8. Check that the schema uses `CREATE TABLE IF NOT EXISTS`.
+9. Review the database configuration to confirm the application uses the configured MySQL connection.
 
 #### Expected Result
-
-- Clock-in data model contains the required database fields.
-- Each clock-in record can be associated with the correct employee/user.
-- Timestamp fields support reliable clock-in time storage.
-- Primary-key and foreign-key relationships are correctly defined.
-- Relevant database constraints and indexes are present.
-- Migration executes successfully without unexpected errors.
-- Resulting database structure matches the approved data model.
-- Existing attendance records and database functionality remain unaffected.
-- Migration rollback behaves as expected, where supported.
+- The clock-in database structure contains the required fields and relationships.
+- The primary key, foreign key and database constraints are correctly defined.
+- The schema supports safe table creation without creating duplicate structures.
 
 #### Actual Result
-
-[Record the actual database structure, migration behaviour and observations after testing.]
+- The attendance table was found in `database/schema.sql`.
+- The table contains `record_id`, `staff_id`, `clock_in`, `clock_out`, `created_at` and `updated_at`.
+- The `staff_id` foreign key correctly references the `staff` table.
+- The clock-in timestamp uses DATETIME and is required.
+- The primary key, unique constraint, check constraint and indexes are defined.
+- The schema uses IF NOT EXISTS for safe table creation.
+- Actual migration execution and phpMyAdmin inspection were not performed as part of this ZIP review.
 
 #### Result
-
-Not Run
+- Pass (Code Review).
 
 #### Bug Reference
-
-[Add linked bug references if applicable.]
+- None recorded.
 
 #### Evidence
-
-- [Screenshot of database table structure]
-- [Screenshot of column definitions and data types]
-- [Screenshot of primary-key and foreign-key relationships]
-- [Screenshot of migration execution]
-- [Screenshot of resulting database structure]
-- [Screenshot of existing attendance records, if relevant]
-- [Relevant migration file or commit reference]
+- `database/schema.sql` - Attendance table structure, keys, constraints and indexes.
+- `backend/config/database.php` - MySQL database connection configuration.
+- `config/credentials.example.php` - Database configuration example.
 
 #### Notes
-
-- This subtask focuses on database structure and migration, not the complete clock-in API functionality.
-- Do not assume that a correctly defined database table proves that clock-in records are being saved successfully.
-- Verify database relationships against the existing employee/user tables rather than assuming their column names.
-- Confirm that timestamp fields follow the project's agreed timezone and storage conventions.
-- Do not assume that duplicate clock-in prevention is fully implemented through database constraints; business validation and concurrency handling are also covered by backend logic.
-- If the migration cannot be executed because a required dependency is incomplete, record the subtask as Blocked where appropriate.
-- Do not mark database persistence as tested until actual records have been successfully inserted and verified.
-- Record any missing fields, incorrect relationships, migration failures or unintended database changes as findings.
+- The database structure and schema were reviewed directly from the project ZIP.
+- The base schema uses IF NOT EXISTS to support safe re-running.
+- Migration execution and phpMyAdmin inspection still require local database verification.
+- This subtask focuses on the database structure and migration, not on testing whether the clock-in API successfully saves attendance records.

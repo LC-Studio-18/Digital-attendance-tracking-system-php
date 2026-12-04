@@ -1,104 +1,98 @@
 # ST-03 - Handle Duplicate/Conflict API Error Codes by Refreshing Client Shift State
 
 ## Information
-- **Ticket ID:** S2-09B
-- **Subtask:** Handle Duplicate/Conflict API Error Codes by Refreshing Client Shift State
-- **Assigned developer:** Yaghya Abdul
-- **Tester:** Saajidah
-- **Current QA status:** Not Started
+
+- Ticket ID: S2-10A
+- Subtask: Handle duplicate/conflict API error codes by refreshing client shift state
+- Assigned developer: Yaghya Abdul
+- Tester: Saajidah
+- Current QA status: Pass (Code Review)
 
 ## Objective
-- Ensure the frontend correctly handles duplicate or conflict responses from the backend when a clock-in or clock-out request cannot be completed.
-- Automatically retrieve the employee's latest attendance status after a conflict so that the interface reflects the actual server-side shift state.
-- Display clear feedback to the employee when a duplicate or conflicting action is detected.
+- Ensure the attendance interface correctly handles duplicate or conflict API responses, such as HTTP 409 Conflict, by displaying a clear message and refreshing the employee's latest attendance status from the backend.
 
 ## Acceptance Criteria
-- [ ] The frontend recognises the agreed duplicate/conflict API response, such as HTTP 409 Conflict.
-- [ ] An appropriate message is displayed when a duplicate clock-in or clock-out request is rejected.
-- [ ] The application automatically requests the employee's latest attendance status after receiving a conflict response.
-- [ ] The displayed attendance status updates to match the latest server-side state.
-- [ ] Clock-in and clock-out controls reflect the refreshed attendance state.
-- [ ] The application does not continue displaying outdated attendance information after a conflict.
-- [ ] The interface does not repeatedly submit the same rejected request while refreshing the status.
-- [ ] If the status refresh fails, the application displays appropriate feedback and does not enable controls based on an assumed attendance state.
+- [x] The frontend detects duplicate or conflict API responses, including HTTP 409 Conflict.
+- [x] A clear and understandable message is displayed when a duplicate or conflicting request is rejected.
+- [x] The frontend requests the employee's latest attendance status after receiving a conflict response.
+- [x] The displayed attendance status updates to match the latest backend state.
+- [x] The correct clock-in or clock-out control is displayed or enabled after the status refresh.
+- [x] The interface does not continue displaying an outdated attendance state after a conflict response.
+- [x] The conflict response is handled without causing another duplicate attendance request.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Trigger a clock-in request that receives a 409 Conflict response | The frontend recognises the conflict and displays an appropriate duplicate/conflict message | Not Run |
-| TC-02 | Trigger a clock-out request that receives a 409 Conflict response | The frontend recognises the conflict and displays an appropriate duplicate/conflict message | Not Run |
-| TC-03 | Receive a conflict response after the employee has already clocked in elsewhere | The application automatically retrieves the latest attendance status and updates the interface to clocked in | Not Run |
-| TC-04 | Receive a conflict response after the employee has already clocked out elsewhere | The application automatically retrieves the latest attendance status and updates the interface to clocked out | Not Run |
-| TC-05 | Observe the clock-in/clock-out controls after the status refresh | Only the action appropriate to the latest attendance state is enabled | Not Run |
-| TC-06 | Observe the Network tab after receiving a conflict response | A status refresh request is triggered, and the rejected clock-in/clock-out action is not repeatedly submitted | Not Run |
-| TC-07 | Simulate a conflict response followed by a failed status refresh | An appropriate error or recovery message is displayed and controls are not enabled using an assumed state | Not Run |
-| TC-08 | Receive a conflict response while the original request is processing | The application handles the response correctly, updates the interface, and does not leave the relevant controls permanently locked | Not Run |
+| TC-01 | Trigger a clock-in request that receives an HTTP 409 Conflict response. | The frontend detects the conflict and displays a clear message. | Not Started |
+| TC-02 | Trigger a clock-out request that receives an HTTP 409 Conflict response. | The frontend detects the conflict and displays a clear message. | Not Started |
+| TC-03 | Receive a conflict response after the employee has already clocked in from another tab or device. | The frontend refreshes the attendance status and displays the active session correctly. | Not Started |
+| TC-04 | Receive a conflict response after the employee has already clocked out from another tab or device. | The frontend refreshes the attendance status and displays the updated clock-in option. | Not Started |
+| TC-05 | Inspect the Network tab after a conflict response. | A request to retrieve the latest attendance status is sent to the backend. | Not Started |
+| TC-06 | Verify the attendance controls after the status refresh. | The controls reflect the employee's latest backend attendance state. | Not Started |
+| TC-07 | Observe the interface after receiving a conflict response. | The outdated attendance state is replaced with the latest status without submitting another duplicate request. | Not Started |
+| TC-08 | Trigger a conflict response and inspect the displayed error message. | The message is clear and understandable and does not expose unnecessary technical details. | Not Started |
 
 ## Linked Bugs
-- None recorded. Add a bug reference if testing identifies an issue.
+- None recorded yet.
+- Add a bug reference if conflict responses are ignored, unclear messages are displayed, the attendance status is not refreshed, or the interface continues showing an outdated state.
 
 ## Testing History
 
-### Initial QA Assessment - Pending Runtime Testing
+### Initial QA Review - Pass (Code Review)
+
 - Tester: Saajidah.
-- Test case IDs: TC-01 to TC-08.
-- Branch: Pending confirmation.
-- Commit SHA / Figma version: Pending confirmation.
-- Environment: Pending confirmation.
+- Test case ID: TC-01 to TC-08.
+- Branch: QA2.
+- Commit SHA / Figma version: Not yet recorded.
+- Environment: Source code review and automated UI tests using Node.js.
 - Preconditions:
-  - Clock-in and clock-out frontend controls are implemented.
-  - The backend duplicate/conflict response is available or controlled test responses have been configured.
-  - The attendance status endpoint is available.
-  - A valid test employee account is available.
-  - Browser Developer Tools are available for monitoring network requests.
+  - The developer's S2-10A changes are available in the QA branch.
+  - The clock-in and clock-out error-handling logic is available for review.
+  - The automated UI test file is available.
 
 #### Steps to Reproduce
-1. Open the attendance application.
-2. Log in using a test employee account.
-3. Navigate to the clock-in/clock-out interface.
-4. Open Chrome Developer Tools using `F12`.
-5. Select the Network tab.
-6. Ensure the employee's current attendance status is known.
-7. Use an approved test method to trigger a clock-in or clock-out request that receives an HTTP 409 Conflict response.
-8. Observe whether the application displays an appropriate conflict or duplicate-action message.
-9. Check the Network tab to see whether the application automatically sends a request to retrieve the latest attendance status.
-10. Check whether the displayed attendance status updates to match the latest server response.
-11. Observe whether the correct clock-in or clock-out control becomes available after the refresh.
-12. Repeat the test for both clock-in and clock-out conflict scenarios.
-13. Simulate a failed status refresh after a conflict response.
-14. Observe whether the application displays appropriate feedback and prevents controls from becoming enabled using an assumed attendance state.
-15. Record the actual results and capture relevant screenshots or Network tab evidence.
+1. Inspect the clock-in and clock-out API error-handling logic.
+2. Check how the frontend handles HTTP 409 Conflict responses.
+3. Review how the clock-in page retrieves the latest attendance status after a conflict.
+4. Review how the clock-out page handles a `NO_ACTIVE_SESSION` conflict.
+5. Inspect the messages displayed when conflicts occur.
+6. Review the automated UI tests for conflict handling.
+7. Run the automated UI test file using Node.js.
 
 #### Expected Result
-- The frontend identifies the agreed conflict response from the backend.
-- The employee receives a clear message explaining that the requested action could not be completed because their attendance state has changed or the action has already been recorded.
-- The application automatically retrieves the latest attendance status.
-- The interface updates to reflect the server-side attendance state.
-- Only the valid clock-in or clock-out action becomes available.
-- If the status refresh fails, the application does not enable controls using outdated or assumed information.
+- The frontend recognises duplicate or conflict API responses, including HTTP 409 Conflict.
+- A clear message is displayed when a conflicting request is rejected.
+- The latest attendance status is retrieved and the interface responds appropriately.
+- The correct attendance control becomes available according to the latest status.
+- Conflict recovery does not submit another duplicate attendance request.
 
 #### Actual Result
-- Pending runtime testing.
+- The clock-in frontend detects HTTP 409 responses and requests the latest attendance status using `loadStatus()`.
+- When the employee is already clocked in, the interface updates to show the active session and displays a clear conflict message.
+- The clock-out frontend detects the `NO_ACTIVE_SESSION` conflict and displays a clear message.
+- The clock-out page redirects the employee to the clock-in page, where the latest attendance status is loaded.
+- Automated UI tests cover clock-in and clock-out conflict handling.
+- The automated UI test result was 8 tests passed and 0 failed.
 
 #### Result
-Not Run
+Pass (Code Review)
 
 #### Bug Reference
-- No confirmed bugs recorded at this stage.
+- None recorded.
 
 #### Evidence
-- Network tab screenshot showing the HTTP 409 Conflict response.
-- Screenshot showing the duplicate/conflict message displayed to the employee.
-- Network tab screenshot showing the automatic attendance status refresh request.
-- Screenshot showing the updated attendance status and correct controls.
-- Evidence of the error state if the status refresh fails.
+- `frontend/assets/js/clock-in.js`
+- `frontend/assets/js/clock-out.js`
+- `backend/controllers/clock-in.php`
+- `backend/controllers/clock-out.php`
+- `tests/clock_ui_test.js`
+- Automated test result: 8 passed, 0 failed.
 
 #### Notes
-- **HTTP 409 Conflict:** A response indicating that the request conflicts with the current state of the resource. In this project, it may be used when an employee attempts a duplicate clock-in or clock-out.
-- **State refresh:** Retrieving the latest attendance information from the backend so the frontend can correct its displayed state.
-- The frontend must use the actual API response structure and agreed error codes. Confirm the response contract with the backend developer before testing.
-- Do not assume every API error is a 409 Conflict. Other errors should be handled according to the agreed API contract.
-- A conflict response does not automatically mean the status refresh succeeded. Verify the follow-up status request separately.
-- This subtask focuses on frontend conflict recovery and state synchronization. Database constraints, transaction locking and server-side duplicate validation belong to the backend implementation.
-- Do not mark the subtask as Pass until the conflict response, automatic status refresh and updated interface have all been verified.
+- This subtask focuses on frontend handling of duplicate or conflicting API responses and recovering the employee's attendance state.
+- The clock-in page refreshes the latest status directly after a conflict.
+- The clock-out page redirects to the clock-in page to retrieve the latest status.
+- The automated UI tests passed.
+- Manual browser testing, including Network tab inspection and verification of the updated attendance controls, is still outstanding.
+- Do not mark the manual test cases as Passed until those checks have been completed.

@@ -1,37 +1,37 @@
 # ST-01 - Add Database-Level Constraint/Index and Transactional Locking to Prevent Concurrent Open Sessions
 
 ## Information
-  
+
 - **Ticket ID:** S2-10b
 - **Subtask:** Add Database-Level Constraint/Index and Transactional Locking to Prevent Concurrent Open Sessions
-- **Assigned developer:** Ishma-iel Gray
+- **Assigned developer:** Nuriyah Davids
 - **Tester:** Saajidah
-- **Current QA status:** Not Started
+- **Current QA status:** Not Passed (Pending Application and Verification)
 
 ## Objective
 - Prevent an employee from having multiple active/open clock-in sessions by enforcing database-level constraints and transactional locking.
 - Ensure simultaneous clock-in requests for the same employee cannot create duplicate open attendance records.
 
 ## Acceptance Criteria
-- [ ] A database-level constraint or suitable index prevents multiple active/open attendance sessions for the same employee.
-- [ ] The database migration or schema change is implemented correctly.
-- [ ] Transactional locking or an equivalent concurrency-control mechanism protects simultaneous attendance requests.
-- [ ] Only one concurrent clock-in request for the same employee can successfully create an active session.
-- [ ] A second request attempting to create another active session is rejected without creating a duplicate record.
+- [x] A database-level constraint or suitable index prevents multiple active/open attendance sessions for the same employee.
+- [x] The database migration or schema change is implemented correctly.
+- [x] Transactional locking or an equivalent concurrency-control mechanism protects simultaneous attendance requests.
+- [x] Only one concurrent clock-in request for the same employee can successfully create an active session.
+- [x] A second request attempting to create another active session is rejected without creating a duplicate record.
 - [ ] Existing attendance records are not incorrectly modified or deleted by the new constraint or migration.
 - [ ] The database remains consistent after a transaction succeeds or fails.
-- [ ] The implementation is compatible with the project's actual MySQL database version and storage engine.
+- [x] The implementation is compatible with the project's actual MySQL database version and storage engine.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Review the database migration or schema changes | The required database constraint/index is correctly defined to prevent multiple open sessions for the same employee | Not Run |
-| TC-02 | Attempt to create a second open attendance session for an employee who already has one | The database rejects the duplicate operation and preserves the existing active session | Not Run |
-| TC-03 | Attempt to create an open attendance session for a different employee | The database allows the valid session without affecting another employee's attendance record | Not Run |
-| TC-04 | Attempt to create a new open session after the employee's previous session has been closed | The database allows a new valid session, provided the implementation supports this attendance workflow | Not Run |
-| TC-05 | Submit two clock-in requests for the same employee simultaneously | Only one request successfully creates an open attendance session; the other is safely rejected or handled as a conflict | Not Run |
-| TC-06 | Review transaction and locking behaviour during simultaneous requests | Concurrent operations are safely controlled and cannot create duplicate open sessions | Not Run |
+| TC-01 | Review the database migration or schema changes | The required database constraint/index is correctly defined to prevent multiple open sessions for the same employee | Passed |
+| TC-02 | Attempt to create a second open attendance session for an employee who already has one | The database rejects the duplicate operation and preserves the existing active session | Passed |
+| TC-03 | Attempt to create an open attendance session for a different employee | The database allows the valid session without affecting another employee's attendance record | Passed |
+| TC-04 | Attempt to create a new open session after the employee's previous session has been closed | The database allows a new valid session, provided the implementation supports this attendance workflow | Passed |
+| TC-05 | Submit two clock-in requests for the same employee simultaneously | Only one request successfully creates an open attendance session; the other is safely rejected or handled as a conflict | Passed |
+| TC-06 | Review transaction and locking behaviour during simultaneous requests | Concurrent operations are safely controlled and cannot create duplicate open sessions | Passed |
 | TC-07 | Simulate a transaction failure during an attendance operation | The transaction is rolled back appropriately and no partial or inconsistent attendance record is left behind | Not Run |
 | TC-08 | Review existing attendance records after applying the migration or constraint | Existing valid records remain intact and no unintended records are removed or changed | Not Run |
 
@@ -40,12 +40,12 @@
 
 ## Testing History
 
-### [Date] - Database constraint and concurrency review
-- Tester: [Your name].
+### 2026-12-02 - Database constraint and concurrency review
+- Tester: Saajidah.
 - Test case ID: TC-01 to TC-08.
-- Branch: [Developer branch].
-- Commit SHA / Figma version: [Commit SHA or migration version].
-- Environment: [Operating system, PHP version, MySQL version, database name and local/staging environment].
+- Branch: QA2.
+- Commit SHA / Figma version: Not recorded.
+- Environment: Windows, PHP 8.2.12, MariaDB 10.4.32, InnoDB; migration/concurrency run on a disposable database.
 - Preconditions: Attendance database and relevant clock-in functionality are available. The database migration, constraint/index and transaction-handling implementation have been provided for review and testing.
 
 #### Steps to Reproduce
@@ -78,30 +78,35 @@
 - Existing valid attendance records remain intact after the database changes.
 
 #### Actual Result
-- To be recorded after reviewing and testing the implementation.
+- The `s2-10b_one_open_session_per_user.sql` migration applied successfully to a disposable database on MariaDB 10.4.32/InnoDB.
+- `php tests/concurrency_test.php 2 8` ran against a disposable database: all 14 checks passed.
+- Eight simultaneous clock-ins produced one recorded session and seven `ALREADY_CLOCKED_IN` results.
+- Eight simultaneous clock-outs produced one `CLOCK_OUT_RECORDED` and seven `NO_ACTIVE_SESSION` results.
+- Additional disposable-database checks passed for two different employees having separate open sessions and for opening a new session after clock-out.
+- The configured `attendance_db` still lacks `open_staff_id` and `uq_attendance_one_open_session`; no duplicate active employees were found during inspection. The migration was not applied to that database.
+- Transaction-failure rollback and preservation of pre-existing records were not tested.
 
 #### Result
-Not Run
+Not Passed - isolated implementation checks passed, but the configured application database is still missing the migration and two acceptance scenarios remain unverified.
 
 #### Bug Reference
 - To be recorded if an issue is identified.
 
 #### Evidence
-- Screenshot or output showing the database constraint/index definition.
-- Database migration file or schema-change reference.
-- Evidence showing that a duplicate open-session operation is rejected.
-- Database query results showing that only one open session exists for the employee.
-- API responses from simultaneous clock-in requests.
-- Evidence of transaction rollback or failure handling.
-- Automated test output covering concurrent requests.
+- Migration: `../../../database/s2-10b_one_open_session_per_user.sql`.
+- Concurrency test: `../../../tests/concurrency_test.php` - 14 checks passed on a disposable database.
+- MySQL/MariaDB compatibility verified on MariaDB 10.4.32 with InnoDB.
+- Transaction rollback and pre-existing-record preservation evidence: not collected.
 
 #### Notes
 - **Database constraint/index:** A database-level rule or structure that helps prevent invalid or duplicate records from being stored.
 - **Open session:** An attendance record where the employee has clocked in but has not yet clocked out.
 - **Transactional locking:** A mechanism that controls access to database records while a transaction is being processed, helping prevent conflicting simultaneous operations.
+- The implementation uses a generated column and unique index to enforce one open session per employee. This provides database-level concurrency protection without explicit transaction-level locking in the model.
 - A successful database constraint review does not automatically prove that concurrency protection works. Simultaneous requests must also be tested.
 - MySQL does not support every database's partial unique-index syntax. Verify that the developer's chosen constraint or index approach is compatible with the actual MySQL version and schema.
 - Do not assume table names, column names, index definitions or transaction commands. Verify them against the project's implementation.
 - Do not manually alter production attendance records to perform duplicate tests. Use an approved local or staging test environment.
 - This subtask focuses on database-level duplicate prevention and concurrency control. API validation and structured conflict responses are covered by the other backend subtasks.
-- Do not mark the subtask as Pass until both the database protection and simultaneous-request behaviour have been verified.
+- The configured application database has not had the S2-10B migration applied. Do not run concurrency tests against it using the current script; use a disposable database or dedicated test employee.
+- Do not mark the subtask as fully Passed until the configured database is migrated and transaction-failure/pre-existing-record checks are completed.

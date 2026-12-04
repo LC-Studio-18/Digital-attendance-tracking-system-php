@@ -1,146 +1,111 @@
-# ST-02 – Implement Clock-out Endpoint with Active-Session Validation
+# ST-02 - Implement Clock-out Endpoint with Active-session Validation
 
 ## Information
-
-- **Ticket ID:** S2-09B
-- **Subtask:** Implement Clock-out Endpoint with Active-Session Validation
-- **Assigned developer:** [Developer's name]
-- **Tester:** [Your name]
-- **Current QA status:** Not Started
+- Ticket ID: S2-09B
+- Subtask: Implement clock-out endpoint with active-session validation
+- Assigned developer: Yaghya Abdul
+- Tester: Saajidah
+- Current QA status: Pass (Code Review)
 
 ## Objective
-
-Verify that the backend clock-out endpoint has been implemented and correctly handles employee clock-out requests.
-
-The endpoint must authenticate the employee, identify their active clock-in session, validate whether a clock-out is allowed, and process the request using the appropriate repository or data-layer methods.
-
-If an employee has an active session, the endpoint should allow the clock-out request to proceed and return an appropriate response.
-
-If the employee does not have an active session, or the request is invalid, the endpoint should reject the request with an appropriate HTTP status code and structured error message.
+- Ensure the clock-out endpoint correctly validates the authenticated employee's active clock-in session before processing a clock-out request.
 
 ## Acceptance Criteria
-
-- [ ] A backend clock-out endpoint has been implemented.
-- [ ] The endpoint uses the correct HTTP method and route according to the agreed API contract.
-- [ ] The endpoint requires an authenticated employee session.
-- [ ] The endpoint identifies the correct employee using the authenticated session.
-- [ ] The endpoint checks whether the employee has an active clock-in session.
-- [ ] A valid clock-out request is accepted when an active session exists.
-- [ ] A clock-out request is rejected when no active session exists.
-- [ ] Invalid requests return appropriate HTTP status codes.
-- [ ] Error responses follow the agreed structured API format.
-- [ ] The endpoint calls the appropriate repository method to close the active session.
-- [ ] The endpoint handles unsuccessful database updates appropriately.
-- [ ] The endpoint returns the expected success response after a successful clock-out.
-- [ ] The endpoint does not report success when the clock-out operation fails.
+- [x] An authenticated endpoint exists to process clock-out requests.
+- [x] The endpoint verifies that the request belongs to an authenticated employee.
+- [x] The endpoint checks whether the employee has an active clock-in session before allowing clock-out.
+- [x] A valid clock-out request closes the employee's active session.
+- [x] An employee without an active clock-in session receives an appropriate HTTP status code and structured error message.
+- [x] Unauthorized requests are rejected with an appropriate HTTP status code and structured error message. (HTTP 401 with the legacy error/message response format.)
+- [x] The endpoint returns a consistent response containing the clock-out timestamp and session summary.
+- [x] Invalid requests do not cause incorrect attendance database updates.
 
 ## Test Cases
 
-| Test Case ID | Test Scenario | Expected Result | Actual Result | Status |
-|---|---|---|---|---|
-| TC-01 | Review the implemented clock-out endpoint. | The endpoint exists and follows the agreed backend structure. | [To be completed] | Not Started |
-| TC-02 | Check the endpoint route and HTTP method. | The route and method match the API contract. | [To be completed] | Not Started |
-| TC-03 | Send a clock-out request using an authenticated employee account with an active session. | The request is accepted and the clock-out operation is processed. | [To be completed] | Not Started |
-| TC-04 | Send a clock-out request without an active clock-in session. | The request is rejected with an appropriate error response. | [To be completed] | Not Started |
-| TC-05 | Send a clock-out request without being authenticated. | The request is rejected because the user does not have a valid session. | [To be completed] | Not Started |
-| TC-06 | Check whether the endpoint identifies the employee using the authenticated session. | The endpoint uses the logged-in employee's identity rather than trusting a user ID supplied by the client. | [To be completed] | Not Started |
-| TC-07 | Send a request with missing or invalid request data, if the endpoint requires a payload. | The request is validated and invalid data is rejected appropriately. | [To be completed] | Not Started |
-| TC-08 | Attempt to clock out using an employee account that has already clocked out. | The request is rejected because no active session remains. | [To be completed] | Not Started |
-| TC-09 | Check the database after a successful clock-out request. | The correct active attendance record is updated. | [To be completed] | Not Started |
-| TC-10 | Check the response after a successful clock-out request. | The endpoint returns the expected success status and response structure. | [To be completed] | Not Started |
-| TC-11 | Check the response after an unsuccessful clock-out request. | A structured error response is returned with an appropriate HTTP status code. | [To be completed] | Not Started |
-| TC-12 | Simulate or test a database update failure. | The endpoint does not report a successful clock-out when the database operation fails. | [To be completed] | Not Started |
-| TC-13 | Check whether another employee's active attendance record is affected. | Only the authenticated employee's intended active session is updated. | [To be completed] | Not Started |
-
-## HTTP Status Code Review
-
-Use this as a reference when checking the endpoint. The actual codes must match the agreed API contract.
-
-| HTTP Status Code | Meaning | Example Scenario |
-|---|---|---|
-| 200 OK | Request successful | Clock-out successfully processed. |
-| 401 Unauthorized | Authentication required | Employee is not logged in. |
-| 403 Forbidden | Access denied | Authenticated user does not have permission. |
-| 404 Not Found | Resource not found | No active session found, if this is the agreed API behaviour. |
-| 409 Conflict | Request conflicts with current state | Employee has already clocked out or has no active session, if specified by the contract. |
-| 422 Unprocessable Content | Validation failed | Request contains invalid information. |
-| 500 Internal Server Error | Server error | Unexpected backend or database failure. |
-
-**Important:** These are possible status codes, not a fixed requirement. Check the API contract to determine which code the project expects for each scenario.
+| Test ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| TC-01 | Review the clock-out endpoint implementation. | The endpoint is available and follows the project's documented API contract. | Passed (Code Review) |
+| TC-02 | Send a clock-out request while authenticated and with an active clock-in session. | The request is accepted and the active session is closed successfully. | Passed (Test Code Review) |
+| TC-03 | Send a clock-out request when the employee has no active clock-in session. | The endpoint rejects the request with an appropriate HTTP status code and structured error message. | Passed (Test Code Review) |
+| TC-04 | Send a clock-out request without an authenticated session. | The endpoint rejects the request and does not update the attendance record. | Passed (Test Code Review) |
+| TC-05 | Verify the response after a successful clock-out request. | The response contains the clock-out timestamp and relevant session summary. | Passed (Test Code Review) |
+| TC-06 | Verify the attendance record after a rejected clock-out request. | The attendance record remains unchanged when the request is invalid or unauthorized. | Passed (Test Code Review) |
+| TC-07 | Review the endpoint's handling of invalid or missing request data. | Invalid requests are handled safely and return structured error responses. | Passed (Test Code Review) |
 
 ## Linked Bugs
-
-| Bug ID | Description | Severity | Status |
-|---|---|---|---|
-| [Bug ID] | [Describe any issue found with the endpoint, authentication or active-session validation.] | [Low/Medium/High/Critical] | [Open/In Progress/Resolved] |
+- None recorded yet.
 
 ## Testing History
 
-### Test Run 1
+### Initial QA Review - Pass (Code Review)
 
-- **Date:** [Date]
-- **Tester:** [Your name]
-- **Environment:** [Local/Staging]
-- **Testing Tool:** [Postman/Thunder Client/Other]
-- **Testing Type:** Backend API / Functional Testing
-- **Test Cases Executed:** [TC numbers]
-- **Overall Result:** Not Run
+- Tester: Saajidah.
+- Test case ID: TC-01 to TC-07.
+- Branch: QA2.
+- Commit SHA / Figma version: Not yet recorded.
+- Environment: Windows, local PHP application using XAMPP, MySQL database and VS Code.
+- Preconditions:
+  - The developer's S2-09B changes have been pulled into the QA branch.
+  - The local PHP application is running.
+  - The MySQL database and attendance table are available.
+  - An authenticated employee account is available.
+  - An active clock-in record is available for valid clock-out testing.
 
-**Steps to Reproduce / Testing Steps:**
+#### Steps to Reproduce
+1. Open the project in VS Code.
+2. Locate `backend/controllers/clock-out.php`.
+3. Review how the endpoint checks the HTTP request method.
+4. Review how `requireLogin()` verifies the authenticated employee.
+5. Check how the endpoint retrieves the employee's `staff_id` from the session.
+6. Review how the endpoint checks for an active clock-in session.
+7. Inspect the response when an employee has no active session.
+8. Review how successful clock-out requests return the closed attendance record.
+9. Inspect the handling of unauthenticated requests.
+10. Review how missing or invalid request tokens are handled.
+11. Inspect `tests/clock_out_test.php` for the available endpoint test scenarios.
 
-1. Open the backend project in VS Code.
-2. Locate the clock-out endpoint and its related controller or route files.
-3. Review the endpoint implementation and identify how it checks authentication.
-4. Identify how the endpoint retrieves the employee's active clock-in session.
-5. Check how the endpoint handles requests when no active session exists.
-6. Open Postman or Thunder Client.
-7. Start the backend server using the project's configured command.
-8. Log in using a test employee account to establish an authenticated session.
-9. Send a clock-out request using the correct endpoint and HTTP method.
-10. Inspect the response status code and response body.
-11. Check whether the clock-out operation updates the correct attendance record in the database.
-12. Repeat the request after the employee has clocked out.
-13. Confirm that the second request is rejected because there is no longer an active session.
-14. Test an unauthenticated request.
-15. Record the results and capture supporting evidence.
-
-**Expected Result:**
-
-- The clock-out endpoint is available and uses the correct route and HTTP method.
-- Authenticated employees can clock out when they have an active session.
+#### Expected Result
+- Authenticated employees with an active clock-in session can clock out successfully.
 - Employees without an active session cannot clock out.
 - Unauthenticated requests are rejected.
-- The correct employee's attendance record is updated.
-- Successful requests return the expected response.
-- Invalid requests return structured error messages.
-- Failed database operations are not reported as successful.
+- Successful responses contain the expected clock-out timestamp and session summary.
+- Invalid or unauthorized requests do not cause incorrect database updates.
 
-**Actual Result:**
+#### Actual Result
+- The endpoint is implemented in `backend/controllers/clock-out.php`.
+- The endpoint accepts POST requests and returns HTTP 405 for other request methods.
+- `requireLogin()` checks the employee's authenticated session and validates the employee account.
+- The endpoint retrieves the employee's `staff_id` from the authenticated session.
+- The repository is called to close the employee's active clock-in session.
+- Requests without an active session receive HTTP 409 with the `NO_ACTIVE_SESSION` error code.
+- Successful requests receive HTTP 200 with the `CLOCK_OUT_RECORDED` response code and the attendance record under `data.record`.
+- The returned record includes the clock-out timestamp and `duration_seconds`.
+- Unauthenticated API requests receive HTTP 401 with an `Unauthenticated` error and message.
+- Missing, blank or oversized request tokens are rejected with HTTP 400 and `INVALID_REQUEST_TOKEN`.
+- The endpoint test file contains scenarios for successful requests, missing sessions, unauthenticated requests, invalid tokens and database errors.
+- The PHP endpoint tests were reviewed but not executed during this QA review.
 
-[Record what happened during testing. Include the request sent, HTTP status code, response body, active-session validation and database changes.]
+#### Result
+- Pass (Code Review).
+- Runtime execution of the PHP endpoint tests is still pending.
 
-**Result:** Not Run
+#### Bug Reference
+- None recorded.
 
-**Bug Reference:** [Enter bug ID if applicable]
+#### Evidence
+- `backend/controllers/clock-out.php`
+- `backend/includes/functions.php`
+- `backend/includes/error-handler.php`
+- `backend/models/AttendanceModel.php`
+- `frontend/clock-out-submit.php`
+- `docs/duplicate-clock-api.md`
+- `tests/clock_out_test.php`
 
-**Evidence:**
-
-- [Screenshot of the clock-out endpoint implementation]
-- [Screenshot of a successful clock-out request in Postman/Thunder Client]
-- [Screenshot of the successful response]
-- [Screenshot of a request rejected because no active session exists]
-- [Screenshot of an unauthenticated request]
-- [Screenshot of the attendance record before and after clock-out]
-
-## Notes
-
-- An endpoint is the backend route through which the frontend or another client communicates with the server.
-- Active-session validation checks whether the employee has an existing clock-in record that has not yet been closed.
-- Authentication confirms who the user is. Active-session validation checks whether that user is currently allowed to clock out.
-- The endpoint should use the identity from the authenticated session rather than trusting an employee ID supplied by the frontend.
-- A successful HTTP response should correspond to a successful database operation.
-- A request being rejected is not automatically a bug. It is correct behaviour when the employee does not have an active session.
-- Check the actual API contract before deciding whether a particular HTTP status code is correct.
-- Do not confuse this subtask with the repository update in ST-01. ST-01 checks the database methods; ST-02 checks whether the endpoint correctly uses the backend logic and validates the active session.
-- Duplicate-request and concurrency protection must also be assessed against the relevant requirements and subsequent subtasks.
-- If authentication, database connectivity or the clock-in endpoint is not ready, record the affected test cases as blocked rather than passed.
+#### Notes
+- The endpoint uses the authenticated employee's `staff_id` rather than accepting an employee ID from the request.
+- The endpoint returns HTTP 409 when the employee has no active clock-in session.
+- Successful responses include the clock-out timestamp and session duration.
+- Unauthenticated API requests use the legacy `error` and `message` response format rather than the standard `status`, `message` and `code` format.
+- The PHP test file includes endpoint scenarios, but its execution results have not yet been verified.
+- The test script drops and recreates a database named `attendance_test`. Confirm that this database is safe to use before running it.
+- Backend repository updates and duration persistence are also reviewed under the first S2-09B subtask.

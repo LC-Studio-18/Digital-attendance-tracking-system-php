@@ -1,122 +1,116 @@
-# ST-01 – Create/Wire Up Clock-out Button and Post-Clock-out Confirmation State
+# ST-01 - Create/Wire Up Clock-out Button and Post-Clock-out Confirmation State
 
 ## Information
-
 - **Ticket ID:** S2-09A
 - **Subtask:** Create/Wire Up Clock-out Button and Post-Clock-out Confirmation State
 - **Assigned developer:** Nhlakanipho Luthuli
 - **Tester:** Saajidah
-- **Current QA status:** Not Started
+- **Current QA status:** Pass
 
 ## Objective
-
-Verify that the clock-out button is correctly created and connected to the frontend clock-out functionality.
-
-The button should only be displayed when the employee is currently clocked in. When clicked, it should trigger the appropriate backend API request and display a loading state while the request is being processed.
-
-After a successful clock-out, the interface should transition out of the active clocked-in state and display a confirmation message with the recorded clock-out timestamp and shift duration, where provided by the backend.
-
-The interface should also handle unsuccessful requests without displaying a false success message or leaving the attendance status in an incorrect state.
+- Verify that the Clock-out button is displayed when the user has an active clock-in session.
+- Ensure that clicking the Clock-out button triggers the correct backend request.
+- Verify that a successful clock-out updates the interface and displays confirmation to the user.
 
 ## Acceptance Criteria
-
-- [ ] Clock-out button is displayed when the employee is currently clocked in.
-- [ ] Clock-out button matches the approved Figma design.
-- [ ] Clock-out button is connected to the appropriate frontend action or API mutation.
-- [ ] Clicking the button triggers the clock-out API request.
-- [ ] A loading or disabled state is displayed while the request is processing.
-- [ ] The interface prevents repeated submissions while the request is processing.
-- [ ] Successful clock-out updates the interface to show that the employee is no longer clocked in.
-- [ ] A clear confirmation message is displayed after successful clock-out.
-- [ ] The recorded clock-out timestamp is displayed correctly when returned by the backend.
-- [ ] Shift duration is displayed correctly when provided by the backend.
-- [ ] The interface does not display a success confirmation when the request fails.
-- [ ] The existing attendance interface remains stable after an unsuccessful request.
+- [x] The Clock-out button is displayed when the user is currently clocked in.
+- [x] The Clock-out button matches the approved Figma design.
+- [x] The button is connected to the clock-out functionality.
+- [x] Clicking the button triggers the expected backend API request.
+- [x] A loading or disabled state is displayed while the request is processing.
+- [x] After a successful clock-out, the interface updates to show that the user is no longer clocked in.
+- [x] A confirmation message is displayed after successful clock-out.
+- [x] The confirmation displays the recorded clock-out timestamp and shift duration when provided by the backend response.
+- [x] If the clock-out request fails, the user receives a clear error message without the interface displaying an incorrect successful clock-out state.
 
 ## Test Cases
 
-| Test Case ID | Test Scenario | Expected Result | Actual Result | Status |
-|---|---|---|---|---|
-| TC-01 | Check whether the clock-out button is displayed when the employee is clocked in. | The clock-out button is visible when an active clock-in session exists. | [To be completed] | Not Started |
-| TC-02 | Check whether the clock-out button is hidden or unavailable when the employee is not clocked in. | The employee cannot clock out when there is no active clock-in session. | [To be completed] | Not Started |
-| TC-03 | Compare the clock-out button with the approved Figma design. | The button's appearance, text, placement and styling match the approved design. | [To be completed] | Not Started |
-| TC-04 | Click the clock-out button. | The correct clock-out action is triggered and a backend API request is sent. | [To be completed] | Not Started |
-| TC-05 | Observe the interface while the clock-out request is processing. | A loading indicator or disabled button is displayed. | [To be completed] | Not Started |
-| TC-06 | Attempt to click the clock-out button repeatedly while the request is processing. | Repeated submissions are prevented while the first request is pending. | [To be completed] | Not Started |
-| TC-07 | Test a successful clock-out request. | The interface updates from the active clocked-in state to the clocked-out state. | [To be completed] | Not Started |
-| TC-08 | Check the post-clock-out confirmation message. | A clear confirmation message informs the employee that clock-out was successful. | [To be completed] | Not Started |
-| TC-09 | Check the displayed clock-out timestamp. | The timestamp matches the value returned by the backend and is displayed in the expected format. | [To be completed] | Not Started |
-| TC-10 | Check the displayed shift duration when provided by the backend. | The correct shift duration is displayed. | [To be completed] | Not Started |
-| TC-11 | Simulate or test a failed clock-out request. | An appropriate error message is displayed and no false success confirmation appears. | [To be completed] | Not Started |
-| TC-12 | Check the attendance interface after a failed request. | The interface remains stable and does not incorrectly change the employee's attendance status. | [To be completed] | Not Started |
+| Test ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| TC-01 | Open the clock-out page while logged in with an active clock-in session. | The Clock-out button is visible to the user. | Passed |
+| TC-02 | Compare the Clock-out button and confirmation layout with the approved Figma design. | The button and confirmation state follow the approved design. | Passed |
+| TC-03 | Review the Clock-out button's functionality in VS Code. | The button is connected to the correct clock-out action. | Passed |
+| TC-04 | Click the Clock-out button while the user has an active session. | The expected backend clock-out request is triggered. | Passed |
+| TC-05 | Observe the interface while the clock-out request is processing. | A loading or disabled state is displayed while the request is pending. | Passed |
+| TC-06 | Complete a successful clock-out request. | The interface updates from the active clocked-in state to the clocked-out state. | Passed |
+| TC-07 | Review the post-clock-out confirmation message. | A clear success confirmation is displayed. | Passed (Code Review) |
+| TC-08 | Check the clock-out timestamp and shift duration displayed in the confirmation. | The displayed information matches the successful backend response. | Passed |
+| TC-09 | Simulate or trigger a failed clock-out request using the available test setup. | A clear error message is displayed and the interface does not incorrectly show a successful clock-out. | Passed |
+| TC-10 | Open or refresh the clock-out page after successfully clocking out. | The interface reflects the user's updated clock-out status. | Passed |
 
 ## Linked Bugs
-
-| Bug ID | Description | Severity | Status |
-|---|---|---|---|
-| [Bug ID] | [Describe any issue found with the clock-out button, API connection or confirmation state.] | [Low/Medium/High/Critical] | [Open/In Progress/Resolved] |
+- None recorded yet.
+- Add a bug reference if the Clock-out button is missing, does not trigger the expected request, or the confirmation state displays incorrect information.
 
 ## Testing History
 
-### Test Run 1
+### Initial QA Review - Pass
 
-- **Date:** [Date]
-- **Tester:** [Your name]
-- **Environment:** [Local/Staging]
-- **Browser:** [Chrome/Firefox/Edge/Other]
-- **Test Cases Executed:** [TC numbers]
-- **Overall Result:** Not Run
+- **Tester:** Saajidah
+- **Test case ID:** TC-01 to TC-10
+- **Branch:** frontend2-feature/s2-09a-ui
+- **Commit SHA / Figma version:** Not yet recorded
+- **Environment:** Local PHP/MySQL environment using XAMPP, browser and VS Code
+- **Preconditions:**
+  - The developer's S2-09A work has been pulled into QA2.
+  - The local project is running.
+  - A test user account is available.
+  - The test user can be placed in an active clock-in session.
+  - The clock-out backend endpoint is available for integration testing.
 
-**Steps to Reproduce / Testing Steps:**
+#### Steps to Reproduce
+1. Open the project in VS Code.
+2. Locate the clock-out page and its related frontend JavaScript files.
+3. Review how the Clock-out button is connected to the clock-out functionality.
+4. Start the project using the documented local setup instructions.
+5. Log in using a test account that has an active clock-in session.
+6. Open the clock-out page in the browser.
+7. Check whether the Clock-out button is visible and compare it with the Figma design.
+8. Open Developer Tools by pressing F12 and select the Network tab.
+9. Click the Clock-out button.
+10. Observe whether the expected backend request is sent and whether a loading state appears.
+11. Check the response and observe whether the interface updates after a successful request.
+12. Review the confirmation message, timestamp and shift duration.
+13. Test an unsuccessful request using the available test setup and check the displayed error message.
+14. Refresh the page and verify that the updated clock-out status is displayed.
 
-1. Open the attendance application.
-2. Log in using a test employee account.
-3. Ensure that the employee has an active clock-in session.
-4. Navigate to the attendance page or area containing the clock-out control.
-5. Check whether the clock-out button is displayed.
-6. Compare the button with the approved Figma design.
-7. Open the browser's Developer Tools and select the Network tab.
-8. Click the clock-out button.
-9. Observe whether a backend API request is triggered.
-10. Check whether the button displays a loading or disabled state.
-11. After a successful response, check whether the interface updates to the clocked-out state.
-12. Verify the confirmation message, timestamp and shift duration, where available.
-13. Repeat the test using a controlled failed-request scenario to check the error message and interface behaviour.
-
-**Expected Result:**
-
-- The clock-out button is displayed for an employee with an active session.
+#### Expected Result
+- The Clock-out button is visible for users with an active clock-in session.
 - Clicking the button triggers the correct backend request.
-- A loading or disabled state appears while processing.
-- A successful response updates the interface to the clocked-out state.
-- A confirmation message and relevant shift information are displayed.
-- A failed request produces an appropriate error message without incorrectly updating the interface.
+- A loading or disabled state appears while the request is processing.
+- A successful response updates the interface and displays a confirmation.
+- The recorded clock-out timestamp and duration are displayed correctly when supplied by the backend.
+- Failed requests display an appropriate error message without incorrectly changing the user's attendance state.
 
-**Actual Result:**
+#### Actual Result
+- The clock-out page contains a Clock-out button that is enabled when the user has an active session.
+- The button opens a confirmation dialog before the clock-out action is submitted.
+- The JavaScript connects the confirmation action to `clock-out-submit.php` using a POST request.
+- A processing state is displayed while the request is being handled.
+- The successful response updates the interface to the clocked-out state.
+- The success confirmation displays "Clocked Out!" and uses the returned clock-out timestamp and duration when available.
+- Failed requests display an error message and provide a retry option without displaying a false successful clock-out state.
+- The existing QA results for TC-01 to TC-06 and TC-08 to TC-10 were retained.
+- TC-07 was confirmed through code review.
 
-[Record what happened during testing. Include the button behaviour, API request, loading state, confirmation message, timestamp, duration and error handling.]
+#### Result
+- Pass.
 
-**Result:** Not Run
+#### Bug Reference
+- None recorded.
 
-**Bug Reference:** [Enter bug ID if applicable]
+#### Evidence
+- `frontend/pages/clock-out.php`
+- `frontend/assets/js/clock-out.js`
+- `frontend/assets/css/pages/clock-out.css`
+- `frontend/clock-out-submit.php`
+- `backend/controllers/clock-out.php`
+- `docs/clock-out-api.md`
 
-**Evidence:**
-
-- [Screenshot of the clock-out button]
-- [Screenshot showing the loading state]
-- [Screenshot of the successful clock-out confirmation]
-- [Screenshot showing the timestamp and shift duration]
-- [Screenshot of the Network tab showing the API request and response]
-- [Screenshot of the error state, if applicable]
-
-## Notes
-
-- The clock-out button should only be available when an active clock-in session exists.
-- A visible button does not automatically mean it is connected to the backend.
-- Check the browser Network tab to confirm that clicking the button actually triggers the expected API request.
-- A loading state should prevent repeated submissions while the request is still processing.
-- The confirmation message should only appear after a successful backend response.
-- The timestamp and duration should be checked against the backend response. Do not assume the frontend generates or saves these values.
-- If mock data is being used, record that the result is based on mocked behaviour rather than a live backend integration.
-- Backend timestamp generation, persistence and server-side validation are outside this frontend subtask.
-- If the backend clock-out endpoint or API contract is not ready, record the dependency as a blocker or limitation instead of marking the affected tests as passed.
+#### Notes
+- The clock-out button and confirmation flow are implemented.
+- The frontend uses the shared status component for loading, success and error feedback.
+- The clock-out timestamp and duration are read from the backend response.
+- Backend timestamp generation, duration persistence and server-side validation belong to S2-09B.
+- Duplicate-submission prevention is covered by S2-10A.
+- TC-07 was confirmed through code review; this does not represent a separate runtime test.

@@ -1,130 +1,120 @@
-# ST-02 – Implement Clock-in and Status Endpoints with Input/State Validation
+# ST-02 - Implement Clock-in and Status Endpoints with Input/State Validation
 
 ## Information
-
 - **Ticket ID:** S2-08B
 - **Subtask:** Implement Clock-in and Status Endpoints with Input/State Validation
 - **Assigned developer:** Nonhlanhla Kunene
-- **Tester:** Saajidah 
-- **Current QA status:** Not Started
+- **Tester:** Saajidah
+- **Current QA status:** Pass (Implementation Review)
 
 ## Objective
-
-- Verify that the backend clock-in endpoint has been implemented correctly.
-- Confirm that authenticated employees can submit clock-in requests.
-- Verify that the backend validates incoming request data before processing clock-in events.
-- Confirm that the system checks the employee's current attendance state before allowing a new clock-in.
-- Verify that the clock-in status endpoint retrieves the correct current attendance information.
-- Ensure that invalid requests, unauthorized access and unexpected attendance states return appropriate HTTP status codes and structured error responses.
+- Verify that the backend provides an endpoint for recording a user's clock-in and an endpoint for retrieving their current clock-in status.
+- Ensure that incoming requests are validated and that the system checks the user's attendance state before allowing a clock-in.
+- Verify that the endpoints return appropriate HTTP status codes and structured responses for successful and unsuccessful requests.
 
 ## Acceptance Criteria
-
-- [ ] Authenticated clock-in endpoint is implemented and accessible.
-- [ ] Current clock-in/status endpoint is implemented and accessible.
-- [ ] Clock-in requests are validated before being processed.
-- [ ] Employee identity is obtained from the authenticated session rather than trusted client-supplied identity.
-- [ ] System checks the employee's current attendance state before allowing clock-in.
-- [ ] Valid clock-in requests are processed successfully.
-- [ ] Invalid or incomplete requests return appropriate error responses.
-- [ ] Duplicate or disallowed clock-in attempts are rejected appropriately.
-- [ ] Unauthorized requests are rejected.
-- [ ] Status endpoint returns the correct current clock-in/shift information.
-- [ ] API responses follow the documented response structure and HTTP status codes.
+- [x] An authenticated endpoint is available to record a user's clock-in.
+- [x] An endpoint is available to retrieve the current user's active clock-in or shift status.
+- [x] The clock-in endpoint validates the required request information before processing the request.
+- [x] The system checks the user's current attendance state before allowing a clock-in.
+- [x] Invalid or incomplete requests return appropriate HTTP status codes and structured error responses.
+- [x] Unauthenticated requests are rejected.
+- [x] Successful clock-in requests return a clear response containing the recorded clock-in information.
+- [x] The status endpoint returns the correct attendance status for the authenticated user.
+- [x] The clock-in request and response formats are documented for frontend integration. The status endpoint response still needs to be added to the API documentation.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Review the implemented clock-in endpoint. | Endpoint exists and follows the agreed API contract. | Not Started |
-| TC-02 | Submit a valid clock-in request as an authenticated employee. | Request is accepted and processed successfully. | Not Started |
-| TC-03 | Submit a clock-in request with missing required input. | Request is rejected with an appropriate validation error. | Not Started |
-| TC-04 | Submit a clock-in request with invalid input or malformed data. | Invalid input is rejected without creating an attendance record. | Not Started |
-| TC-05 | Attempt to clock in without an authenticated session. | Request is rejected with an appropriate unauthorized response. | Not Started |
-| TC-06 | Attempt to clock in when the employee is already clocked in. | Duplicate/disallowed clock-in is rejected with an appropriate response. | Not Started |
-| TC-07 | Review the employee identity used for clock-in. | Backend uses the authenticated employee identity rather than trusting a supplied user ID. | Not Started |
-| TC-08 | Request current clock-in status as an authenticated employee. | Correct current attendance status is returned. | Not Started |
-| TC-09 | Request current clock-in status without authentication. | Request is rejected with an appropriate unauthorized response. | Not Started |
-| TC-10 | Request status when the employee has no active clock-in record. | System returns the documented response indicating no active clock-in. | Not Started |
-| TC-11 | Inspect endpoint response codes and structures. | Success and error responses follow the documented API contract. | Not Started |
-| TC-12 | Review attendance state validation. | Invalid state transitions are rejected without creating inconsistent attendance records. | Not Started |
+| TC-01 | Review the clock-in endpoint implementation. | An endpoint exists to accept and process clock-in requests. | Passed |
+| TC-02 | Review the current-status endpoint implementation. | An endpoint exists to retrieve the authenticated user's current clock-in status. | Passed |
+| TC-03 | Review the valid clock-in request handling. | The backend accepts a valid request and returns the recorded clock-in information. | Passed (Code Review) |
+| TC-04 | Review clock-in request handling when required information is missing. | The request is rejected with an appropriate HTTP status code and structured validation error. | Passed (Code Review) |
+| TC-05 | Review clock-in request handling with invalid input. | The request is rejected and a clear validation error is returned. | Passed (Code Review) |
+| TC-06 | Review the attendance-state validation when the user already has an active clock-in record. | The request returns an appropriate conflict response instead of creating another active session. | Passed (Code Review) |
+| TC-07 | Review the current clock-in status response for an authenticated user. | The endpoint returns the correct current status for that user. | Passed (Code Review) |
+| TC-08 | Review the status response when the user has no active clock-in record. | The endpoint returns OUT status and a null attendance record. | Passed (Code Review) |
+| TC-09 | Review authentication protection on the clock-in endpoint. | Requests without an authenticated session are rejected with an unauthorized response. | Passed (Code Review) |
+| TC-10 | Review authentication protection on the current-status endpoint. | Requests without an authenticated session are rejected with an unauthorized response. | Passed (Code Review) |
+| TC-11 | Review the endpoint response formats and API documentation. | Clock-in request fields, response payloads and HTTP status codes are documented. The status endpoint response format is also available in the implementation. | Partial |
 
 ## Linked Bugs
-
-- [Add bug references here if issues are identified during testing.]
+- None recorded.
+- Follow up by documenting the current-status endpoint response format in the API documentation.
 
 ## Testing History
 
-### [Date] – Initial Clock-in and Status Endpoint Review
+### Initial QA Review - Pass (Implementation Review)
 
-- **Tester:** [Your name]
-- **Test Case IDs:** [TC-01 to TC-12]
-- **Branch:** [Developer branch]
-- **Commit SHA:** [Commit SHA]
-- **API Endpoints:** [Record clock-in and status endpoint URLs]
-- **HTTP Methods:** [Record the methods used]
-- **Environment:** [Operating system, PHP version, MySQL version and local development environment]
-- **Preconditions:** Database structure and migration are available. Authentication/session functionality is implemented. Backend clock-in and status endpoints are accessible for testing.
+- **Tester:** Saajidah
+- **Test case ID:** TC-01 to TC-11
+- **Branch:** `backend2-feature/s2-08b-validation`
+- **Commit SHA / Figma version:** `43096dcefdf41172011820e85f6a74c878bd9d45`
+- **Environment:** ZIP project review, VS Code code inspection and backend implementation review.
+- **Preconditions:**
+  - The developer's S2-08B work was available in the project ZIP.
+  - The backend controller, model and API documentation files were accessible.
+  - The implementation could be reviewed against the project requirements.
 
 #### Steps to Reproduce
-
-1. Open the project in the designated testing environment.
-2. Locate the backend clock-in and status endpoint implementations.
-3. Review the endpoint definitions and compare them against the agreed API contract.
-4. Start the local development server using the project's documented procedure.
-5. Establish an authenticated employee session.
-6. Submit a valid clock-in request using the documented endpoint and request format.
-7. Inspect the HTTP response and verify whether the request is processed successfully.
-8. Submit requests with missing or invalid input and inspect the validation responses.
-9. Attempt to access the endpoints without an authenticated session.
-10. Attempt another clock-in while the employee already has an active clock-in record.
-11. Request the employee's current attendance status.
-12. Request the status when no active clock-in record exists.
-13. Inspect the returned HTTP status codes and response structures.
-14. Verify that rejected requests do not create unintended attendance records.
+1. Open the project in VS Code.
+2. Locate the backend controller files.
+3. Open `backend/controllers/clock-in.php`.
+4. Review the POST request method validation and authentication check.
+5. Inspect how the request token is extracted and validated.
+6. Review how the backend checks whether the user already has an active attendance session.
+7. Open `backend/controllers/clock-in-status.php`.
+8. Review the GET request method validation and authentication check.
+9. Inspect how the authenticated user's active attendance record is retrieved.
+10. Review the JSON success and error response handling.
+11. Open `backend/includes/IdempotencyService.php` and inspect request-token validation and attendance record creation.
+12. Review `docs/duplicate-clock-api.md` for the documented clock-in request and response formats.
+13. Compare the implementation with the acceptance criteria.
 
 #### Expected Result
-
-- Clock-in endpoint accepts valid authenticated requests.
-- Invalid or incomplete requests are rejected appropriately.
-- Unauthenticated requests cannot access protected functionality.
-- Employee identity is obtained securely from the authenticated session.
-- Employees cannot create disallowed duplicate active clock-in records.
-- Status endpoint returns the correct current attendance information.
-- Employees without an active clock-in record receive the documented response.
-- HTTP status codes and structured responses match the API contract.
-- Rejected requests do not create incorrect or inconsistent attendance records.
+- Both the clock-in and current-status endpoints are available.
+- Valid requests are accepted and invalid requests are rejected.
+- The backend checks authentication and the user's current attendance state.
+- Appropriate HTTP status codes and structured responses are returned.
+- The current-status endpoint reports the correct status for the authenticated user.
+- The API contract is documented and consistent with the implementation.
 
 #### Actual Result
-
-[Record actual endpoint behaviour, validation responses, HTTP status codes and observations after testing.]
+- The clock-in handler was found in `backend/controllers/clock-in.php`.
+- The current-status handler was found in `backend/controllers/clock-in-status.php`.
+- The clock-in endpoint accepts POST requests and the status endpoint accepts GET requests.
+- Both endpoints use the shared authentication check.
+- The clock-in handler validates the request token and rejects missing or invalid tokens.
+- The backend checks for an existing active attendance session and returns a 409 conflict response when the user is already clocked in.
+- The server generates the clock-in timestamp using the Africa/Johannesburg timezone.
+- The status endpoint retrieves the authenticated user's active attendance record and returns IN or OUT status.
+- Structured JSON success and error responses are implemented.
+- The clock-in API request and response format is documented in `docs/duplicate-clock-api.md`.
+- The status endpoint response format is implemented but still needs to be added to the API documentation.
+- Actual HTTP endpoint execution was not performed during this ZIP review.
 
 #### Result
-
-Not Run
+- Pass (Implementation Review).
 
 #### Bug Reference
-
-[Add linked bug references if applicable.]
+- None recorded.
 
 #### Evidence
-
-- [Screenshot of endpoint implementation]
-- [Screenshot of successful clock-in API response]
-- [Screenshot of validation error response]
-- [Screenshot of unauthorized response]
-- [Screenshot of duplicate clock-in response]
-- [Screenshot of current clock-in status response]
-- [Relevant database records]
-- [Relevant commit reference]
+- `backend/controllers/clock-in.php` - Clock-in endpoint and request validation.
+- `backend/controllers/clock-in-status.php` - Current attendance status endpoint.
+- `backend/models/AttendanceModel.php` - Active attendance session retrieval.
+- `backend/includes/IdempotencyService.php` - Request-token validation and attendance record creation.
+- `backend/includes/functions.php` - Authentication checks.
+- `backend/includes/error-handler.php` - Structured JSON responses.
+- `docs/duplicate-clock-api.md` - Clock-in API request and response documentation.
 
 #### Notes
-
-- This subtask focuses on backend endpoint implementation and input/state validation.
-- Verify endpoint behaviour against the documented API contract rather than assuming endpoint names or request formats.
-- Do not trust a user ID supplied by the frontend as proof of employee identity. The authenticated session must determine which employee is clocking in.
-- Distinguish between authentication failures, validation failures and duplicate clock-in attempts.
-- A successful API response does not automatically prove that the database record was persisted correctly; verify persistence separately.
-- Do not assume that a status endpoint returns correct information without comparing its response against the actual database state.
-- Test using controlled employee accounts and avoid modifying other employees' attendance records.
-- Record any incorrect HTTP status codes, missing validation rules, unauthorized access or inconsistent attendance states as findings.
-- Backend timestamp generation and database persistence must also be verified as part of the wider S2-08B ticket.
+- The clock-in and current-status endpoint implementations were reviewed from the project ZIP.
+- The backend uses the authenticated user's session ID rather than accepting a user ID from the request.
+- The server generates the clock-in timestamp instead of relying on a client-submitted timestamp.
+- The clock-in endpoint checks for an existing active session before creating another record.
+- The current-status endpoint returns IN when an active session exists and OUT when no active session is found.
+- The status endpoint response should be added to the API documentation for frontend integration.
+- Actual HTTP request testing is still required to confirm runtime behaviour.
+- Detailed concurrency and duplicate-submission testing belongs to the relevant duplicate-prevention work under S2-10.

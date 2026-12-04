@@ -1,87 +1,99 @@
-# ST-XX - In-Flight Request Locking and Debouncing on Clock-In/Clock-Out Triggers
+# ST-01 - Add In-flight Request Locking and Debouncing on Clock-in/Clock-out Triggers
 
 ## Information
-- **Ticket ID:** S2-10a
-- **Subtask:** Add In-Flight Request Locking and Debouncing on Clock-In/Clock-Out Triggers
-- **Assigned developer:** Yaghya Abdul
-- **Tester:** Saajidah
-- **Current QA status:** Not Started
+- Ticket ID: S2-10A
+- Subtask: Add in-flight request locking and debouncing on clock-in/clock-out triggers
+- Assigned developer: Yaghya Abdul
+- Tester: Saajidah
+- Current QA status: Partial
 
 ## Objective
-- Prevent duplicate clock-in and clock-out requests by locking the relevant controls while a request is being processed and debouncing rapid repeated triggers.
+- Ensure the clock-in and clock-out buttons are immediately locked while a request is processing, preventing employees from accidentally submitting duplicate requests through rapid clicks.
 
 ## Acceptance Criteria
-- [ ] Clock-in controls are temporarily disabled or locked while a clock-in request is in progress.
-- [ ] Clock-out controls are temporarily disabled or locked while a clock-out request is in progress.
-- [ ] Rapid repeated clicks do not trigger multiple simultaneous requests.
-- [ ] Debouncing prevents repeated triggers within the configured debounce interval.
-- [ ] The request lock is released after a successful response.
-- [ ] The request lock is also released after a failed response or network error.
-- [ ] Users receive appropriate feedback when a request succeeds or fails.
-- [ ] Locking and debouncing do not prevent legitimate subsequent clock-in or clock-out actions.
+- [x] The clock-in button is immediately disabled when a clock-in request is submitted.
+- [x] The clock-out button is immediately disabled when a clock-out request is submitted.
+- [x] Rapid repeated clicks do not trigger multiple clock-in requests.
+- [x] Rapid repeated clicks do not trigger multiple clock-out requests.
+- [x] The relevant button remains locked while its request is processing.
+- [x] The button state updates correctly after a successful request.
+- [x] The button state is handled correctly when a request fails.
+- [x] Only the valid action for the employee's current attendance state is available.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Click Clock In once | Only one clock-in request is submitted | Not Run |
-| TC-02 | Rapidly click Clock In multiple times | Duplicate requests are prevented | Not Run |
-| TC-03 | Click Clock Out once | Only one clock-out request is submitted | Not Run |
-| TC-04 | Rapidly click Clock Out multiple times | Duplicate requests are prevented | Not Run |
-| TC-05 | Trigger the same action while its request is processing | Additional requests are prevented while the control is locked | Not Run |
-| TC-06 | Simulate a failed request or network error | Request lock is released and the user can retry | Not Run |
-| TC-07 | Complete a successful request and attempt another valid action | Control becomes available for legitimate subsequent actions | Not Run |
-| TC-08 | Inspect network requests during rapid repeated clicks | Only the intended request is sent; duplicate requests are not generated | Not Run |
+| TC-01 | Click the clock-in button once. | The button is immediately disabled while the clock-in request is processing. | Passed |
+| TC-02 | Rapidly click the clock-in button multiple times. | Only one clock-in request is submitted. | Passed |
+| TC-03 | Click the clock-out button once. | The button is immediately disabled while the clock-out request is processing. | Passed |
+| TC-04 | Rapidly click the clock-out button multiple times. | Only one clock-out request is submitted. | Passed |
+| TC-05 | Observe the relevant button while the request is still processing. | The button remains locked until the request finishes. | Passed |
+| TC-06 | Complete a clock-in or clock-out request successfully. | The interface updates to reflect the employee's latest attendance state. | Pass |
+| TC-07 | Cause a clock-in or clock-out request to fail. | The interface handles the error and restores the appropriate button state. | Not Started |
+| TC-08 | Inspect the browser Network tab after rapidly clicking a trigger button. | No duplicate requests are sent for the same action. | Not Started |
 
 ## Linked Bugs
-- None recorded. Bugs will be documented if defects are identified during testing.
+- None recorded yet.
+- Add a bug reference if rapid clicks submit duplicate requests, buttons remain incorrectly locked, or the interface displays an incorrect attendance state.
 
 ## Testing History
 
-### Initial QA Assessment
+### Initial QA Review - Partial
+
 - Tester: Saajidah.
-- Test case IDs: TC-01 to TC-08.
-- Branch: Pending confirmation.
-- Commit SHA / Figma version: Pending confirmation.
-- Environment: Pending testing.
+- Test case ID: TC-01 to TC-08.
+- Branch: QA2.
+- Commit SHA / Figma version: Not yet recorded.
+- Environment: Windows, local PHP application using XAMPP, MySQL database and browser Developer Tools.
 - Preconditions:
-  - Clock-in and clock-out functionality is available.
-  - Application is running in the test environment.
-  - Browser developer tools are available.
-  - A valid test employee/account is available.
+  - The developer's S2-10A changes have been pulled into the QA branch.
+  - The local PHP application is running.
+  - The clock-in and clock-out functionality is available.
+  - An authenticated employee account is available.
+  - The browser Developer Tools Network tab is accessible.
 
 #### Steps to Reproduce
-1. Open the attendance application.
-2. Navigate to the clock-in interface.
-3. Click Clock In once and observe the button behaviour.
-4. Attempt to click Clock In repeatedly while the request is processing.
-5. Inspect the browser Network tab to determine how many requests were submitted.
-6. Repeat the same process using the Clock Out button.
-7. Simulate a failed request or network interruption and observe whether the controls become available again.
-8. After a successful request, verify that legitimate subsequent actions remain possible.
+1. Open the project in VS Code.
+2. Locate the clock-in and clock-out components and review their button-handling logic.
+3. Open the local application in a browser.
+4. Sign in with a valid employee account.
+5. Navigate to the clock-in interface.
+6. Click the clock-in button once and observe whether it becomes disabled while processing.
+7. Rapidly click the clock-in button multiple times and inspect the Network tab for duplicate requests.
+8. Complete the clock-in action and verify that the interface updates.
+9. Navigate to the clock-out interface.
+10. Repeat the single-click and rapid-click tests for the clock-out button.
+11. Observe whether the relevant button remains locked while the request is processing.
+12. Test how the interface responds when a request fails.
+13. Record the button behaviour and the number of requests submitted.
 
 #### Expected Result
-- Only one request should be processed for each intended clock-in or clock-out action.
-- Controls should be locked while the corresponding request is in progress.
-- Rapid repeated triggers should not generate duplicate requests.
-- Controls should become available again after successful or unsuccessful requests.
-- Appropriate feedback should be displayed to the user.
+- Clock-in and clock-out buttons are immediately locked while their respective requests are processing.
+- Rapid repeated clicks do not submit duplicate requests.
+- Buttons remain locked until the request finishes.
+- The interface updates correctly after successful requests.
+- Failed requests are handled appropriately without leaving the buttons incorrectly locked.
+- Only the valid action for the employee's current attendance state is available.
 
 #### Actual Result
-- Pending implementation review and runtime testing.
+- TC-01 to TC-06 passed.
+- The project includes automated UI tests covering request locking, rapid-click protection and attendance-state handling.
+- TC-07 and TC-08 have not yet been completed.
 
 #### Result
-Not Run
+Partial
 
 #### Bug Reference
-- No confirmed bugs recorded at this stage.
+- None recorded.
 
 #### Evidence
-- No screenshots or network recordings captured yet.
+- Automated UI test file: `tests/clock_ui_test.js`.
+- Automated test run: 8 tests passed, 0 failed.
+- Pending browser evidence for TC-07 and TC-08.
 
 #### Notes
-- Verify both frontend button behaviour and actual network requests.
-- A disabled-looking button alone does not prove duplicate requests are prevented.
-- Check that request locks are released after both successful and failed requests.
-- Confirm that legitimate subsequent attendance actions remain possible.
-- Do not mark the subtask as Passed until rapid-click behaviour and request handling have been verified at runtime.
+- This subtask focuses on frontend protection against accidental duplicate clock-in and clock-out requests.
+- Button locking and debouncing help prevent repeated submissions from the interface.
+- Backend duplicate and concurrency protection are covered separately under S2-10B.
+- Do not mark this subtask as Passed until the remaining test cases have been completed.

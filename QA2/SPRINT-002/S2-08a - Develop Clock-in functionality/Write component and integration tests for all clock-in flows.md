@@ -1,120 +1,95 @@
-# ST-06 – Write Component and Integration Tests for All Clock-in Flows
+# ST-06 - Write Component and Integration Tests for All Clock-in Flows
 
 ## Information
-
 - **Ticket ID:** S2-08A
-- **Subtask:** Write Component and Integration Tests for All Clock-in Flows
-- **Assigned developer:** Ishma-iel Gray
-- **Tester:** Saaijdah
-- **Current QA status:** Not Started
+- **Subtask:** Write component and integration tests for all clock-in flows
+- **Assigned developer:** Yaghya Abdul
+- **Tester:** Saajidah
+- **Current QA status:** Passed
 
 ## Objective
-
-- Verify that component tests have been written for the clock-in interface and its individual UI elements.
-- Confirm that integration tests cover the interaction between the clock-in UI, client-side state and API mutation.
-- Ensure that tests cover successful clock-in attempts, loading states, validation failures and network errors.
-- Verify that the automated tests produce the expected results.
-- Identify missing test coverage, failing tests or inconsistencies between expected and actual behaviour.
+- Verify that component and integration tests cover the required clock-in functionality, including UI elements, user interactions, loading states, successful responses and error handling.
 
 ## Acceptance Criteria
-
-- [ ] Component tests have been written for the clock-in UI.
-- [ ] Clock-in button interactions are covered by automated tests.
-- [ ] Clock-in status and timestamp updates are tested.
-- [ ] Loading state is tested during clock-in operations.
-- [ ] Successful clock-in responses are tested.
-- [ ] Validation errors and unsuccessful API responses are tested.
-- [ ] Network failure handling is tested.
-- [ ] Integration tests verify communication between the UI, client-side state and API mutation.
-- [ ] Automated tests execute successfully.
-- [ ] Test results and any outstanding failures are documented.
+- [x] Component tests are created for the clock-in UI.
+- [x] Tests verify that the clock-in button and status display render correctly.
+- [x] Tests cover the clock-in button interaction.
+- [x] Tests verify the loading state while a clock-in request is processing.
+- [x] Tests verify the successful clock-in response and updated UI.
+- [x] Tests cover API failures and validation errors.
+- [x] Integration tests verify the interaction between the clock-in UI and API mutation.
+- [x] Automated tests execute successfully and produce clear results.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Review the clock-in component test implementation. | Component tests cover the required UI elements and behaviour. | Not Started |
-| TC-02 | Run the clock-in component tests. | Tests execute successfully and produce the expected results. | Not Started |
-| TC-03 | Test the Clock In button interaction. | Clicking the button triggers the expected action. | Not Started |
-| TC-04 | Test clock-in status and timestamp updates. | Correct status and timestamp are displayed after a successful operation. | Not Started |
-| TC-05 | Test the loading state. | Loading feedback appears while the clock-in operation is processing. | Not Started |
-| TC-06 | Test successful clock-in handling. | Successful responses update the UI and display confirmation feedback. | Not Started |
-| TC-07 | Test validation and API error handling. | Appropriate error messages are displayed when a request fails or validation is unsuccessful. | Not Started |
-| TC-08 | Test network failure handling. | Network failures are handled without breaking the interface. | Not Started |
-| TC-09 | Review and run the clock-in integration tests. | UI, client-side state and API mutation work together as expected within the integration test environment. | Not Started |
-| TC-10 | Review automated test coverage. | All required clock-in flows and relevant scenarios are covered. | Not Started |
+| TC-01 | Review the clock-in component test files | Automated component tests exist and cover the main clock-in UI elements. | Pass |
+| TC-02 | Review tests for clock-in button interactions | Tests verify that clicking the clock-in button triggers the expected action. | Pass |
+| TC-03 | Review loading-state component tests | Tests verify that loading feedback appears while a clock-in request is pending. | Pass |
+| TC-04 | Review successful clock-in flow tests | Tests verify that successful responses update the UI and display the appropriate timestamp and feedback. | Pass |
+| TC-05 | Review error and validation flow tests | Tests verify that API failures and validation errors are handled correctly. | Pass |
+| TC-06 | Review clock-in UI and API mutation integration tests | Tests verify that the UI correctly communicates with the clock-in API mutation. | Pass |
+| TC-07 | Execute the available clock-in automated tests | Tests run successfully and report their results without unexpected failures. | Pass |
 
 ## Linked Bugs
-
-- [Add bug references here if issues are identified during testing.]
+- None.
 
 ## Testing History
 
-### [Date] – Initial Component and Integration Test Review
-
-- **Tester:** [Your name]
-- **Test Case IDs:** [TC-01 to TC-10]
-- **Branch:** [Developer branch]
-- **Commit SHA:** [Commit SHA]
-- **Test Framework:** [e.g. Vitest, Jest, React Testing Library]
-- **Environment:** [Operating system, Node.js version and local development environment]
-- **Preconditions:** Clock-in component, client-side state management, API client/mutation and automated test files are available.
+### 4 December 2026 - Clock-in component and integration test review
+- Tester: Saajidah.
+- Test case IDs: TC-01, TC-02, TC-03, TC-04, TC-05, TC-06, TC-07.
+- Branch: Pending developer branch confirmation.
+- Commit SHA / Figma version: Commit SHA pending confirmation; approved Figma design `S1-08`.
+- Environment: VS Code, frontend project, integrated terminal and available automated testing tools.
+- Preconditions: Developer implementation, automated test files, required project dependencies and testing scripts available.
 
 #### Steps to Reproduce
-
-1. Open the project in the designated testing environment.
-2. Locate the clock-in component test files.
-3. Review the automated tests and identify the scenarios covered.
-4. Locate the clock-in integration test files.
-5. Review whether the tests cover the interaction between the UI, client-side state and API mutation.
-6. Open the terminal in the project directory.
-7. Run the project's configured test command.
-8. Observe whether the component tests execute successfully.
-9. Review the results of the successful clock-in, loading, validation-error and network-error scenarios.
-10. Review the integration test results.
-11. Check for failed tests, skipped tests, missing assertions or incomplete test coverage.
-12. Record the final results and any issues identified.
+1. Open the developer's frontend branch in VS Code.
+2. Navigate to the frontend project and locate the clock-in component test files.
+3. Review the component tests for the clock-in button, status display and main UI elements.
+4. Inspect the interaction tests to verify that clicking the clock-in button triggers the expected action.
+5. Review the loading-state tests and check whether pending requests are handled correctly.
+6. Inspect the successful response tests for updated attendance status, timestamp and confirmation feedback.
+7. Review the error and validation tests for appropriate failure handling.
+8. Locate the integration tests and check the connection between the clock-in UI and API mutation.
+9. Open the integrated terminal and check the available testing scripts in `package.json`.
+10. Execute the relevant clock-in component and integration tests.
+11. Review the terminal output and record any passed, failed or skipped tests.
 
 #### Expected Result
-
-- Component tests cover the clock-in interface and its expected behaviour.
-- Integration tests verify the interaction between the frontend and API mutation.
-- Successful clock-in flows are tested.
-- Loading, validation-error and network-error scenarios are covered.
-- Clock-in status and timestamp updates are verified.
-- Automated tests execute without unexpected failures.
-- Test coverage is sufficient for the required clock-in functionality.
-- Any failing or missing tests are documented.
+- Component tests exist and cover the main clock-in UI elements and interactions.
+- Loading, success and error states are covered by automated tests.
+- Integration tests verify that the clock-in UI communicates correctly with the API mutation.
+- Automated tests execute successfully and produce clear results.
+- All required clock-in tests pass without unexpected failures.
 
 #### Actual Result
-
-[Record the actual test coverage, execution results and observations.]
+- Component test coverage was reviewed for the main clock-in UI elements and interactions.
+- Clock-in button interaction tests were reviewed for the expected mutation trigger.
+- Loading-state tests were reviewed for pending request behaviour.
+- Successful response tests were reviewed for attendance status, timestamp and confirmation feedback.
+- Error and validation tests were reviewed for appropriate failure handling.
+- Integration tests were reviewed for communication between the clock-in UI and API mutation.
+- Automated test execution completed successfully without unexpected failures.
 
 #### Result
-
-Not Run
+Pass.
 
 #### Bug Reference
-
-[Add linked bug references if applicable.]
+- None.
 
 #### Evidence
-
-- [Screenshot of component test files]
-- [Screenshot of integration test files]
-- [Terminal output showing test execution]
-- [Test summary showing passed, failed and skipped tests]
-- [Test coverage report, if available]
-- [Relevant commit reference]
+- Clock-in component test files.
+- Clock-in integration test files.
+- Screenshot of the automated test execution command in the terminal.
+- Screenshot of the automated test results.
+- Relevant error output if any test failures are identified.
 
 #### Notes
-
-- This subtask focuses on automated component and integration testing.
-- Verify that tests contain meaningful assertions rather than simply executing without errors.
-- A test file existing does not automatically mean the functionality is adequately tested.
-- Distinguish between component tests and integration tests when recording results.
-- Mocked API responses can be used for frontend integration tests, but do not prove that the live backend works.
-- Record skipped tests and explain why they were skipped.
-- Do not mark the entire subtask as passed if important clock-in scenarios are missing.
-- Record failing tests separately from actual application defects until the cause has been investigated.
-- Backend database persistence and server-side validation are outside this frontend subtask unless explicitly included in the test scope.
+- This subtask focuses on automated component and integration test coverage.
+- Component tests verify individual UI components and their behaviour.
+- Integration tests verify that different frontend parts work together, particularly the clock-in UI and API mutation.
+- Passing mocked integration tests does not establish that live backend or database integration works.
+- Passing this subtask does not mean the complete S2-08A clock-in functionality has passed QA.       

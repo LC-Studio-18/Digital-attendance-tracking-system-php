@@ -1,131 +1,123 @@
-# ST-02 – Connect Component to Clock-out API Mutation and Manage Loading/Error States
+# ST-02 - Connect Component to Clock-out API Mutation and Manage Loading/Error States
 
 ## Information
-
 - **Ticket ID:** S2-09A
 - **Subtask:** Connect Component to Clock-out API Mutation and Manage Loading/Error States
-- **Assigned developer:** Nhlakanipho Luthuli
+- **Assigned developer:** Yaghya Abdul
 - **Tester:** Saajidah
-- **Current QA status:** Not Started
+- **Current QA status:** Partial (Code Review)
 
 ## Objective
-
-Verify that the clock-out component is connected to the correct backend API mutation and that the frontend manages the loading and error states correctly.
-
-When an employee clicks the clock-out button, the frontend should send the appropriate request to the backend. While the request is processing, the interface should display a loading or disabled state to prevent repeated submissions.
-
-If the request succeeds, the interface should update accordingly. If the request fails because of a network issue, validation error or missing active clock-in session, the employee should receive a clear error message and the interface should remain stable.
+- Verify that the Clock-out component is connected to the correct backend API endpoint.
+- Ensure that clicking the Clock-out button triggers the expected API request.
+- Verify that loading, successful response and error states are handled correctly.
+- Ensure that the interface remains stable when a clock-out request fails.
 
 ## Acceptance Criteria
-
-- [ ] The clock-out component is connected to the correct backend API mutation.
-- [ ] The correct API endpoint and HTTP method are used.
-- [ ] The request sends the required information according to the agreed API contract.
-- [ ] Clicking the clock-out button triggers the API request.
-- [ ] A loading state is displayed while the request is processing.
-- [ ] The clock-out button is disabled or protected against repeated submissions while loading.
-- [ ] A successful API response updates the frontend attendance state.
-- [ ] A successful response displays the appropriate confirmation.
-- [ ] API errors are handled without breaking the interface.
-- [ ] Network errors display a clear, user-friendly message.
-- [ ] Validation errors display an appropriate message.
-- [ ] The loading state ends after the request succeeds or fails.
-- [ ] The employee can retry when appropriate after a failed request.
+- [x] The Clock-out component is connected to the correct backend API endpoint. (Code Review)
+- [x] The Clock-out button is connected to the clock-out request handler. (Code Review)
+- [x] The request uses POST and sends the required request token in the JSON body. (Code Review)
+- [x] A loading state is implemented while the API request is processing. (Code Review)
+- [x] The Clock-out button is disabled during request processing. (Code Review)
+- [x] A successful API response updates the interface to reflect the user's clocked-out status. (Code Review)
+- [x] API errors are handled with user-friendly messages. (Code Review)
+- [x] Network failures are handled with an error or offline message and retry option. (Code Review)
+- [x] The interface only displays the successful clock-out state after a successful response. (Code Review)
 
 ## Test Cases
 
-| Test Case ID | Test Scenario | Expected Result | Actual Result | Status |
-|---|---|---|---|---|
-| TC-01 | Review the clock-out API connection. | The component uses the correct backend API mutation. | [To be completed] | Not Started |
-| TC-02 | Check the API endpoint and HTTP method. | They match the agreed API contract. | [To be completed] | Not Started |
-| TC-03 | Check the request payload. | Required information is sent in the expected format. | [To be completed] | Not Started |
-| TC-04 | Click the clock-out button. | The correct API request is triggered. | [To be completed] | Not Started |
-| TC-05 | Observe the interface while the API request is processing. | A loading indicator or disabled state is displayed. | [To be completed] | Not Started |
-| TC-06 | Attempt another clock-out submission while the first request is processing. | Repeated submissions are prevented. | [To be completed] | Not Started |
-| TC-07 | Test a successful API response. | The frontend updates to reflect the successful clock-out. | [To be completed] | Not Started |
-| TC-08 | Test a backend validation error. | An appropriate user-friendly validation message is displayed. | [To be completed] | Not Started |
-| TC-09 | Test a request when no active clock-in session exists. | The backend error is handled and an appropriate message is displayed. | [To be completed] | Not Started |
-| TC-10 | Simulate a network failure. | A clear network error message is displayed and the interface remains stable. | [To be completed] | Not Started |
-| TC-11 | Check the loading state after a failed request. | The loading state ends and the button becomes available again when retrying is appropriate. | [To be completed] | Not Started |
-| TC-12 | Retry the clock-out request after a recoverable failure. | The employee can retry and the request is handled correctly. | [To be completed] | Not Started |
-| TC-13 | Check whether an error incorrectly changes the attendance status. | The employee's displayed attendance state remains accurate after a failed request. | [To be completed] | Not Started |
-| TC-14 | Check the browser console and Network tab for errors. | No unexpected frontend errors or incorrect API requests occur. | [To be completed] | Not Started |
+| Test ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| TC-01 | Review the Clock-out component and API connection in VS Code. | The component is connected to the correct clock-out API functionality. | Pass (Code Review) |
+| TC-02 | Compare the API request with the documented backend API contract. | The request uses the correct endpoint, HTTP method and required request information. | Pass (Code Review) |
+| TC-03 | Click the Clock-out button while the user has an active session. | The expected backend API request is triggered. | Not Run |
+| TC-04 | Observe the interface while the clock-out request is processing. | A loading indicator or loading message is displayed. | Not Run |
+| TC-05 | Observe the Clock-out button while the request is processing. | The button is disabled or protected against another submission. | Not Run |
+| TC-06 | Complete a successful clock-out API request. | The interface updates to reflect the successful clock-out response. | Not Run |
+| TC-07 | Trigger a clock-out request that returns a backend error response. | A clear and appropriate error message is displayed. | Not Run |
+| TC-08 | Simulate a network failure during the clock-out request. | The interface handles the failure without crashing or displaying false success feedback. | Not Run |
+| TC-09 | Review the interface after a failed clock-out request. | The user's attendance state remains accurate and the interface remains usable. | Not Run |
+| TC-10 | Review the request and response in the browser Developer Tools Network tab. | The request details, response status and response body are consistent with the API contract. | Not Run |
 
 ## Linked Bugs
-
-| Bug ID | Description | Severity | Status |
-|---|---|---|---|
-| [Bug ID] | [Describe any issue found with the API connection, loading state or error handling.] | [Low/Medium/High/Critical] | [Open/In Progress/Resolved] |
+- None recorded yet.
 
 ## Testing History
 
-### Test Run 1
+### Initial QA Review - Partial (Code Review)
 
-- **Date:** [Date]
-- **Tester:** [Your name]
-- **Environment:** [Local/Staging]
-- **Browser:** [Chrome/Firefox/Edge/Other]
-- **Testing Type:** API Integration / Frontend Functional Testing
-- **Test Cases Executed:** [TC numbers]
-- **Overall Result:** Not Run
+- **Tester:** Saajidah
+- **Test case ID:** TC-01 to TC-10
+- **Branch:** QA2
+- **Commit SHA / Figma version:** Not yet recorded
+- **Environment:** Local PHP/MySQL environment using XAMPP, browser and VS Code
+- **Preconditions:**
+  - The developer's S2-09A work has been pulled into QA2.
+  - The local project is running.
+  - The clock-out backend API is available.
+  - A test user account is logged in with an active clock-in session.
+  - The API contract is accessible for comparison.
 
-**Steps to Reproduce / Testing Steps:**
+#### Steps to Reproduce
+1. Open the project in VS Code.
+2. Locate the clock-out page, JavaScript files and API connection.
+3. Review how the Clock-out component sends requests to the backend.
+4. Start the project using the documented local setup instructions.
+5. Log in using a test account with an active clock-in session.
+6. Open the clock-out page in the browser.
+7. Press F12 and select the Network tab.
+8. Click the Clock-out button.
+9. Check whether the expected backend request is triggered.
+10. Observe whether a loading state appears while the request is processing.
+11. Check whether the Clock-out button is disabled during the request.
+12. Inspect the request method, endpoint, payload and response.
+13. Verify that a successful response updates the interface correctly.
+14. Test an unsuccessful request using the available test setup.
+15. Check whether an appropriate error message appears and whether the interface remains usable.
 
-1. Open the attendance application.
-2. Log in using a test employee account.
-3. Ensure that the employee has an active clock-in session.
-4. Navigate to the clock-out button.
-5. Open the browser's Developer Tools by pressing F12.
-6. Select the Network tab and filter by Fetch/XHR.
-7. Click the clock-out button.
-8. Check whether the correct API request appears in the Network tab.
-9. Inspect the request URL, HTTP method, payload and response.
-10. Observe whether the interface displays a loading or disabled state.
-11. Check whether the interface updates after a successful response.
-12. Test a controlled validation error or failed request.
-13. Check whether the correct error message is displayed.
-14. Check whether the loading state ends after the failed request.
-15. If appropriate, retry the request and observe the result.
-16. Check the browser console for unexpected errors.
+#### Expected Result
+- The Clock-out component communicates with the correct backend API.
+- The correct request is sent when the user clicks the Clock-out button.
+- Loading feedback is displayed while the request is processing.
+- Repeated submissions are prevented while the request is in progress.
+- Successful responses update the user's attendance state.
+- Failed requests display clear error messages without incorrectly changing the user's attendance state.
+- The interface remains stable during network or backend failures.
 
-**Expected Result:**
+#### Actual Result
+- Code review confirmed that `clock-out.js` sends a POST request to `clock-out-submit.php`.
+- The request includes a JSON `request_token` and uses same-origin credentials.
+- The backend controller accepts POST requests and returns the clock-out result using the documented response structure.
+- The shared `status-states.js` handles loading, slow connection, offline, error and retry states.
+- The Clock-out button is disabled while the request is processing.
+- The frontend updates to the successful clock-out state after receiving a successful response.
+- Runtime behaviour and the actual browser Network request have not yet been tested.
 
-- The correct clock-out API request is triggered.
-- The request matches the agreed API contract.
-- A loading state is displayed while processing.
-- Repeated submissions are prevented.
-- Successful requests update the attendance interface.
-- Failed requests display appropriate error messages.
-- The interface remains stable after errors.
-- The employee can retry when appropriate.
+#### Result
+- Partial (Code Review).
+- TC-01 and TC-02 passed through code review.
+- TC-03 to TC-10 still require runtime testing.
 
-**Actual Result:**
+#### Bug Reference
+- None recorded.
 
-[Record what happened during testing. Include the API request, response, loading behaviour, error messages and retry behaviour.]
+#### Evidence
+- `frontend/assets/js/clock-out.js`
+- `frontend/assets/js/status-states.js`
+- `frontend/pages/clock-out.php`
+- `frontend/clock-out-submit.php`
+- `backend/controllers/clock-out.php`
+- `docs/duplicate-clock-api.md`
+- Browser Network evidence pending.
+- Runtime screenshots pending.
 
-**Result:** Not Run
-
-**Bug Reference:** [Enter bug ID if applicable]
-
-**Evidence:**
-
-- [Screenshot of the Network tab showing the clock-out request]
-- [Screenshot of the request payload]
-- [Screenshot of the successful API response]
-- [Screenshot of the loading state]
-- [Screenshot of the error message]
-- [Screenshot of the browser console, if an issue occurs]
-
-## Notes
-
-- A button that looks correct does not automatically mean it is connected to the backend.
-- Use the Network tab to confirm that the request is actually being sent.
-- Compare the endpoint, method, payload and response against the agreed API contract.
-- A loading state should remain visible until the request completes.
-- Repeated submissions should be prevented while a request is processing.
-- A failed request must not display a successful clock-out confirmation.
-- The frontend should not independently assume that the employee has clocked out before receiving a successful backend response.
-- A network failure and a backend validation error are different situations and should be handled appropriately.
-- A failed request should not leave the interface permanently stuck in a loading state.
-- If the backend endpoint is unavailable, record the issue as a dependency or blocker. Do not treat a mocked API response as proof of successful live integration.
-- Backend clock-out timestamp generation, persistence and server-side validation are outside this frontend subtask.
+#### Notes
+- The frontend uses `clock-out-submit.php` as its clock-out endpoint.
+- The request uses POST and sends `request_token` as JSON.
+- The shared action runner provides loading feedback, retry handling and request locking.
+- The backend API contract matches the request structure used by the frontend.
+- Code review does not confirm that the live API request works in the browser.
+- TC-03 to TC-10 must still be tested in the running application.
+- Backend clock-out timestamp generation, duration persistence and server-side validation belong to S2-09B.
+- Duplicate-submission prevention is covered in more detail under S2-10A.
+- Do not mark the subtask as fully Passed until the remaining runtime tests have been completed.
