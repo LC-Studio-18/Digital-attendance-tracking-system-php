@@ -1,7 +1,8 @@
 <?php
-// Central config for the badge.
-// status_endpoint: TO CONFIRM with Team 6 (S2-12B). Leave empty until the real URL is agreed.
-// While empty, the badge shows "Status unavailable" (it never guesses).
+$scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$frontendPosition = strpos($scriptName, '/frontend/');
+$projectPath = $frontendPosition === false ? '' : substr($scriptName, 0, $frontendPosition);
+
 return [
-    'status_endpoint' => '',
+    'status_endpoint' => $projectPath . '/backend/api/attendance/status.php',
 ];

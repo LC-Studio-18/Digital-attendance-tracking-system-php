@@ -12,7 +12,9 @@
   <!-- Replace status-card.css with the S2-04 shared styles/layout once they are in the repo -->
   <link rel="stylesheet" href="assets/css/status-card.css">
   <link rel="stylesheet" href="assets/css/status-badge.css">
+  <link rel="stylesheet" href="assets/css/component.css">
   <script src="assets/js/status-api.js" defer></script>
+  <script src="assets/js/status-states.js" defer></script>
   <script src="assets/js/status-badge.js" defer></script>
 </head>
 <body class="attends">

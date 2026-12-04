@@ -1,12 +1,15 @@
 # S2-12A Live IN/OUT Badge (PHP + HTML/CSS/JS)
 
-## Run locally
-Requires PHP 8+. From this folder:
+## Run locally with XAMPP
+Start Apache and MySQL in XAMPP, then open the frontend through the project root:
+
+    http://localhost/Digital-attendance-tracking-system-php/frontend/index.php
+
+The live badge requires the backend database to be configured and an authenticated PHP session.
+To test the frontend without the real backend, start PHP's built-in server from this folder and use the harness:
 
     php -S localhost:8000
-
-- Clock screen: http://localhost:8000/index.php (badge shows "Status unavailable" until `config.php` has the real S2-12B URL)
-- Test page (temporary stub): http://localhost:8000/dev/harness.php
+    http://localhost:8000/dev/harness.php
 
 ## Files
 | File | Purpose |
@@ -15,15 +18,18 @@ Requires PHP 8+. From this folder:
 | `assets/css/status-badge.css` | The four visual states (LC Attends palette, Inter) |
 | `assets/css/status-card.css` | Placeholder dark card + header from the Figma. Replace with S2-04 shared styles |
 | `assets/js/status-api.js` | Fetch + response parsing + refresh logic (no DOM) |
-| `assets/js/status-badge.js` | Rendering, screen-reader announcements, S2-13A hook points |
+| `assets/js/status-badge.js` | Rendering, screen-reader announcements, and retryable read errors |
 | `assets/img/lc-favicon.png` | LC logo (page favicon + header mark) |
-| `config.php` | `status_endpoint` (set once S2-12B is agreed) |
+| `config.php` | Configures the relative S2-12B attendance status endpoint |
+| `assets/css/component.css`, `assets/js/status-states.js` | Shared loading/error/retry feedback |
 | `dev/stub.php`, `dev/harness.php` | TEMPORARY test tools. Do not commit or deploy. |
 
 ## Use on another page (dashboard, S2-23, S2-16B)
     <?php require 'partials/status-badge.php'; ?>
     <link rel="stylesheet" href="assets/css/status-badge.css">
+    <link rel="stylesheet" href="assets/css/component.css">
     <script src="assets/js/status-api.js" defer></script>
+    <script src="assets/js/status-states.js" defer></script>
     <script src="assets/js/status-badge.js" defer></script>
     ...
     <?php render_status_badge(); ?>
@@ -35,12 +41,19 @@ Call this only after the backend confirms the action succeeded:
 
 Do not call it when the action fails; the badge then stays as it is.
 
-## Still to confirm (blocked)
-1. S2-12B: endpoint URL, auth method and JSON format. Assumed `{"status":"IN"|"OUT","since":"..."}` in one place (`CONTRACT` in `status-api.js`). `since` is optional (the real time of the last clock action, "HH:MM" or ISO 8601; ISO values are shown in the browser's local time). If absent, the "Since" line is hidden.
-2. S2-13A: shared loading/error components. Wire them into `StatusBadge.feedback.*` in `status-badge.js`.
-3. Label wording: pill says IN/OUT (ticket); Figma says "Clocked In/Out". Change in `LABELS` in `status-badge.js` if the designer/PO decides otherwise.
-4. Figma shows a lime pill for BOTH states; here OUT is white (ink text) so colour also separates the states. Change in `status-badge.css` if the Figma version is required.
-5. Mobile Figma frames: layout follows a standard single-column phone layout.
+## Confirmed backend contract
+
+The configured endpoint resolves to `/backend/api/attendance/status.php` under the application root, including when the project is installed in a subdirectory. It uses the active PHP session and accepts GET requests. A successful response contains `status: "success"` and `data.status` (`IN` or `OUT`) plus `data.timestamp` (an ISO 8601 SAST timestamp or `null`). The badge converts timestamps to SAST for display.
+
+The shared loading/error component is used for retryable status-read failures. `StatusStates.postJson()` remains for POST clock actions; it must not be used for this GET endpoint.
+
+Run the frontend response/time-format tests from the project root with `node tests/test_status_api.js`.
+
+## Still to confirm
+1. Xneelo deployment path and authenticated-session behavior.
+2. Label wording: pill says IN/OUT (ticket); Figma says "Clocked In/Out". Change in `LABELS` in `status-badge.js` if the designer/PO decides otherwise.
+3. Figma shows a lime pill for BOTH states; here OUT is white (ink text) so colour also separates the states. Change in `status-badge.css` if the Figma version is required.
+4. Mobile Figma frames: layout follows a standard single-column phone layout.
 
 ## Contrast (calculated, WCAG AA needs 4.5:1 for text)
 | State | Text/background |

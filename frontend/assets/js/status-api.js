@@ -4,21 +4,19 @@
  * One store per endpoint, shared by every badge on the page, so several
  * badges never trigger duplicate requests.
  *
- * !! CONTRACT TO CONFIRM WITH TEAM 6 (S2-12B) !!
- * The response format was not available when this was written. The three values
- * below are the ONLY place the format is assumed. Change them once S2-12B is agreed.
- * Anything other than exactly IN or OUT is treated as unusable -> "Status unavailable".
+ * Reads the S2-12B session-authenticated GET endpoint. Clock actions remain
+ * separate POST requests and should notify this store after succeeding.
  */
 (function (global) {
   'use strict';
 
   var CONTRACT = {
-    statusField: 'status', // TO CONFIRM: JSON field holding the status
-    inValue: 'IN',         // TO CONFIRM
-    outValue: 'OUT',       // TO CONFIRM
-    sinceField: 'since'    // TO CONFIRM (optional): time of the user's last clock action.
-                           // Accepts "HH:MM" or an ISO 8601 timestamp. If absent/unusable, the
-                           // "Since" line is simply not shown (a time is never invented).
+    successValue: 'success',
+    dataField: 'data',
+    statusField: 'status',
+    timestampField: 'timestamp',
+    inValue: 'IN',
+    outValue: 'OUT'
   };
   var TIMEOUT_MS = 8000;
   var CLOCK_SUCCESS_EVENT = 'attendance:clock-success';
@@ -30,8 +28,10 @@
   var stores = {};
 
   function parseStatus(json) {
-    if (!json || typeof json !== 'object') return null;
-    var value = json[CONTRACT.statusField];
+    if (!json || typeof json !== 'object' || json.status !== CONTRACT.successValue) return null;
+    var data = json[CONTRACT.dataField];
+    if (!data || typeof data !== 'object') return null;
+    var value = data[CONTRACT.statusField];
     if (value === CONTRACT.inValue) return 'IN';
     if (value === CONTRACT.outValue) return 'OUT';
     return null;
@@ -39,7 +39,7 @@
 
   function pad(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
 
-  // "08:30", "8:30:15" or an ISO timestamp -> "08:30" (browser local time). Anything else -> null.
+  // "08:30", "8:30:15" or an ISO timestamp -> "08:30" in SAST.
   function formatSince(value) {
     if (typeof value !== 'string' || !value.trim()) return null;
     var text = value.trim();
@@ -47,7 +47,12 @@
     if (m) return pad(m[1]) + ':' + m[2];
     var d = new Date(text);
     if (isNaN(d.getTime())) return null;
-    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Johannesburg',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    }).format(d);
   }
 
   function createStore(endpoint) {
@@ -86,7 +91,10 @@
           if (mySeq !== seq) return; // superseded by a newer request
           var status = parseStatus(json);
           if (!status) throw new Error('Unusable status data');
-          emit({ status: status, since: formatSince(json[CONTRACT.sinceField]) });
+          emit({
+            status: status,
+            since: formatSince(json[CONTRACT.dataField][CONTRACT.timestampField])
+          });
         })
         .catch(function (err) {
           if (mySeq !== seq) return;

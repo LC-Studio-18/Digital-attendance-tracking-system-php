@@ -3,7 +3,7 @@
  * TEMPORARY LOCAL STUB - NOT the S2-12B endpoint. Do NOT commit or deploy.
  * Exists only so the badge can be tested before S2-12B is available.
  *
- *   stub.php?action=status                 -> {"status":"IN"|"OUT", "since":"<ISO time of last clock action>"}
+ *   stub.php?action=status                 -> S2-12B success envelope with status and timestamp under data
  *                                             (kept in the PHP session; starts OUT with no "since")
  *   stub.php?action=clockin | clockout     -> changes the stored status
  *   &force=error | invalid | badjson | slow  -> simulate failures (status action)
@@ -18,13 +18,33 @@ $force  = $_GET['force'] ?? '';
 if (!isset($_SESSION['stub_status'])) $_SESSION['stub_status'] = 'OUT';
 
 if ($action === 'status') {
-    if ($force === 'error')   { http_response_code(500); echo json_encode(['error' => 'stub failure']); exit; }
-    if ($force === 'invalid') { echo json_encode(['unexpected' => 'data']); exit; }
+    if ($force === 'error') {
+        http_response_code(500);
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'An unexpected error occurred. Please try again later.',
+            'code' => 'INTERNAL_SERVER_ERROR',
+        ]);
+        exit;
+    }
+    if ($force === 'invalid') {
+        echo json_encode([
+            'status' => 'success',
+            'data' => ['status' => 'INVALID', 'timestamp' => null],
+        ]);
+        exit;
+    }
     if ($force === 'badjson') { echo 'this is not json'; exit; }
     if ($force === 'slow')    { sleep(3); }
-    $out = ['status' => $_SESSION['stub_status']];
-    if (!empty($_SESSION['stub_since'])) $out['since'] = $_SESSION['stub_since'];
-    echo json_encode($out);
+    echo json_encode([
+        'status' => 'success',
+        'message' => 'Attendance status retrieved successfully.',
+        'code' => 'ATTENDANCE_STATUS_RETRIEVED',
+        'data' => [
+            'status' => $_SESSION['stub_status'],
+            'timestamp' => $_SESSION['stub_since'] ?? null,
+        ],
+    ]);
     exit;
 }
 

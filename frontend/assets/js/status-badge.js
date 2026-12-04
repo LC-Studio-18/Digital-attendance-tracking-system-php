@@ -34,10 +34,7 @@
     unavailable: SVG + '<path d="M10 2.2L18.6 17H1.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 7.6v4.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="14.4" r="1.2" fill="currentColor"/></svg>'
   };
 
-  // Hook points for the shared S2-13A loading/error components.
-  // Not built here on purpose (no competing shared implementation).
-  // Once S2-13A is available, assign these from the page, e.g.
-  //   StatusBadge.feedback.onError = function (el, reason) { SharedFeedback.showError(...); };
+  // Optional hooks for pages that need to observe badge state changes.
   var feedback = {
     onLoading: function (el) {},
     onResolved: function (el, status) {},
@@ -53,9 +50,27 @@
     var wrap = el.closest('.status-badge-wrap');
     var liveEl = wrap ? wrap.querySelector('.status-badge__live') : null;
     var detailEl = wrap ? wrap.querySelector('.status-badge__detail') : null;
+    var feedbackEl = wrap ? wrap.querySelector('.status-badge__feedback') : null;
     var detailTextEl = detailEl ? detailEl.querySelector('.status-badge__detail-text') : null;
     var sinceEl = detailEl ? detailEl.querySelector('.status-badge__since') : null;
     var lastResolved = null;
+
+    function renderFeedback(state, onRetry) {
+      if (!feedbackEl || !global.StatusStates) return;
+      if (state.status !== 'unavailable') {
+        global.StatusStates.renderState(feedbackEl, { state: 'idle' });
+        return;
+      }
+
+      var isOffline = global.navigator && global.navigator.onLine === false;
+      global.StatusStates.renderState(feedbackEl, {
+        state: isOffline ? 'offline' : 'error',
+        errorText: 'Unable to check attendance status. Please try again.',
+        offlineText: 'You appear to be offline. Check your connection and try again.',
+        retryLabel: 'Try again',
+        onRetry: onRetry
+      });
+    }
 
     // Shows "You are currently Clocked In" + "Since 08:30" only for a confirmed status.
     // The time is shown only when the backend supplied one.
@@ -92,9 +107,11 @@
     }
 
     apply('loading');
-    global.StatusApi.getStore(endpoint).subscribe(function (state) {
+    var store = global.StatusApi.getStore(endpoint);
+    store.subscribe(function (state) {
       apply(state.status);
       showDetail(state.status, state.since);
+      renderFeedback(state, function () { store.refresh(); });
       if (state.status === 'loading') {
         feedback.onLoading(el);
         return;

@@ -8,10 +8,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   exit;
 }
 
-$backendHandler = __DIR__ . '/../backend/login.php';
+$backendHandler = __DIR__ . '/../backend/api/auth/login.php';
 
 if (!file_exists($backendHandler)) {
-  $_SESSION['login_error'] = 'Backend handler (backend/login.php) not merged locally yet.';
+  $_SESSION['login_error'] = 'The backend login endpoint is unavailable.';
   $_SESSION['old_email'] = trim($_POST['email'] ?? '');
   header('Location: ./login.php');
   exit;

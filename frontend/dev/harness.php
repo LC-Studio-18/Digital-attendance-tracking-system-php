@@ -17,7 +17,9 @@ $clockSuffix = $failClock ? '&force=fail' : '';
   <link rel="icon" type="image/png" href="../assets/img/lc-favicon.png">
   <link rel="stylesheet" href="../assets/css/status-card.css">
   <link rel="stylesheet" href="../assets/css/status-badge.css">
+  <link rel="stylesheet" href="../assets/css/component.css">
   <script src="../assets/js/status-api.js" defer></script>
+  <script src="../assets/js/status-states.js" defer></script>
   <script src="../assets/js/status-badge.js" defer></script>
   <style>button{font:inherit;padding:.5rem 1rem;margin-right:.5rem}</style>
 </head>
