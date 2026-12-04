@@ -47,7 +47,31 @@ Example:
     "per_page": 25,
     "total_records": 5,
     "total_pages": 1
-  }
+  },
+  "recent_activity": [
+    {
+      "time": "2026-11-26 14:09:59",
+      "name": "Test Staff",
+      "employee_number": "EMP001",
+      "action": "Attendance corrected",
+      "old_clock_in": "2026-11-26 08:00:00",
+      "old_clock_out": "2026-11-26 16:00:00",
+      "new_clock_in": "2026-11-26 08:00:00",
+      "new_clock_out": "2026-11-26 17:00:00",
+      "reason": "Employee forgot to clock out on time"
+    },
+    {
+      "time": "2026-11-26 08:00:00",
+      "name": "Test Staff",
+      "employee_number": "EMP001",
+      "action": "Clocked in",
+      "old_clock_in": null,
+      "old_clock_out": null,
+      "new_clock_in": null,
+      "new_clock_out": null,
+      "reason": null
+    }
+  ]
 }
 ```
 
@@ -72,6 +96,23 @@ Example:
 - `total_pages`: Total number of pages.
 
 Results are returned newest first.
+
+### Recent activity
+
+- `recent_activity`: Array containing the five most recent attendance activity events. Returns an empty array (`[]`) when no events exist.
+- `time`: Date and time of the activity (`YYYY-MM-DD HH:MM:SS`).
+- `name`: Full name of the employee whose attendance was affected.
+- `employee_number`: Employee number associated with the activity.
+- `action`: Activity description. Possible values:
+  - `Clocked in`
+  - `Clocked out`
+  - `Attendance corrected`
+- `old_clock_in`, `old_clock_out`: Times before a correction, or `null` for clock events.
+- `new_clock_in`, `new_clock_out`: Corrected times, or `null` for clock events.
+- `reason`: The correction reason, or `null` for clock events.
+
+Recent activity is ordered newest first and is independent of the attendance-history filters and pagination.
+Correction entries include the before-and-after times and reason used by the Recent Activity details popup.
 
 ## 5. HTTP Status Codes
 

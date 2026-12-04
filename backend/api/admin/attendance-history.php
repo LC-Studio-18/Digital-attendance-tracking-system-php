@@ -61,6 +61,9 @@ try {
 
     $result = getAttendanceHistory($pdo, $filters, $page);
 
+    // Include the five most recent attendance activity events.
+    $result['recent_activity'] = getRecentAttendanceActivity($pdo);
+
     http_response_code(200);
     echo json_encode($result);
 

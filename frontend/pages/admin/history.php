@@ -205,8 +205,10 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 
   <form class="edit-time-modal__form" id="editTimeForm" data-edit-time-form method="dialog">
     <input type="hidden" id="attendanceId" name="attendance_id">
+    <input type="hidden" id="attendanceDate" name="attendance_date">
+    <input type="hidden" id="clockOutDate" name="clock_out_date">
     <p class="edit-time-modal__description" id="edit-time-description">
-      Attendance corrections are unavailable until the corrections team completes integration.
+      Update the attendance times and provide a reason for the correction.
     </p>
 
     <div class="edit-time-modal__content">
@@ -283,10 +285,8 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
   </svg>
 </template>
 <script src="assets/js/attendance-history.js" defer></script>
-<!-- Keep the existing modal UI. Only load correction submission scripts after ownership is resolved. -->
 <script src="assets/js/edit-time-modal.js" defer></script>
 <script src="assets/js/export-csv.js" defer></script>
-<script src="assets/js/pages/admin-corrections.js" defer></script>
-<script src="assets/js/edit-attandance.js" defer></script>
+<script src="assets/js/edit-attendance.js" defer></script>
 </body>
 </html>

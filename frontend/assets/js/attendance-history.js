@@ -19,6 +19,7 @@
   let currentRecords = [];
   let activeRequest;
   let state;
+  let activeActivityCard;
 
   // Add text safely so names cannot become HTML code.
   function valueNode(tag, value, className) {
@@ -132,6 +133,12 @@
     return match && validDate(match[1]) ? { date: match[1], time: match[2] } : null;
   }
 
+  function formatCorrectionTime(value) {
+    if (value === null) return "Not set";
+    const parsed = timestamp(value);
+    return parsed ? parsed.time : "Unavailable";
+  }
+
   // Turn one backend record into the fields this page displays.
   function adaptRecord(raw) {
     const clockIn = timestamp(raw?.clock_in);
@@ -149,10 +156,35 @@
       date: clockIn.date,
       clockIn: clockIn.time,
       clockOut: clockOut?.time ?? "",
+      clockOutDate: clockOut?.date ?? "",
       status: raw.clock_out === null ? "Still IN" : "Completed",
       department: typeof raw.department === "string" ? raw.department : "",
       late: raw.late === true
     };
+  }
+
+  function adaptActivity(raw) {
+    const eventTime = timestamp(raw?.time);
+    if (!raw || !eventTime || typeof raw.name !== "string" || typeof raw.action !== "string") {
+      return null;
+    }
+
+    const activity = {
+      time: eventTime.time,
+      name: raw.name,
+      employeeNumber: typeof raw.employee_number === "string" ? raw.employee_number : "",
+      action: raw.action
+    };
+
+    if (raw.action === "Attendance corrected") {
+      activity.correction = {
+        clockIn: formatCorrectionTime(raw.new_clock_in),
+        clockOut: formatCorrectionTime(raw.new_clock_out),
+        reason: typeof raw.reason === "string" ? raw.reason : ""
+      };
+    }
+
+    return activity;
   }
 
   // Check the response before displaying its records and page counts.
@@ -179,8 +211,7 @@
       summary: ["onsite", "all_staff", "offsite"].every((key) =>
         Number.isSafeInteger(summary?.[key]) && summary[key] >= 0) ? summary : null,
       activity: Array.isArray(envelope.recent_activity)
-        ? envelope.recent_activity.filter((item) => typeof item?.time === "string" &&
-          typeof item.name === "string")
+        ? envelope.recent_activity.map(adaptActivity).filter(Boolean)
         : null
     };
   }
@@ -195,7 +226,7 @@
   // Request the attendance history API.
   async function fetchData(filters, signal) {
     if (!root.dataset.endpoint) throw new HistoryError("The attendance history service is not configured.");
-    const url = new URL("/includes/attendance-history-bridge.php", document.baseURI);
+    const url = new URL("includes/attendance-history-bridge.php", document.baseURI);
     if (url.origin !== location.origin || !["https:", "http:"].includes(url.protocol)) {
       throw new HistoryError("The attendance history service is not configured for this site.");
     }
@@ -249,7 +280,142 @@
     element("retryHistory").hidden = useShared || !retry;
   }
 
-  // Show extra details only when the data provides them.
+  function positionActivityCard(marker, card) {
+    const markerRect = marker.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const edge = 12;
+    const spaceAbove = markerRect.top - edge;
+    const spaceBelow = window.innerHeight - markerRect.bottom - edge;
+    const placeBelow = spaceAbove < cardRect.height + edge && spaceBelow > spaceAbove;
+    const preferredTop = placeBelow
+      ? markerRect.bottom + edge
+      : markerRect.top - cardRect.height - edge;
+    const maxTop = Math.max(edge, window.innerHeight - cardRect.height - edge);
+    const top = Math.min(Math.max(edge, preferredTop), maxTop);
+    const maxLeft = Math.max(edge, window.innerWidth - cardRect.width - edge);
+    const markerCenter = markerRect.left + markerRect.width / 2;
+    const left = Math.min(Math.max(edge, markerCenter - cardRect.width), maxLeft);
+    const tailLeft = Math.min(cardRect.width - 16, Math.max(16, markerCenter - left));
+
+    card.classList.toggle("activity-change-card--below", placeBelow);
+    card.style.left = left + "px";
+    card.style.top = top + "px";
+    card.style.setProperty("--tail-left", tailLeft + "px");
+  }
+
+  document.addEventListener("pointerdown", (event) => {
+    const active = activeActivityCard;
+    if (active && !active.marker.contains(event.target) && !active.card.contains(event.target)) {
+      active.close();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (activeActivityCard) activeActivityCard.position();
+  });
+
+  function attachActivityCard(marker, card) {
+    let closeTimer;
+
+    const close = () => {
+      clearTimeout(closeTimer);
+      card.classList.remove("is-open");
+      marker.setAttribute("aria-expanded", "false");
+      if (activeActivityCard?.card === card) activeActivityCard = null;
+    };
+
+    const open = () => {
+      clearTimeout(closeTimer);
+      if (activeActivityCard && activeActivityCard.card !== card) activeActivityCard.close();
+      card.classList.add("is-open");
+      marker.setAttribute("aria-expanded", "true");
+      positionActivityCard(marker, card);
+      activeActivityCard = {
+        marker,
+        card,
+        close,
+        position: () => positionActivityCard(marker, card)
+      };
+    };
+
+    const closeLater = (event) => {
+      if (event.relatedTarget && (marker.contains(event.relatedTarget) || card.contains(event.relatedTarget))) {
+        return;
+      }
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(() => {
+        if (!marker.matches(":hover, :focus") && !card.matches(":hover")) close();
+      }, 100);
+    };
+
+    marker.addEventListener("mouseenter", open);
+    marker.addEventListener("mouseleave", closeLater);
+    marker.addEventListener("focus", open);
+    marker.addEventListener("blur", closeLater);
+    marker.addEventListener("click", open);
+    marker.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close();
+    });
+    card.addEventListener("mouseenter", () => clearTimeout(closeTimer));
+    card.addEventListener("mouseleave", closeLater);
+  }
+
+  function createActivityChangeCard(item, index) {
+    const card = valueNode("div", "", "activity-change-card");
+    card.id = "activity-change-card-" + index;
+    card.setAttribute("role", "tooltip");
+
+    const header = valueNode("div", "", "activity-change-card__header");
+    const initials = item.name.trim().split(/\s+/).filter(Boolean)
+      .slice(0, 2).map((part) => Array.from(part)[0].toUpperCase()).join("");
+    const avatar = valueNode("span", initials || "?", "activity-change-card__avatar");
+    const hash = [...(item.employeeNumber || item.name)].reduce((total, char) =>
+      total + char.codePointAt(0), 0);
+    avatar.style.backgroundColor = colours[hash % colours.length];
+    avatar.setAttribute("aria-hidden", "true");
+
+    const identity = valueNode("span", "", "activity-change-card__identity");
+    identity.append(
+      valueNode("strong", item.name),
+      valueNode("span", item.employeeNumber || item.action)
+    );
+    header.append(avatar, identity);
+
+    const body = valueNode("div", "", "activity-change-card__body");
+    if (item.correction) {
+      const times = valueNode("div", "", "activity-change-card__times");
+      const clockIn = valueNode("div", "", "activity-change-card__field");
+      clockIn.append(
+        valueNode("span", "Clock In"),
+        valueNode("strong", item.correction.clockIn)
+      );
+      const clockOut = valueNode("div", "", "activity-change-card__field activity-change-card__field--out");
+      clockOut.append(
+        valueNode("span", "Clock Out"),
+        valueNode("strong", item.correction.clockOut)
+      );
+      times.append(clockIn, clockOut);
+
+      const reasonLabel = valueNode("strong", "Reason for Change", "activity-change-card__reason-label");
+      const reason = valueNode(
+        "div",
+        item.correction.reason || "No reason recorded",
+        "activity-change-card__reason"
+      );
+      body.append(times, reasonLabel, reason);
+    } else {
+      const action = valueNode("div", "", "activity-change-card__field");
+      action.append(valueNode("span", "Activity"), valueNode("strong", item.action));
+      const time = valueNode("div", "", "activity-change-card__field");
+      time.append(valueNode("span", "Time"), valueNode("strong", item.time));
+      body.append(action, time);
+    }
+
+    card.append(header, body);
+    return card;
+  }
+
+  // Show activity details using only values returned by the attendance API.
   function renderOptional(data) {
     for (const [id, field] of [["cOnsite", "onsite"], ["cAll", "all_staff"], ["cOffsite", "offsite"]]) {
       element(id).textContent = data?.summary?.[field] ?? "—";
@@ -258,13 +424,30 @@
     element("activityLabel").textContent = activity?.length
       ? "Latest updates"
       : (activity ? "No recent activity" : "Activity unavailable");
-    const items = (activity || []).map((item) => {
+    const items = (activity || []).map((item, index) => {
       const row = document.createElement("li");
-      const description = valueNode("span", item.name);
-      if (typeof item.action === "string") description.append(valueNode("em", item.action));
-      row.append(valueNode("span", item.time), description);
+      const description = valueNode("span", "", "activity-person");
+      const name = valueNode("span", item.name, "activity-person__name");
+      const action = valueNode(
+        "em",
+        item.action,
+        item.action === "Attendance corrected" ? "activity-edited" : ""
+      );
+      description.append(name, action);
+
+      const marker = valueNode("button", "+", "activity-marker");
+      marker.type = "button";
+      marker.setAttribute("aria-label", "Show activity details for " + item.name);
+      marker.setAttribute("aria-controls", "activity-change-card-" + index);
+      marker.setAttribute("aria-expanded", "false");
+      const card = createActivityChangeCard(item, index);
+      marker.setAttribute("aria-describedby", card.id);
+      attachActivityCard(marker, card);
+
+      row.append(valueNode("span", item.time), description, marker, card);
       return row;
     });
+    if (activeActivityCard) activeActivityCard.close();
     element("activity").replaceChildren(...items);
   }
 
@@ -301,8 +484,10 @@
     edit.dataset.recordId = record.id;
     edit.dataset.editTimeStaffName = record.name;
     edit.dataset.editTimeStaffId = record.employee;
+    edit.dataset.editTimeDate = record.date;
     edit.dataset.editTimeClockIn = record.clockIn;
     edit.dataset.editTimeClockOut = record.clockOut;
+    edit.dataset.editTimeClockOutDate = record.clockOutDate;
     edit.setAttribute("aria-haspopup", "dialog");
     edit.setAttribute("aria-controls", "edit-time-modal");
     edit.setAttribute("aria-label", "View attendance times for " + record.name + " (" + record.employee + ")");
@@ -575,18 +760,23 @@
   });
 
   window.EditTime = window.EditTime || {};
+  window.EditTime.reloadAttendanceHistory = () => load();
   // Let the corrections team update the matching row after a successful edit.
-  window.EditTime.updateAttendanceRow = function (recordId, clockIn, clockOut) {
+  window.EditTime.updateAttendanceRow = function (recordId, clockIn, clockOut, clockInDate, clockOutDate) {
     const record = currentRecords.find((item) => item.id === String(recordId));
     const currentRow = [...rows.children].find((row) => row.dataset.recordId === String(recordId));
     if (!record || !currentRow) throw new Error("The attendance record is not on this page.");
 
     const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-    if (!timePattern.test(clockIn) || (clockOut && !timePattern.test(clockOut))) {
+    const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+    if (!timePattern.test(clockIn) || (clockOut && !timePattern.test(clockOut)) ||
+        !datePattern.test(clockInDate) || (clockOutDate && !datePattern.test(clockOutDate))) {
       throw new Error("The corrected times are invalid.");
     }
+    record.date = clockInDate;
     record.clockIn = clockIn;
     record.clockOut = clockOut || "";
+    record.clockOutDate = clockOutDate || "";
     record.status = record.clockOut ? "Completed" : "Still IN";
     currentRow.replaceWith(renderRow(record));
   };
