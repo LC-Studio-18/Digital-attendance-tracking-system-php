@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+echo password_hash('Password123!', PASSWORD_DEFAULT);
 /**
  * Builds reusable SQL filters for searching attendance history by date
  * and employee. The same filters can be used by the history endpoint
@@ -15,9 +16,25 @@ function buildAttendanceHistoryFilters(array $filters): array
     $params = [];
 
     // Read and clean the optional search values supplied by the admin.
-    $dateFrom = trim((string) ($filters['date_from'] ?? ''));
-    $dateTo = trim((string) ($filters['date_to'] ?? ''));
-    $employee = trim((string) ($filters['employee'] ?? ''));
+    // Reject non-string filter values before processing them.
+    $filterLabels = [
+        'employee' => 'Employee',
+        'date_from' => 'Start date',
+        'date_to' => 'End date',
+    ];
+
+    foreach ($filterLabels as $key => $label) {
+        if (array_key_exists($key, $filters) && !is_string($filters[$key])) {
+            throw new InvalidArgumentException(
+                $label . ' filter must be a string.'
+            );
+        }
+    }
+
+    // Read and clean the optional search values.
+    $dateFrom = trim($filters['date_from'] ?? '');
+    $dateTo = trim($filters['date_to'] ?? '');
+    $employee = trim($filters['employee'] ?? '');
 
     // Filter records from the beginning of the selected start date.
     if ($dateFrom !== '') {
