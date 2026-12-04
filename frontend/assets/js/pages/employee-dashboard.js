@@ -246,12 +246,15 @@ function renderGreeting(fullName, today) {
   document.getElementById("today-date").innerHTML = `
     ${icon("calendar", 20)}<span>${escapeHtml(dateText)}</span>
   `;
-  document.getElementById("user-chip").innerHTML = `
-    <span class="pf-user-chip__bell">${icon("bell", 20)}</span>
-    <span class="pf-user-chip__avatar">${escapeHtml(initials)}</span>
-    <span class="pf-user-chip__name">${escapeHtml(fullName)}</span>
-    <span class="pf-user-chip__chevron">${icon("chevron", 16)}</span>
-  `;
+  const userChip = document.getElementById("user-chip");
+  if (userChip) {
+    userChip.innerHTML = `
+      <span class="pf-user-chip__bell">${icon("bell", 20)}</span>
+      <span class="pf-user-chip__avatar">${escapeHtml(initials)}</span>
+      <span class="pf-user-chip__name">${escapeHtml(fullName)}</span>
+      <span class="pf-user-chip__chevron">${icon("chevron", 16)}</span>
+    `;
+  }
 
   // The user card in the sidebar (only exists on larger screens)
   const sidebarUser = document.getElementById("sidebar-user");
@@ -260,11 +263,40 @@ function renderGreeting(fullName, today) {
       <span class="pf-sidebar-user__avatar">${escapeHtml(initials)}</span>
       <div class="pf-sidebar-user__text">
         <span class="pf-sidebar-user__name">${escapeHtml(fullName)}</span>
-        <span class="pf-sidebar-user__role">Employee</span>
+                <span class="pf-sidebar-user__role">Employee</span>
       </div>
     `;
   }
+
+  // The round initials button in the phone top bar
+  const profileBtn = document.getElementById("profile-btn");
+  if (profileBtn) {
+    profileBtn.textContent = initials;
+  }
 }
+
+// Profile menu (phones): tapping the round button opens or closes the panel.
+// Tapping anywhere else on the page closes it.
+function setupProfileMenu() {
+  const button = document.getElementById("profile-btn");
+  const panel = document.getElementById("profile-panel");
+  if (!button || !panel) return;
+
+  button.addEventListener("click", function () {
+    const isOpen = panel.classList.toggle("is-open");
+    button.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.addEventListener("click", function (event) {
+    const clickedInside = panel.contains(event.target) || button.contains(event.target);
+    if (!clickedInside) {
+      panel.classList.remove("is-open");
+      button.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+setupProfileMenu();
 
 // ---------- This Week card ----------
 

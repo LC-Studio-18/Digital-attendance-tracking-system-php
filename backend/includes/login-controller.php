@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/staff.php';
+require_once __DIR__ . '/Staff.php';
 
 class LoginController
 {
