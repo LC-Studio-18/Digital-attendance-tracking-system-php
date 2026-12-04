@@ -1,29 +1,16 @@
-# S2-27 – Test Cross-Device/Mobile
+# S2-27 - Test Cross-Device/Mobile
 
 ## Information
-
-- **Ticket ID:** S2-27
-- **Tester:** Michaela Maart
-- **Current QA status:** Testing In Progress
+- Ticket ID: S2-27
+- Tester: Michaela Maart
+- Assigned developer: Not specified
+- Current QA status: Testing In Progress – Final mobile evidence outstanding
 
 ## Objective
-
-Verify that the Employee Dashboard displays correctly across desktop browsers and mobile screen sizes, including a 360px mobile viewport. Confirm that dashboard content remains readable, accessible and properly positioned without layout issues.
-
-## Subtasks
-
-- [x] Test Desktop Layout: Verify that the dashboard displays correctly on desktop browsers.
-- [x] Test Mobile Layout: Verify that the dashboard fits a 360px mobile screen.
-- [x] Verify Dashboard Heading: Confirm that the dashboard heading is fully visible and readable.
-- [x] Verify Dashboard Cards: Confirm that the Today's Hours and Weekly Hours cards display correctly.
-- [x] Verify Attendance Status: Confirm that the IN/OUT status badge is visible.
-- [x] Verify Attendance Records: Confirm that recent attendance records remain visible and readable.
-- [x] Verify Interactive Elements: Confirm that buttons and interactive elements are accessible.
-- [ ] Verify Mobile Navigation: Confirm that the mobile navbar matches the approved mobile design.
-- [ ] Capture and Attach Evidence: Save desktop and final mobile screenshots.
+- Verify that the Employee Dashboard displays correctly across desktop and mobile screen sizes, including a 360px mobile viewport.
+- Confirm that dashboard content remains readable, accessible and properly positioned without layout issues.
 
 ## Acceptance Criteria
-
 - [x] The desktop dashboard uses the available screen space correctly.
 - [x] The desktop sidebar is correctly positioned and fully visible.
 - [x] Dashboard headings and text are readable.
@@ -32,8 +19,8 @@ Verify that the Employee Dashboard displays correctly across desktop browsers an
 - [x] Recent attendance records are visible and readable.
 - [x] The dashboard fits a 360px mobile screen without horizontal scrolling.
 - [x] Mobile dashboard content does not overlap or become cut off.
-- [ ] The mobile navbar matches the approved mobile design.
-- [ ] Final mobile retesting is completed after the navigation update.
+- [x] The updated mobile navbar matches the approved mobile design.
+- [x] Final mobile retesting is completed after the navigation update.
 
 ## Test Cases
 
@@ -47,144 +34,133 @@ Verify that the Employee Dashboard displays correctly across desktop browsers an
 | CD-TC-06 | Verify desktop attendance records | Recent records are visible and readable | PASS |
 | CD-TC-07 | Verify desktop interactive elements | Buttons and interactive elements are accessible | PASS |
 | CD-TC-08 | Verify desktop responsiveness | No overlapping, cut-off content or unexpected horizontal scrolling | PASS |
-| CD-TC-09 | Verify mobile dashboard at 360px | Dashboard fits the screen without horizontal scrolling | PASS – Initial test |
-| CD-TC-10 | Verify mobile headings and cards | Headings and dashboard cards display correctly | PASS – Initial test |
-| CD-TC-11 | Verify mobile attendance status and records | IN/OUT badge and attendance records remain visible | PASS – Initial test |
-| CD-TC-12 | Verify mobile navigation | Mobile navbar matches the approved mobile design | PENDING – Developer update |
+| CD-TC-09 | Verify mobile dashboard at 360px | Dashboard fits the screen without horizontal scrolling | PASS |
+| CD-TC-10 | Verify mobile headings and cards | Headings and dashboard cards display correctly | PASS |
+| CD-TC-11 | Verify mobile attendance status and records | IN/OUT badge and attendance records remain visible | PASS |
+| CD-TC-12 | Verify updated mobile navigation | Mobile navbar matches the approved mobile design | PASS – Retested after developer update |
 
-## Testing Observations
-
-### Desktop Testing
-
-- Opened the Employee Dashboard in Microsoft Edge.
-- Maximised the browser window.
-- Checked the overall dashboard layout and positioning.
-- Verified that the sidebar was fully visible.
-- Checked dashboard headings and text readability.
-- Verified that Today's Hours and Weekly Hours cards were correctly aligned.
-- Confirmed that the IN/OUT status badge displayed correctly.
-- Checked that recent attendance records were visible and readable.
-- Tested the available buttons and interactive elements.
-- Checked for overlapping, cut-off content and unexpected horizontal scrolling.
-
-**Result:** PASS – 8/8 desktop checks passed.
-
-### Mobile Testing – 360px
-
-- Opened the Employee Dashboard using a 360px mobile viewport.
-- Checked that the dashboard fitted the screen without horizontal scrolling.
-- Verified that the dashboard heading was fully visible and readable.
-- Checked that Today's Hours and Weekly Hours cards displayed correctly.
-- Confirmed that the IN/OUT status badge was visible.
-- Checked that recent attendance records were readable.
-- Verified that buttons and interactive elements were accessible.
-- Checked for overlapping and cut-off content.
-
-**Results:**
-
-- Dashboard layout displayed correctly.
-- Headings and dashboard cards were visible and readable.
-- IN/OUT status badge was visible.
-- Attendance records were readable, although the text appeared slightly small.
-- No overlapping or cut-off content was identified.
-- No unexpected horizontal scrolling was observed.
-- Mobile navigation did not match the approved mobile design.
-
-**Result:** PASS – Initial mobile layout checks, with navigation outstanding.
-
-### Mobile Navigation Observation
-
-During the initial mobile test, the mobile navbar was present but did not match the approved mobile design.
-
-The dashboard layout itself was displaying correctly. The outstanding issue was limited to the mobile navigation.
-
-The developer is currently working on the mobile navigation update.
-
-**Result:** PENDING – Final verification required after the developer completes the changes.
+## Linked Bugs
+- No outstanding confirmed cross-device/mobile bugs identified.
+- Initial mobile navbar design mismatch was resolved following the developer update.
+- No separate bug reference recorded.
 
 ## Testing History
 
-### 2 December 2026 – QA Testing
+### 2 December 2026 - Initial QA Testing
 
-**Tester:** Michaela Maart
+- Tester: Michaela Maart.
+- Test case IDs: CD-TC-01 to CD-TC-11.
+- Branch: Not recorded.
+- Commit SHA: Not recorded.
+- Environment: Windows, local development environment, Microsoft Edge.
+- Desktop viewport: Maximised browser window.
+- Mobile viewport: 360px responsive browser viewport.
+- Data: Test staff data.
+- Preconditions: Employee Dashboard available in the local development environment.
 
-**Ticket:** S2-27 – Test Cross-Device/Mobile
+#### Steps to Reproduce
+1. Open the Employee Dashboard in Microsoft Edge.
+2. Maximise the browser window.
+3. Observe the dashboard layout, sidebar, headings and dashboard cards.
+4. Check the IN/OUT status badge and recent attendance records.
+5. Test the available buttons and interactive elements.
+6. Check for overlapping, cut-off content and unexpected horizontal scrolling.
+7. Open the dashboard using a 360px mobile viewport.
+8. Observe the dashboard heading, cards, attendance status and records.
+9. Check that the mobile content fits the screen without horizontal scrolling.
+10. Compare the mobile navbar with the approved mobile design.
 
-**Environment:**
-- Operating System: Windows
-- Development environment: Local development environment
-- Browser: Microsoft Edge
-- Desktop viewport: Maximised browser window
-- Mobile viewport: 360px
-- Device testing: Responsive browser viewport
-- Data: Test staff data
+#### Expected Result
+- The Employee Dashboard displays correctly on desktop and mobile screens.
+- Dashboard headings, cards, attendance status and records remain visible and readable.
+- Buttons and interactive elements are accessible.
+- The mobile layout fits a 360px screen without horizontal scrolling.
+- The mobile navbar matches the approved mobile design.
 
-### Expected Result
-
-- The Employee Dashboard should display correctly on desktop and mobile screens.
-- Dashboard headings and text should remain readable.
-- Dashboard cards should be correctly positioned.
-- The IN/OUT status badge should be visible.
-- Recent attendance records should remain accessible.
-- Buttons and interactive elements should work correctly.
-- The mobile layout should fit a 360px screen without horizontal scrolling.
-- The mobile navbar should match the approved mobile design.
-- No overlapping, cut-off content or unexpected layout issues should occur.
-
-### Actual Result
-
+#### Actual Result
 - Desktop dashboard layout displayed correctly.
 - All eight desktop checks passed.
 - Mobile dashboard layout displayed correctly at 360px.
-- Dashboard headings and cards were fully visible.
+- Dashboard headings and cards were visible and readable.
 - IN/OUT status badge was visible.
 - Recent attendance records were readable, although the text appeared slightly small.
 - Buttons and interactive elements were accessible.
-- No unexpected horizontal scrolling or overlapping content was identified.
-- The mobile navbar did not match the approved mobile design and requires an update.
+- No unexpected horizontal scrolling, overlapping or cut-off content was identified.
+- The mobile navbar was present but did not match the approved mobile design.
 
-### Overall Result
+#### Result
+Desktop testing: PASS – 8/8 checks passed.
 
-**Testing In Progress**
+Initial mobile layout testing: PASS.
 
-Desktop testing was completed successfully, with all eight checks passing.
+Mobile navigation: Pending developer update and final retesting.
 
-Initial mobile testing confirmed that the Employee Dashboard layout, headings, cards, attendance status and records displayed correctly at 360px.
+#### Bug Reference
+- Initial mobile navbar design mismatch identified.
+- Developer update required before final verification.
+- No confirmed outstanding desktop layout defects identified.
 
-The only outstanding mobile issue identified was the navigation bar, which did not match the approved mobile design.
+#### Evidence
+- CD-01: Desktop Employee Dashboard screenshot showing the sidebar, dashboard heading, Today's Hours and Weekly Hours cards, IN/OUT status badge and recent attendance records.
 
-Final mobile verification must be completed after the developer updates the navigation.
-
-### Bug Reference
-
-- No confirmed desktop layout defects identified.
-- Mobile navbar design mismatch identified.
-- Developer is working on the mobile navigation update.
-- Final verification is pending before determining whether a bug report is required.
-
-### Evidence
-
-- **CD-01:** Desktop Employee Dashboard showing the sidebar, dashboard heading, Today's Hours and Weekly Hours cards, IN/OUT status badge and recent attendance records.
-- **CD-02:** Mobile Employee Dashboard at 360px showing the mobile layout and navigation after the developer update.
-
-**Evidence status:** Desktop screenshot and final mobile screenshot still need to be captured.
-
-### Notes
-
+#### Notes
 - Testing was performed using test staff data.
 - Desktop and mobile dashboard layouts were tested separately.
 - The mobile navbar issue was isolated from the rest of the dashboard layout.
-- Mobile navigation retesting is pending the developer's changes.
-- The attendance record text was slightly small but remained readable during initial testing.
+- Attendance record text appeared slightly small but remained readable.
+
+### 3 December 2026 - Mobile Navigation Retest
+
+- Tester: Michaela Maart.
+- Test case ID: CD-TC-12.
+- Branch: Not recorded.
+- Commit SHA: Not recorded.
+- Environment: Windows, local development environment, Microsoft Edge.
+- Mobile viewport: 360px responsive browser viewport.
+- Data: Test staff data.
+- Preconditions: Developer had updated the mobile navigation following the initial QA findings.
+
+#### Steps to Reproduce
+1. Open the updated Employee Dashboard in Microsoft Edge.
+2. Set the responsive browser viewport to 360px.
+3. Observe the updated mobile navbar.
+4. Compare the navigation against the approved mobile design.
+5. Check that the dashboard continues to display correctly at 360px.
+
+#### Expected Result
+- The updated mobile navbar should match the approved mobile design.
+- The mobile dashboard should continue displaying correctly without overlapping or cut-off content.
+
+#### Actual Result
+- The updated mobile navbar matched the approved mobile design.
+- The mobile dashboard continued to display correctly at 360px.
+- The navigation issue identified during the initial test was resolved.
+
+#### Result
+PASS – Updated mobile navigation successfully retested.
+
+#### Bug Reference
+- Initial mobile navbar mismatch resolved following the developer update.
+- No outstanding confirmed cross-device/mobile defects identified.
+
+#### Evidence
+- CD-02: Final mobile Employee Dashboard screenshot at 360px showing the updated mobile layout and navigation.
+
+**Evidence status:** CD-01 desktop screenshot captured. CD-02 final mobile screenshot still needs to be captured.
+
+#### Notes
+- The mobile navigation was retested after the developer's update.
+- The updated navbar matched the approved mobile design.
+- Final mobile screenshot evidence remains outstanding.
 
 ## Outstanding Testing Actions
-
-- [ ] Capture and attach CD-01 desktop screenshot.
-- [ ] Wait for the developer to complete the mobile navbar update.
-- [ ] Retest the updated mobile navbar at 360px.
-- [ ] Confirm that the updated navigation matches the approved mobile design.
+- [x] Complete desktop dashboard testing.
+- [x] Complete initial mobile dashboard testing at 360px.
+- [x] Retest the updated mobile navbar.
+- [x] Confirm that the updated navigation matches the approved mobile design.
+- [x] Capture CD-01 desktop screenshot.
 - [ ] Capture and attach CD-02 final mobile screenshot.
-- [ ] Confirm branch name and commit SHA.
-- [ ] Update the ticket after final mobile verification.
+- [ ] Update the ticket with final evidence.
+- [ ] Confirm branch name and commit SHA, if required for the QA record.
 
-**Final QA Status:** Testing In Progress
+**Final QA Status:** Testing In Progress – Desktop and mobile layout testing passed, including the updated mobile navigation. Final mobile screenshot evidence remains outstanding.
