@@ -8,24 +8,25 @@ require_once __DIR__ . '/../../config/database.php';
 // Set the JSON response content type.
 header('Content-Type: application/json; charset=utf-8');
 
-// Only authenticated administrators may access this endpoint.
-requireAdminApi();
-
-// Only GET requests are supported.
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-    header('Allow: GET');
-    http_response_code(405);
-
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Method not allowed. Use GET.',
-        'code' => 'METHOD_NOT_ALLOWED'
-    ]);
-    exit;
-}
-
 try {
-    $pdo = getDatabaseConnection();
+    // Catch database failures during authentication as well.
+    requireAdminApi(true);
+
+    // Only GET requests are supported.
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        header('Allow: GET');
+        http_response_code(405);
+
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'Method not allowed. Use GET.',
+            'code' => 'METHOD_NOT_ALLOWED'
+        ]);
+        exit;
+    }
+
+    // Allow this endpoint to handle database connection failures.
+    $pdo = getDatabaseConnection(true);
 
     $sql = '
         SELECT
@@ -43,8 +44,8 @@ try {
         FROM staff
         ORDER BY
             is_active DESC,
-            first_name ASC,
             last_name ASC,
+            first_name ASC,
             staff_id ASC
     ';
 
@@ -59,7 +60,10 @@ try {
         'status' => 'success',
         'message' => 'Staff records retrieved successfully.',
         'code' => 'STAFF_LIST_SUCCESS',
-        'data' => $staffMembers
+        'data' => [
+            'count' => count($staffMembers),
+            'staff' => $staffMembers
+        ]
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
 } catch (PDOException $exception) {
@@ -70,7 +74,7 @@ try {
 
     echo json_encode([
         'status' => 'error',
-        'message' => 'Unable to retrieve staff records.',
+        'message' => 'Unable to load the staff list right now.',
         'code' => 'STAFF_LIST_ERROR'
-    ]);
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 }

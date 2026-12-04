@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   require_once __DIR__ . '/../config/database.php';
  *   $pdo = getDatabaseConnection();
  */
-function getDatabaseConnection(): PDO
+function getDatabaseConnection(bool $throwOnFailure = false): PDO
 {
     static $pdo = null;
     if ($pdo instanceof PDO) {
@@ -51,6 +51,12 @@ function getDatabaseConnection(): PDO
     } catch (PDOException $exception) {
         error_log('Database connection failed: ' . $exception->getMessage());
 
+        // Allow selected API endpoints to handle the failure themselves.
+        if ($throwOnFailure) {
+            throw $exception;
+        }
+
+        // Preserve the existing behaviour for all other callers.
         http_response_code(500);
         exit('A database error occurred.');
     }

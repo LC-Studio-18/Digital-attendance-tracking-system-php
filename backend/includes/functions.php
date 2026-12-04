@@ -74,7 +74,7 @@ function denyUnauthenticatedRequest(): void
 /**
  * Checks whether a user is logged in.
  */
-function requireLogin(): void
+function requireLogin(bool $throwOnDatabaseFailure = false): void
 {
     // Load the existing session implementation.
     require_once __DIR__ . '/session.php';
@@ -100,7 +100,7 @@ function requireLogin(): void
     }
 
     // Retrieve the latest role and account status from the database.
-    $pdo = getDatabaseConnection();
+   $pdo = getDatabaseConnection($throwOnDatabaseFailure);
 
     $sql = 'SELECT role, is_active FROM staff
             WHERE staff_id = :staff_id
@@ -133,10 +133,10 @@ function requireLogin(): void
 /**
  * Checks whether the logged-in user is an administrator.
  */
-function requireAdmin(): void
+function requireAdmin(bool $throwOnDatabaseFailure = false): void
 {
     // First make sure the user is logged in.
-    requireLogin();
+    requireLogin($throwOnDatabaseFailure);
 
     // Only users with the admin role can continue.
     if ($_SESSION['role'] !== 'admin') {
@@ -163,9 +163,9 @@ function requireAdmin(): void
 }
 
 // Applies the shared login and administrator checks to API requests.
-function requireAdminApi(): void
+function requireAdminApi(bool $throwOnDatabaseFailure = false): void
 {
-    requireAdmin();
+    requireAdmin($throwOnDatabaseFailure);
 }
 
 // Generate or retrieve the CSRF token for the current session.
