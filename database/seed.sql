@@ -5,7 +5,7 @@
 USE attendance_db;
 
 INSERT INTO staff (employee_number, first_name, last_name, email, password_hash, role) VALUES
-  ('EMP001', 'Test',  'Staff',   'staff1@example.com',  '$2y$10$tl2J5rrrUe7I3PnTxpjXB.O7FWV6XmY1F5NICRtSsUS/8KqDBP/v.', 'admin'),
+  ('EMP001', 'Test',  'Staff',   'staff1@example.com',  '$2y$10$tl2J5rrrUe7I3PnTxpjXB.O7FWV6XmY1F5NICRtSsUS/8KqDBP/v.', 'staff'),
   ('EMP002', 'Other', 'Staff',   'staff2@example.com',  '$2y$10$tl2J5rrrUe7I3PnTxpjXB.O7FWV6XmY1F5NICRtSsUS/8KqDBP/v.', 'staff'),
   ('EMP900', 'Test',  'Manager', 'manager@example.com', '$2y$10$tl2J5rrrUe7I3PnTxpjXB.O7FWV6XmY1F5NICRtSsUS/8KqDBP/v.', 'manager');
 
