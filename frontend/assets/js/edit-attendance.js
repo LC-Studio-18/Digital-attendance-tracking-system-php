@@ -4,6 +4,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const submitButton = editForm?.querySelector('[type="submit"]');
     const notice = document.querySelector('[data-edit-time-notice]');
 
+    document.addEventListener('click', (event) => {
+        const editTrigger = event.target instanceof Element
+            ? event.target.closest('[data-edit-time-open]')
+            : null;
+
+        if (editTrigger) {
+            window.setTimeout(() => {
+                if (submitButton) submitButton.disabled = false;
+            }, 100);
+        }
+    });
+
+    ['clockInInput', 'clockOutInput'].forEach((inputId) => {
+        document.getElementById(inputId)?.addEventListener('input', () => {
+            if (submitButton) submitButton.disabled = false;
+        });
+    });
+
     function showNotice(message, isError = true) {
         if (!notice) return;
         notice.textContent = message;
