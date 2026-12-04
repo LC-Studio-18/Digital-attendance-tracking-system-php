@@ -380,6 +380,21 @@ document.addEventListener('DOMContentLoaded', () => {
   async function refreshStaffDirectory() {
     if (!staffTableBody) return;
 
+    if (
+      typeof window.refreshStaffDirectory === 'function' &&
+      window.refreshStaffDirectory !== refreshStaffDirectory
+    ) {
+      await window.refreshStaffDirectory();
+      ensureDeactivateButtons();
+      return;
+    }
+
+    if (typeof window.loadStaff === 'function') {
+      await window.loadStaff();
+      ensureDeactivateButtons();
+      return;
+    }
+
     if (USE_MOCK_API) {
       ensureDeactivateButtons();
       return;
@@ -397,7 +412,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, 'text/html');
       const freshTbody = doc.querySelector('#staff-directory-table-body');
-      if (freshTbody) {
+      if (freshTbody && freshTbody.innerHTML.trim()) {
         staffTableBody.innerHTML = freshTbody.innerHTML;
         ensureDeactivateButtons();
       }
