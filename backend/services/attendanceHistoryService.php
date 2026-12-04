@@ -249,12 +249,12 @@ function getRecentAttendanceActivity(PDO $pdo, int $limit = 5): array
             UNION ALL
 
             SELECT
-                al.changed_at AS event_time,
+                al.modified_at AS event_time,
                 CONCAT_WS(' ', s.first_name, s.last_name) AS name,
                 'Attendance corrected' AS action,
-                al.audit_id AS event_id
+                al.id AS event_id
             FROM audit_logs al
-            INNER JOIN attendance a ON al.record_id = a.record_id
+            INNER JOIN attendance a ON al.attendance_id = a.record_id
             INNER JOIN staff s ON a.staff_id = s.staff_id
         ) AS activity
         ORDER BY activity.event_time DESC, activity.event_id DESC

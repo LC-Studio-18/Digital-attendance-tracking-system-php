@@ -287,6 +287,6 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 <script src="assets/js/attendance-history.js" defer></script>
 <script src="assets/js/edit-time-modal.js" defer></script>
 <script src="assets/js/export-csv.js" defer></script>
-<script src="assets/js/edit-attandance.js" defer></script>
+<script src="assets/js/edit-attendance.js" defer></script>
 </body>
 </html>

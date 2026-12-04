@@ -120,7 +120,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.error('Attendance correction failed:', error);
                 showNotice(error instanceof Error ? error.message : 'Attendance could not be corrected.');
             } finally {
-                if (submitButton) submitButton.disabled = false;
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.style.cursor = 'pointer';
+                }
             }
         });
     }
