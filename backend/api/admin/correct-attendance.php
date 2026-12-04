@@ -2,28 +2,14 @@
 
 declare(strict_types=1);
 
-// ==========================================
-// 1. LOAD CONFIG, SESSION/FUNCTIONS, AND HELPERS
-// ==========================================
-// Endpoint lives at backend/api/admin/, so ../../ reaches backend/
-require_once __DIR__ . '/../../config/config.php';
 require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../includes/session.php';
-require_once __DIR__ . '/../../includes/functions.php'; // Defines requireAdmin() and requireLogin()
-require_once __DIR__ . '/../../includes/audit-logger.php'; // Audit log insert helper
-require_once __DIR__ . '/../../includes/attendance-functions.php'; // Attendance fetch/update helpers
+require_once __DIR__ . '/../../includes/functions.php';
+require_once __DIR__ . '/../../includes/audit-logger.php';
+require_once __DIR__ . '/../../includes/attendance-functions.php';
 
-// ==========================================
-// 2. VERIFY USER IS AN ADMIN (QAASIM'S SUBTASK)
-// ==========================================
-// requireAdmin() calls requireLogin() (verifies session + active DB staff row, 401 if invalid)
-// and enforces $_SESSION['role'] === 'admin' (403 if non-admin).
-requireAdmin();
-
-// Ensure JSON responses use the proper content type
 header('Content-Type: application/json; charset=utf-8');
 
-// Only allow POST requests for modifying attendance records
+// Only POST requests are allowed.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode([
@@ -33,115 +19,209 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// ==========================================
-// 3. PARSE AND VALIDATE REQUEST PAYLOAD
-// ==========================================
-// Expects JSON from the frontend admin correction modal (or S2-29 security tests).
-// Supports both record_id/attendance_id and reason_modified/reason for compatibility.
-$inputData = json_decode(file_get_contents('php://input') ?: '', true);
-if (!is_array($inputData)) {
-    http_response_code(400);
-    echo json_encode([
-        'status' => 'error',
-        'message' => 'Invalid JSON payload.'
-    ]);
+// Existing authentication handles 401 and 403 responses.
+requireAdmin();
+
+function sendCorrectionResponse(int $statusCode, array $response): void
+{
+    http_response_code($statusCode);
+    echo json_encode($response);
     exit;
 }
 
-$recordId = (int) ($inputData['record_id'] ?? $inputData['attendance_id'] ?? 0);
-$newIn    = trim((string) ($inputData['new_clock_in'] ?? ''));
-$newOut   = trim((string) ($inputData['new_clock_out'] ?? ''));
-$reason   = trim((string) ($inputData['reason_modified'] ?? $inputData['reason'] ?? 'Admin manual edit'));
+function validateCorrectionDateTime(string $value): bool
+{
+    $dateTime = DateTime::createFromFormat('!Y-m-d H:i:s', $value);
+    $errors = DateTime::getLastErrors();
 
-if ($recordId <= 0 || $newIn === '' || $newOut === '') {
-    http_response_code(400);
-    echo json_encode([
+    return $dateTime !== false
+        && ($errors === false || (
+            $errors['warning_count'] === 0 &&
+            $errors['error_count'] === 0
+        ))
+        && $dateTime->format('Y-m-d H:i:s') === $value;
+}
+
+// Read JSON request.
+$input = json_decode(file_get_contents('php://input') ?: '', true);
+
+if (!is_array($input)) {
+    sendCorrectionResponse(400, [
         'status' => 'error',
-        'message' => 'Missing required fields: record_id, new_clock_in, and new_clock_out are required.'
+        'message' => 'Invalid JSON payload.'
     ]);
-    exit;
+}
+
+// Validate record ID.
+$recordIdValue = $input['record_id'] ?? null;
+
+if (
+    !(is_int($recordIdValue) || (is_string($recordIdValue) && ctype_digit($recordIdValue))) ||
+    (int) $recordIdValue <= 0
+) {
+    sendCorrectionResponse(400, [
+        'status' => 'error',
+        'message' => 'A valid record_id is required.'
+    ]);
+}
+
+$recordId = (int) $recordIdValue;
+
+// Validate required clock-in value.
+$newClockIn = $input['new_clock_in'] ?? null;
+
+if (!is_string($newClockIn) || !validateCorrectionDateTime($newClockIn)) {
+    sendCorrectionResponse(400, [
+        'status' => 'error',
+        'message' => 'Clock-in must use YYYY-MM-DD HH:MM:SS format.'
+    ]);
+}
+
+// Clock-out may be blank, which means SQL NULL.
+$newClockOutInput = $input['new_clock_out'] ?? '';
+
+if (!is_string($newClockOutInput)) {
+    sendCorrectionResponse(400, [
+        'status' => 'error',
+        'message' => 'Invalid clock-out value.'
+    ]);
+}
+
+$newClockOutInput = trim($newClockOutInput);
+
+$newClockOut = $newClockOutInput === ''
+    ? null
+    : $newClockOutInput;
+
+if ($newClockOut !== null && !validateCorrectionDateTime($newClockOut)) {
+    sendCorrectionResponse(400, [
+        'status' => 'error',
+        'message' => 'Clock-out must use YYYY-MM-DD HH:MM:SS format or be blank.'
+    ]);
+}
+
+// Validate reason.
+$reason = $input['reason'] ?? null;
+
+if (!is_string($reason) || trim($reason) === '') {
+    sendCorrectionResponse(400, [
+        'status' => 'error',
+        'message' => 'A reason for the correction is required.'
+    ]);
+}
+
+$reason = trim($reason);
+
+if (mb_strlen($reason, 'UTF-8') > 255) {
+    sendCorrectionResponse(400, [
+        'status' => 'error',
+        'message' => 'The reason cannot exceed 255 characters.'
+    ]);
+}
+
+// Check clock-out is not earlier than clock-in.
+if ($newClockOut !== null && $newClockOut < $newClockIn) {
+    sendCorrectionResponse(400, [
+        'status' => 'error',
+        'message' => 'Clock-out cannot be earlier than clock-in.'
+    ]);
 }
 
 $pdo = getDatabaseConnection();
 
 try {
-    // Wrap fetch, update, and audit log insert in a transaction so partial writes don't happen
     $pdo->beginTransaction();
 
-    // ==========================================
-    // 4. FETCH & UPDATE ATTENDANCE (BUTSHA'S TASK)
-    // ==========================================
-    // Fetch existing clock_in and clock_out values before overwriting them
-    $oldTimes = getOldAttendanceTimes($pdo, $recordId);
-    if (!$oldTimes) {
+    // Fetch the original record before changing it.
+    $oldRecord = getOldAttendanceTimes($pdo, $recordId);
+
+    if ($oldRecord === null) {
         $pdo->rollBack();
-        http_response_code(404);
-        echo json_encode([
+
+        sendCorrectionResponse(404, [
             'status' => 'error',
             'message' => 'Attendance record not found.'
         ]);
-        exit;
     }
 
-    $attendanceDate = date('Y-m-d', strtotime($oldTimes['clock_in']));
-    $newClockIn = $attendanceDate . ' ' . date('H:i:s', strtotime($newIn));
-    $newClockOut = $attendanceDate . ' ' . date('H:i:s', strtotime($newOut));
+    $oldClockIn = $oldRecord['clock_in'];
+    $oldClockOut = $oldRecord['clock_out'];
 
-    // Update the attendance row with the corrected times
-    $updateSuccess = updateAttendanceTimes(
+    // Reject corrections that do not actually change anything.
+    if (
+        $oldClockIn === $newClockIn &&
+        $oldClockOut === $newClockOut
+    ) {
+        $pdo->rollBack();
+
+        sendCorrectionResponse(400, [
+            'status' => 'error',
+            'message' => 'The new attendance times are the same as the existing times.'
+        ]);
+    }
+
+    // Update the attendance record.
+    $updatedRows = updateAttendanceTimes(
         $pdo,
         $recordId,
         $newClockIn,
         $newClockOut
     );
 
-    if (!$updateSuccess) {
-        throw new Exception('Failed to update attendance table.');
+    if ($updatedRows !== 1) {
+        throw new RuntimeException('Expected exactly one attendance record to be updated.');
     }
 
-    // ==========================================
-    // 5. INSERT AUDIT LOG & RETURN RESPONSE (KHANYA'S TASK)
-    // ==========================================
-    // Record who made the edit along with old/new times and reason in audit_logs
-    $adminId = (int) ($_SESSION['staff_id'] ?? 0);
-    if ($adminId <= 0) {
-        throw new Exception('Authenticated admin ID missing from session.');
+    // Confirm exactly one attendance row was changed.
+    $check = getOldAttendanceTimes($pdo, $recordId);
+
+    if (
+        $check === null ||
+        $check['clock_in'] !== $newClockIn ||
+        $check['clock_out'] !== $newClockOut
+    ) {
+        throw new RuntimeException('Attendance update verification failed.');
     }
 
-    $logSuccess = insertAuditLog(
+    // Use the logged-in administrator's staff ID.
+    $changedBy = (int) $_SESSION['staff_id'];
+
+    // Insert the audit record in the same transaction.
+    $logged = insertAuditLog(
         $pdo,
         $recordId,
-        $adminId,
-        $oldTimes['clock_in'],
-        $oldTimes['clock_out'],
+        $changedBy,
+        $oldClockIn,
+        $oldClockOut,
         $newClockIn,
         $newClockOut,
         $reason
     );
 
-    if (!$logSuccess) {
-        throw new Exception('Attendance updated, but audit log insert failed.');
+    if (!$logged) {
+        throw new RuntimeException('Audit log insert failed.');
     }
 
+    // Save both changes together.
     $pdo->commit();
 
-    // Return success JSON to the frontend / Postman caller
-    http_response_code(200);
-    echo json_encode([
+    sendCorrectionResponse(200, [
         'status' => 'success',
-        'message' => 'Attendance updated and logged successfully.'
+        'message' => 'Attendance corrected and audit log saved.',
+        'record_id' => $recordId,
+        'new_clock_in' => $newClockIn,
+        'new_clock_out' => $newClockOut
     ]);
-    exit;
 
-} catch (Throwable $e) {
+} catch (Throwable $error) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    error_log('API Error (correct-attendance.php): ' . $e->getMessage());
-    http_response_code(500);
-    echo json_encode([
+
+    error_log('Attendance correction failed: ' . $error->getMessage());
+
+    sendCorrectionResponse(500, [
         'status' => 'error',
-        'message' => 'An internal server error occurred while updating attendance.'
+        'message' => 'An internal server error occurred while correcting attendance.'
     ]);
-    exit;
 }

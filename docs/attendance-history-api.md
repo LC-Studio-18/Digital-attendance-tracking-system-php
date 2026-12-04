@@ -47,7 +47,19 @@ Example:
     "per_page": 25,
     "total_records": 5,
     "total_pages": 1
-  }
+  },
+  "recent_activity": [
+    {
+      "time": "2026-11-26 14:09:59",
+      "name": "Test Staff",
+      "action": "Attendance corrected"
+    },
+    {
+      "time": "2026-11-26 08:00:00",
+      "name": "Test Staff",
+      "action": "Clocked in"
+    }
+  ]
 }
 ```
 
@@ -72,6 +84,18 @@ Example:
 - `total_pages`: Total number of pages.
 
 Results are returned newest first.
+
+### Recent activity
+
+- `recent_activity`: Array containing the five most recent attendance activity events. Returns an empty array (`[]`) when no events exist.
+- `time`: Date and time of the activity (`YYYY-MM-DD HH:MM:SS`).
+- `name`: Full name of the employee whose attendance was affected.
+- `action`: Activity description. Possible values:
+  - `Clocked in`
+  - `Clocked out`
+  - `Attendance corrected`
+
+Recent activity is ordered newest first and is independent of the attendance-history filters and pagination.
 
 ## 5. HTTP Status Codes
 

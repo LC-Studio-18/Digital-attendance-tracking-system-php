@@ -201,3 +201,69 @@ function getAttendanceHistory(
         ],
     ];
 }
+
+/**
+ * Retrieves the five most recent attendance activity events.
+ *
+ * Events include clock-ins, clock-outs and attendance corrections.
+ *
+ * @param PDO $pdo Active database connection.
+ * @param int $limit Maximum number of events to return.
+ * @return array Recent activity events.
+ */
+function getRecentAttendanceActivity(PDO $pdo, int $limit = 5): array
+{
+    if ($limit < 1) {
+        throw new InvalidArgumentException(
+            'Activity limit must be at least 1.'
+        );
+    }
+
+    // Combine clock-in, clock-out and correction events.
+    // The employee name identifies whose attendance was affected.
+    $sql = "
+        SELECT
+            DATE_FORMAT(activity.event_time, '%Y-%m-%d %H:%i:%s') AS time,
+            activity.name,
+            activity.action
+        FROM (
+            SELECT
+                a.clock_in AS event_time,
+                CONCAT_WS(' ', s.first_name, s.last_name) AS name,
+                'Clocked in' AS action,
+                a.record_id AS event_id
+            FROM attendance a
+            INNER JOIN staff s ON a.staff_id = s.staff_id
+
+            UNION ALL
+
+            SELECT
+                a.clock_out AS event_time,
+                CONCAT_WS(' ', s.first_name, s.last_name) AS name,
+                'Clocked out' AS action,
+                a.record_id AS event_id
+            FROM attendance a
+            INNER JOIN staff s ON a.staff_id = s.staff_id
+            WHERE a.clock_out IS NOT NULL
+
+            UNION ALL
+
+            SELECT
+                al.changed_at AS event_time,
+                CONCAT_WS(' ', s.first_name, s.last_name) AS name,
+                'Attendance corrected' AS action,
+                al.audit_id AS event_id
+            FROM audit_logs al
+            INNER JOIN attendance a ON al.record_id = a.record_id
+            INNER JOIN staff s ON a.staff_id = s.staff_id
+        ) AS activity
+        ORDER BY activity.event_time DESC, activity.event_id DESC
+        LIMIT :limit
+    ";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}

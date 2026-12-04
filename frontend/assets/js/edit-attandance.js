@@ -1,17 +1,70 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     const editForm = document.getElementById('editTimeForm');
+    const submitButton = editForm?.querySelector('[type="submit"]');
+    const notice = document.querySelector('[data-edit-time-notice]');
+
+    function showNotice(message, isError = true) {
+        if (!notice) return;
+        notice.textContent = message;
+        notice.hidden = false;
+        notice.setAttribute('role', isError ? 'alert' : 'status');
+    }
+
+    function validDate(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(value + 'T00:00:00Z');
+        return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
+    }
+
+    function validTime(value) {
+        return /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(value);
+    }
+
+    function normalizedTime(value) {
+        return value.length === 5 ? value + ':00' : value;
+    }
+
+    function addDays(value, days) {
+        const [year, month, day] = value.split('-').map(Number);
+        const date = new Date(Date.UTC(year, month - 1, day + days));
+        return date.toISOString().slice(0, 10);
+    }
 
     if (editForm) {
-        editForm.addEventListener('submit', async (e) => {
-            e.preventDefault(); 
+        editForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
 
             const recordId = document.getElementById('attendanceId').value;
-            const newClockIn = document.getElementById('clockInInput').value;
-            const newClockOut = document.getElementById('clockOutInput').value;
-            
-            // Using Chad's exact ID for the reason field
-            const reason = document.getElementById('edit-time-reason')?.value || 'Admin manual edit';
+            const attendanceDate = document.getElementById('attendanceDate').value;
+            const oldClockOutDate = document.getElementById('clockOutDate').value;
+            const clockInValue = document.getElementById('clockInInput').value;
+            const clockOutValue = document.getElementById('clockOutInput').value;
+            const reason = document.getElementById('edit-time-reason')?.value.trim() || 'Admin manual edit';
+
+            if (!recordId || !validDate(attendanceDate) || !validTime(clockInValue) ||
+                (clockOutValue && !validTime(clockOutValue))) {
+                showNotice('Enter valid attendance times before saving.');
+                return;
+            }
+
+            const clockInTime = normalizedTime(clockInValue);
+            const clockOutTime = clockOutValue ? normalizedTime(clockOutValue) : '';
+            const newClockIn = attendanceDate + ' ' + clockInTime;
+            let clockOutDate = '';
+            let newClockOut = '';
+
+            if (clockOutTime) {
+                const originalOffset = validDate(oldClockOutDate)
+                    ? Math.max(0, Math.round(
+                        (Date.parse(oldClockOutDate + 'T00:00:00Z') -
+                            Date.parse(attendanceDate + 'T00:00:00Z')) / 86400000
+                    ))
+                    : 0;
+                const inferredOvernight = clockOutTime < clockInTime ? 1 : 0;
+                clockOutDate = addDays(attendanceDate, Math.max(originalOffset, inferredOvernight));
+                newClockOut = clockOutDate + ' ' + clockOutTime;
+            }
 
             const payload = {
                 record_id: recordId,
@@ -21,31 +74,53 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             try {
-                // Using the bridge URL
-                const response = await fetch('/includes/correct-attendance-bridge.php', {
+                submitButton.disabled = true;
+                const url = new URL('includes/correct-attendance-bridge.php', document.baseURI);
+                if (url.origin !== location.origin || !['https:', 'http:'].includes(url.protocol)) {
+                    throw new Error('The attendance correction service is not configured for this site.');
+                }
+
+                const response = await fetch(url, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    redirect: 'error',
+                    cache: 'no-store',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json'
+                    },
                     body: JSON.stringify(payload)
                 });
 
-                const result = await response.json();
-
-                if (result.status === 'success') {
-                    
-                    // Call Chad's callback
-                    if (window.EditTime && typeof window.EditTime.applySuccessfulCorrection === 'function') {
-                        window.EditTime.applySuccessfulCorrection(recordId, newClockIn, newClockOut, reason);
-                    } else {
-                        alert("Time updated, but UI failed to refresh.");
-                    }
-                    
-                } else {
-                    alert('Error: ' + result.message);
+                let result;
+                try {
+                    result = await response.json();
+                } catch {
+                    throw new Error('The attendance correction service returned an invalid response.');
                 }
 
+                if (!response.ok || result.status !== 'success') {
+                    throw new Error(typeof result.message === 'string'
+                        ? result.message
+                        : 'Attendance could not be corrected.');
+                }
+
+                if (typeof window.EditTime?.applySuccessfulCorrection !== 'function') {
+                    throw new Error('Correction saved, but the attendance page could not refresh. Reload the page.');
+                }
+
+                await window.EditTime.applySuccessfulCorrection(
+                    recordId,
+                    clockInTime.slice(0, 5),
+                    clockOutTime ? clockOutTime.slice(0, 5) : '',
+                    attendanceDate,
+                    clockOutDate
+                );
             } catch (error) {
-                console.error('Fetch error:', error);
-                alert('A network error occurred. Check your connection.');
+                console.error('Attendance correction failed:', error);
+                showNotice(error instanceof Error ? error.message : 'Attendance could not be corrected.');
+            } finally {
+                if (submitButton) submitButton.disabled = false;
             }
         });
     }
