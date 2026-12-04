@@ -1,6 +1,6 @@
 # S2-17a - Attendance history with filters
 
-[QA home](../../README.md) | [Sprint 2](../README.md) | [Bugs](bugs/) | [Evidence](evidence/)
+[QA home](../../README.md) | [Sprint 2](../README.md) | [Bugs](#linked-bugs) | [Evidence](../S2-17a/evidence/qa-report.md)
 
 ## Ticket Information
 - Team: 4 QA
@@ -10,7 +10,7 @@
 - Assigned subtask owners: Adam Jattiem (U0ARSDGQPNE), U0AS1PZ4LDQ
 - Tracker record: Rec0CLHFD9X19
 - Tracker delivery status: In progress / completed checkbox: false
-- QA status: Not Run
+- QA status: Fail
 
 *BACKEND*
 
@@ -62,15 +62,15 @@ Not Applicable
 | ID | Tracker description | Assigned owner | Tracker delivery status | QA status | Report |
 |---|---|---|---|---|---|
 | ST-01 | QA tested and approved | Adam Jattiem (U0ARSDGQPNE) | Not started / completed checkbox: false | Not Run | [Report](ST-01-qa-tested-and-approved.md) |
-| ST-02 | Add the filters: date from, date to, and staff name or employee ID (partial match). | U0AS1PZ4LDQ | Not started / completed checkbox: true | Not Run | [Report](ST-02-add-the-filters-date-from-date-to-and.md) |
-| ST-03 | Build the filtered and paginated MySQL query using prepared statements (LIMIT and OFFSET). | U0AS1PZ4LDQ | Not started / completed checkbox: true | Not Run | [Report](ST-03-build-the-filtered-and-paginated-mysql-query-using.md) |
+| ST-02 | Add the filters: date from, date to, and staff name or employee ID (partial match). | U0AS1PZ4LDQ | Not started / completed checkbox: true | Fail | [Report](ST-02-add-the-filters-date-from-date-to-and.md) |
+| ST-03 | Build the filtered and paginated MySQL query using prepared statements (LIMIT and OFFSET). | U0AS1PZ4LDQ | Not started / completed checkbox: true | Blocked | [Report](ST-03-build-the-filtered-and-paginated-mysql-query-using.md) |
 | ST-04 | Add database indexes for staff ID and clock-in date. | U0AS1PZ4LDQ | Not started / completed checkbox: true | Not Run | [Report](ST-04-add-database-indexes-for-staff-id-and-clock.md) |
-| ST-05 | Return employee ID, name, date, clock-in, clock-out, duration. | U0AS1PZ4LDQ | Not started / completed checkbox: true | Not Run | [Report](ST-05-return-employee-id-name-date-clock-in-clock.md) |
-| ST-06 | Return the total number of matching records for the pagination. | U0AS1PZ4LDQ | Not started / completed checkbox: true | Not Run | [Report](ST-06-return-the-total-number-of-matching-records-for.md) |
-| ST-07 | Return records without a clock-out as ‘Still IN’. | U0AS1PZ4LDQ | Not started / completed checkbox: true | Not Run | [Report](ST-07-return-records-without-a-clock-out-as-still.md) |
-| ST-08 | Check the dates and return a clear message when the from date is later than the to date. | U0AS1PZ4LDQ | Not started / completed checkbox: true | Not Run | [Report](ST-08-check-the-dates-and-return-a-clear-message.md) |
+| ST-05 | Return employee ID, name, date, clock-in, clock-out, duration. | U0AS1PZ4LDQ | Not started / completed checkbox: true | Pass | [Report](ST-05-return-employee-id-name-date-clock-in-clock.md) |
+| ST-06 | Return the total number of matching records for the pagination. | U0AS1PZ4LDQ | Not started / completed checkbox: true | Blocked | [Report](ST-06-return-the-total-number-of-matching-records-for.md) |
+| ST-07 | Return records without a clock-out as ‘Still IN’. | U0AS1PZ4LDQ | Not started / completed checkbox: true | Pass | [Report](ST-07-return-records-without-a-clock-out-as-still.md) |
+| ST-08 | Check the dates and return a clear message when the from date is later than the to date. | U0AS1PZ4LDQ | Not started / completed checkbox: true | Pass | [Report](ST-08-check-the-dates-and-return-a-clear-message.md) |
 | ST-09 | Document the response format for the Frontend developer. | U0AS1PZ4LDQ | Not started / completed checkbox: false | Not Run | [Report](ST-09-document-the-response-format-for-the-frontend-developer.md) |
-| ST-10 | Restrict the endpoint to admins. | U0AS1PZ4LDQ | Not started / completed checkbox: false | Not Run | [Report](ST-10-restrict-the-endpoint-to-admins.md) |
+| ST-10 | Restrict the endpoint to admins. | U0AS1PZ4LDQ | Not started / completed checkbox: false | Pass | [Report](ST-10-restrict-the-endpoint-to-admins.md) |
 | ST-11 | Write the filter logic as one shared function for S2-18a. | U0AS1PZ4LDQ | Not started / completed checkbox: true | Not Run | [Report](ST-11-write-the-filter-logic-as-one-shared-function.md) |
 
 ## Requirements to Clarify
@@ -78,15 +78,17 @@ Not Applicable
 - Exact API contract is absent.
 
 ## Linked Bugs
-None recorded here.
+- [BUG-02 - Malformed filters corrupt JSON](bugs/BUG-02.md)
 
 ## Testing Summary
-- Prepared: 12
-- Not Run: 12
-- Executed: 0
+- Prepared cases: 13; Pass: 5; Fail: 1; Blocked: 2; Not Run: 5.
+- Assessment: Fail. Cases are counted once by ticket, subtask and local test ID; added runtime failure cases are included. Partial observations are documented in the subtask histories.
+- Tested 4 December 2026 by Adam Jattiem on `team4` commit `bae38aa0e9f33384d082c0bbf7de231b340e905b`. [Audit report](../S2-17a/evidence/qa-report.md) and [grouped results](../S2-17a/evidence/test-results.json); no screenshots or raw network traces available.
+- 52 PHP/JavaScript syntax checks passed. API, manual observations, isolated tests and source findings are distinguished in the subtask reports. Browser automation was unsuccessful. Four dummy attendance records do not establish representative-load performance.
+- S2-15 Figma verification is outstanding with Zaarah where applicable. Regression after fixes remains outstanding. QA sign-off remains pending; Zaarah retains S2-16a approval.
 
 ## QA Sign-off
 - Status: Pending
 - QA: Adam Jattiem (Team 4 QA). Individual tracker assignments apply.
-- Tested version: Not recorded
+- Tested version: team4 / `bae38aa0e9f33384d082c0bbf7de231b340e905b`
 - Date: Pending

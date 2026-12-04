@@ -1,6 +1,6 @@
 # S2-17b - Attendance history with filters
 
-[QA home](../../README.md) | [Sprint 2](../README.md) | [Bugs](bugs/) | [Evidence](evidence/)
+[QA home](../../README.md) | [Sprint 2](../README.md) | [Bugs](#linked-bugs) | [Evidence](../S2-17a/evidence/qa-report.md)
 
 ## Ticket Information
 - Team: 4 QA
@@ -10,7 +10,7 @@
 - Assigned subtask owners: Adam Jattiem (U0ARSDGQPNE), U0ARP9HCB09
 - Tracker record: Rec0CLPHY3TC2
 - Tracker delivery status: In progress / completed checkbox: false
-- QA status: Not Run
+- QA status: Incomplete
 
 *FRONTEND*
 
@@ -69,11 +69,11 @@ figma.com/design/…/S1-08?node-id=…
 | ST-05 | Add loading, empty and error states using the shared components. | U0ARP9HCB09 | Not started / completed checkbox: true | Not Run | [Report](ST-05-add-loading-empty-and-error-states-using-the.md) |
 | ST-06 | Add a Clear filters option. | U0ARP9HCB09 | Not started / completed checkbox: true | Not Run | [Report](ST-06-add-a-clear-filters-option.md) |
 | ST-07 | Keep the filters in the page URL so pages can be shared and reused by the CSV export. | U0ARP9HCB09 | Not started / completed checkbox: true | Not Run | [Report](ST-07-keep-the-filters-in-the-page-url-so.md) |
-| ST-08 | Build the pagination with page numbers and the total number of records (25 per page). | U0ARP9HCB09 | Not started / completed checkbox: true | Not Run | [Report](ST-08-build-the-pagination-with-page-numbers-and-the.md) |
+| ST-08 | Build the pagination with page numbers and the total number of records (25 per page). | U0ARP9HCB09 | Not started / completed checkbox: true | Blocked | [Report](ST-08-build-the-pagination-with-page-numbers-and-the.md) |
 | ST-09 | Show records without a clock-out as ‘Still IN’. | U0ARP9HCB09 | Not started / completed checkbox: true | Not Run | [Report](ST-09-show-records-without-a-clock-out-as-still.md) |
 | ST-10 | Build the results table with employee ID, name, date, clock-in, clock-out. | U0ARP9HCB09 | Not started / completed checkbox: true | Not Run | [Report](ST-10-build-the-results-table-with-employee-id-name.md) |
 | ST-11 | Build the filter bar: date from, date to, and staff name or employee ID. | U0ARP9HCB09 | Not started / completed checkbox: true | Not Run | [Report](ST-11-build-the-filter-bar-date-from-date-to.md) |
-| ST-12 | Build the history page from the S2-15 design. | U0ARP9HCB09 | Not started / completed checkbox: true | Not Run | [Report](ST-12-build-the-history-page-from-the-s2-15.md) |
+| ST-12 | Build the history page from the S2-15 design. | U0ARP9HCB09 | Not started / completed checkbox: true | Blocked | [Report](ST-12-build-the-history-page-from-the-s2-15.md) |
 
 ## Requirements to Clarify
 - Complete Figma reference is missing.
@@ -82,12 +82,14 @@ figma.com/design/…/S1-08?node-id=…
 None recorded here.
 
 ## Testing Summary
-- Prepared: 12
-- Not Run: 12
-- Executed: 0
+- Prepared cases: 12; Pass: 0; Fail: 0; Blocked: 2; Not Run: 10.
+- Assessment: Incomplete. Cases are counted once by ticket, subtask and local test ID; added runtime failure cases are included. Partial observations are documented in the subtask histories.
+- Tested 4 December 2026 by Adam Jattiem on `team4` commit `bae38aa0e9f33384d082c0bbf7de231b340e905b`. [Audit report](../S2-17a/evidence/qa-report.md) and [grouped results](../S2-17a/evidence/test-results.json); no screenshots or raw network traces available.
+- 52 PHP/JavaScript syntax checks passed. API, manual observations, isolated tests and source findings are distinguished in the subtask reports. Browser automation was unsuccessful. Four dummy attendance records do not establish representative-load performance.
+- S2-15 Figma verification is outstanding with Zaarah where applicable. Regression after fixes remains outstanding. QA sign-off remains pending; Zaarah retains S2-16a approval.
 
 ## QA Sign-off
 - Status: Pending
 - QA: Adam Jattiem (Team 4 QA). Individual tracker assignments apply.
-- Tested version: Not recorded
+- Tested version: team4 / `bae38aa0e9f33384d082c0bbf7de231b340e905b`
 - Date: Pending

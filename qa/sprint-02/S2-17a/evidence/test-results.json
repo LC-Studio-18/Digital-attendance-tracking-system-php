@@ -1,0 +1,179 @@
+{
+  "total": 28,
+  "totals": {
+    "PASS": 14,
+    "FAIL": 7,
+    "BLOCKED": 6,
+    "NOT RUN": 1
+  },
+  "cases": [
+    {
+      "id": "E1",
+      "ticket": "Environment",
+      "description": "Commit, remote, clean tracked state and DB baseline",
+      "status": "PASS"
+    },
+    {
+      "id": "E2",
+      "ticket": "All",
+      "description": "Syntax: 52 tracked PHP/JS files",
+      "status": "PASS"
+    },
+    {
+      "id": "E3",
+      "ticket": "17a",
+      "description": "Six existing filter tests with assertions enabled",
+      "status": "PASS"
+    },
+    {
+      "id": "E4",
+      "ticket": "Environment",
+      "description": "Connection test require path fails; exit 255",
+      "status": "FAIL"
+    },
+    {
+      "id": "A1",
+      "ticket": "30",
+      "description": "Admin normal login redirects to dashboard",
+      "status": "PASS"
+    },
+    {
+      "id": "A2",
+      "ticket": "30",
+      "description": "Staff login incorrectly redirects to admin dashboard",
+      "status": "FAIL"
+    },
+    {
+      "id": "A3",
+      "ticket": "30",
+      "description": "Inactive and invalid credentials rejected",
+      "status": "PASS"
+    },
+    {
+      "id": "A4",
+      "ticket": "30",
+      "description": "Failed-login error message absent",
+      "status": "FAIL"
+    },
+    {
+      "id": "A5",
+      "ticket": "30",
+      "description": "Logout invalidates session but redirects to missing /login.php",
+      "status": "FAIL"
+    },
+    {
+      "id": "A6",
+      "ticket": "16a/17a/18a",
+      "description": "Anonymous and staff denied API access",
+      "status": "PASS"
+    },
+    {
+      "id": "A7",
+      "ticket": "30",
+      "description": "Cookie HttpOnly and SameSite=Lax observed on HTTP",
+      "status": "PASS"
+    },
+    {
+      "id": "O1",
+      "ticket": "16a",
+      "description": "Admin onsite endpoint returns 500",
+      "status": "FAIL"
+    },
+    {
+      "id": "O2",
+      "ticket": "16a",
+      "description": "Onsite filtering and fields unavailable due to 500",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "H1",
+      "ticket": "17a",
+      "description": "Four records, order, count, duration and page size",
+      "status": "PASS"
+    },
+    {
+      "id": "H2",
+      "ticket": "17a",
+      "description": "Employee, date and combined filters",
+      "status": "PASS"
+    },
+    {
+      "id": "H3",
+      "ticket": "17a",
+      "description": "Invalid date, reverse range, invalid pages rejected",
+      "status": "PASS"
+    },
+    {
+      "id": "H4",
+      "ticket": "17a",
+      "description": "Page 2 and large valid page return empty",
+      "status": "PASS"
+    },
+    {
+      "id": "H5",
+      "ticket": "17a",
+      "description": "Array employee input exposes warning and breaks JSON",
+      "status": "FAIL"
+    },
+    {
+      "id": "H6",
+      "ticket": "17a",
+      "description": "Multi-page with >25 and corrected fixture",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "C1",
+      "ticket": "18a",
+      "description": "Direct CSV, headers, BOM, rows, filters, pagination independence",
+      "status": "PASS"
+    },
+    {
+      "id": "C2",
+      "ticket": "18a",
+      "description": "Empty and invalid filters return 404 and 400",
+      "status": "PASS"
+    },
+    {
+      "id": "C3",
+      "ticket": "18a",
+      "description": "Exact-source isolated CSV sanitizer and roundtrip 11 cases",
+      "status": "PASS"
+    },
+    {
+      "id": "C4",
+      "ticket": "18a",
+      "description": "End-to-end formula and special-character fixtures",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "U1",
+      "ticket": "16b",
+      "description": "Directory and add-employee routes return 404",
+      "status": "FAIL"
+    },
+    {
+      "id": "U2",
+      "ticket": "15/16b/17b/18b/30",
+      "description": "Real browser UI, screenshot, viewport and simulated response",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "D1",
+      "ticket": "15",
+      "description": "Figma comparison unavailable",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "D2",
+      "ticket": "32",
+      "description": "Hosted runtime not authorized or provided",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "D3",
+      "ticket": "30",
+      "description": "Write-dependent registration, attendance, QR and GPS",
+      "status": "NOT RUN"
+    }
+  ]
+}

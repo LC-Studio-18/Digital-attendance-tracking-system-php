@@ -1,6 +1,6 @@
 # S2-16a - Live onsite staff dashboard (admin)
 
-[QA home](../../README.md) | [Sprint 2](../README.md) | [Bugs](bugs/) | [Evidence](evidence/)
+[QA home](../../README.md) | [Sprint 2](../README.md) | [Bugs](#linked-bugs) | [Evidence](../S2-17a/evidence/qa-report.md)
 
 ## Ticket Information
 - Team: 4 QA
@@ -10,7 +10,7 @@
 - Assigned subtask owners: U0AR419E203, U0ARYBWJ71T
 - Tracker record: Rec0CLHCXGH43
 - Tracker delivery status: In progress / completed checkbox: false
-- QA status: Not Run
+- QA status: Fail
 
 *BACKEND*
 
@@ -57,29 +57,31 @@ Not Applicable
 | ID | Tracker description | Assigned owner | Tracker delivery status | QA status | Report |
 |---|---|---|---|---|---|
 | ST-01 | QA tested and approved | U0AR419E203 (tracker). Zaarah owns QA approval. | Not started / completed checkbox: false | Not Run | [Report](ST-01-qa-tested-and-approved.md) |
-| ST-02 | Document the JSON format for the Frontend developer. | U0ARYBWJ71T | Not started / completed checkbox: true | Not Run | [Report](ST-02-document-the-json-format-for-the-frontend-developer.md) |
+| ST-02 | Document the JSON format for the Frontend developer. | U0ARYBWJ71T | Not started / completed checkbox: true | Blocked | [Report](ST-02-document-the-json-format-for-the-frontend-developer.md) |
 | ST-03 | Return a clear error response, without technical details, when the database fails. | U0ARYBWJ71T | Not started / completed checkbox: true | Not Run | [Report](ST-03-return-a-clear-error-response-without-technical-details.md) |
-| ST-04 | Flag records that are still open from a previous day. | U0ARYBWJ71T | Not started / completed checkbox: true | Not Run | [Report](ST-04-flag-records-that-are-still-open-from-a.md) |
-| ST-05 | Calculate the time onsite on the server in SAST. | U0ARYBWJ71T | Not started / completed checkbox: true | Not Run | [Report](ST-05-calculate-the-time-onsite-on-the-server-in.md) |
-| ST-06 | Return JSON with name, employee ID, clock-in time (SAST), time onsite and the total count. | U0ARYBWJ71T | Not started / completed checkbox: true | Not Run | [Report](ST-06-return-json-with-name-employee-id-clock-in.md) |
-| ST-07 | Write an indexed MySQL query using prepared statements and check it with EXPLAIN. | U0ARYBWJ71T | Not started / completed checkbox: true | Not Run | [Report](ST-07-write-an-indexed-mysql-query-using-prepared-statements.md) |
-| ST-08 | Check the admin role on the server before returning any data. | U0ARYBWJ71T | Not started / completed checkbox: true | Not Run | [Report](ST-08-check-the-admin-role-on-the-server-before.md) |
-| ST-09 | Create a PHP endpoint that returns staff with an open attendance record (clocked in, not clocked out). | U0ARYBWJ71T | Not started / completed checkbox: true | Not Run | [Report](ST-09-create-a-php-endpoint-that-returns-staff-with.md) |
+| ST-04 | Flag records that are still open from a previous day. | U0ARYBWJ71T | Not started / completed checkbox: true | Blocked | [Report](ST-04-flag-records-that-are-still-open-from-a.md) |
+| ST-05 | Calculate the time onsite on the server in SAST. | U0ARYBWJ71T | Not started / completed checkbox: true | Blocked | [Report](ST-05-calculate-the-time-onsite-on-the-server-in.md) |
+| ST-06 | Return JSON with name, employee ID, clock-in time (SAST), time onsite and the total count. | U0ARYBWJ71T | Not started / completed checkbox: true | Blocked | [Report](ST-06-return-json-with-name-employee-id-clock-in.md) |
+| ST-07 | Write an indexed MySQL query using prepared statements and check it with EXPLAIN. | U0ARYBWJ71T | Not started / completed checkbox: true | Blocked | [Report](ST-07-write-an-indexed-mysql-query-using-prepared-statements.md) |
+| ST-08 | Check the admin role on the server before returning any data. | U0ARYBWJ71T | Not started / completed checkbox: true | Fail | [Report](ST-08-check-the-admin-role-on-the-server-before.md) |
+| ST-09 | Create a PHP endpoint that returns staff with an open attendance record (clocked in, not clocked out). | U0ARYBWJ71T | Not started / completed checkbox: true | Fail | [Report](ST-09-create-a-php-endpoint-that-returns-staff-with.md) |
 
 ## Requirements to Clarify
 - Expected staff volume for the one-second target is unspecified.
 - Tracker approval assignee differs from the QA instruction. Zaarah owns approval.
 
 ## Linked Bugs
-None recorded here.
+- [BUG-01 - Onsite API returns HTTP 500](bugs/BUG-01.md)
 
 ## Testing Summary
-- Prepared: 10
-- Not Run: 10
-- Executed: 0
+- Prepared cases: 11; Pass: 0; Fail: 2; Blocked: 6; Not Run: 3.
+- Assessment: Fail. Cases are counted once by ticket, subtask and local test ID; added runtime failure cases are included. Partial observations are documented in the subtask histories.
+- Tested 4 December 2026 by Adam Jattiem on `team4` commit `bae38aa0e9f33384d082c0bbf7de231b340e905b`. [Audit report](../S2-17a/evidence/qa-report.md) and [grouped results](../S2-17a/evidence/test-results.json); no screenshots or raw network traces available.
+- 52 PHP/JavaScript syntax checks passed. API, manual observations, isolated tests and source findings are distinguished in the subtask reports. Browser automation was unsuccessful. Four dummy attendance records do not establish representative-load performance.
+- S2-15 Figma verification is outstanding with Zaarah where applicable. Regression after fixes remains outstanding. QA sign-off remains pending; Zaarah retains S2-16a approval.
 
 ## QA Sign-off
 - Status: Pending
 - QA: Zaarah owns QA approval. Team 4 coordination only.
-- Tested version: Not recorded
+- Tested version: team4 / `bae38aa0e9f33384d082c0bbf7de231b340e905b`
 - Date: Pending
