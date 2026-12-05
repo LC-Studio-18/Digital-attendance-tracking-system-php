@@ -9,14 +9,24 @@
 | Subtask | Create base endpoint |
 | Assigned Developer | Migcobo |
 | Related Requirements | AC-01, AC-02, AC-05, AC-06, Definition of Done |
-| Current QA Status | Fail |
+| Historical QA Status | Fail |
+| Current QA Status | Blocked |
 | Total Test Cases | 5 |
-| Passed | 4 |
-| Failed | 1 |
-| Blocked | 0 |
+| Passed | 2 |
+| Failed | 0 |
+| Blocked | 3 |
 | Not Run | 0 |
 | Confirmed Bugs | 1 |
+| Open Bugs | 1 |
+| Latest Retest Date | 5 December 2026 |
+| Latest Tested Commit | 39817dcbd0fef24026945c35d46eefa3714ba24c |
+| Developer Fix Commit | 7dd5c3e6d91d518bc5e1b123771e90658d95b85f |
+| Original Defect Correction | Verified |
+| Outstanding Regression | Normal authenticated dashboard requests |
 
+The current test metrics reflect the latest regression
+assessment. Historical test results remain preserved
+in the original execution records.
 ## Objective
 
 Verify that the employee dashboard backend endpoint provides a functional and accessible API through which authenticated employees can retrieve their personal attendance information.
@@ -31,29 +41,65 @@ Detailed verification of session handling, attendance calculations, recent atten
 
 ## Acceptance Criteria
 
-The following checklist represents the QA verification requirements derived from the subtask.
+The following checklist represents the latest QA
+verification status for this subtask.
 
 - [x] The employee dashboard endpoint is available at its current implementation location.
-- [x] An authenticated employee with an open attendance record receives a successful JSON response containing IN status.
-- [x] An authenticated employee with a completed attendance record receives a successful JSON response containing OUT status.
+- [ ] An authenticated employee with an open attendance record receives a successful JSON response containing IN status.
+- [ ] An authenticated employee with a completed attendance record receives a successful JSON response containing OUT status.
 - [x] Unsupported HTTP request methods are rejected with an appropriate HTTP status code and JSON error response.
-- [ ] Database connection failures return an appropriate HTTP status code and a valid, safe JSON error response.
+- [x] Database connection failures return an appropriate HTTP status code and a valid, safe JSON error response.
+
+The authenticated IN and OUT scenarios passed during
+historical testing on 4 December 2026.
+
+Their latest regression verification remains blocked
+because the required authenticated testing preconditions
+could not be established.
+
+The unchecked criteria represent outstanding regression
+verification rather than newly confirmed failures.
 
 ## Test Cases
 
-| Test ID | Scenario | Expected Result | Status |
-|---|---|---|---|
-| TC-01 | Verify authenticated employee dashboard response for IN status | HTTP 200 with valid JSON containing the authenticated employee's information and IN status | Pass |
-| TC-02 | Verify authenticated employee dashboard response for OUT status | HTTP 200 with valid JSON containing the authenticated employee's information and OUT status | Pass |
-| TC-03 | Verify unsupported HTTP request method handling | HTTP 405 with a valid JSON error response and Allow: GET header | Pass |
-| TC-04 | Verify relocated employee dashboard endpoint accessibility | The relocated endpoint is operational and the obsolete direct endpoint is no longer available | Pass |
-| TC-05 | Verify database connection failure handling | HTTP 500 with a valid, generic JSON error response that does not expose sensitive database information | Fail |
+| Test ID | Scenario | Expected Result | Historical Status | Latest Status |
+|---|---|---|---|---|
+| TC-01 | Verify authenticated employee dashboard response for IN status | HTTP 200 with valid JSON containing the authenticated employee's information and IN status | Pass | Blocked |
+| TC-02 | Verify authenticated employee dashboard response for OUT status | HTTP 200 with valid JSON containing the authenticated employee's information and OUT status | Pass | Blocked |
+| TC-03 | Verify unsupported HTTP request method handling | HTTP 405 with a valid JSON error response and Allow: GET header | Pass | Pass |
+| TC-04 | Verify relocated employee dashboard endpoint accessibility | The relocated endpoint is operational and the obsolete direct endpoint is no longer available | Pass | Blocked |
+| TC-05 | Verify database connection failure handling | HTTP 500 with a valid, generic JSON error response that does not expose sensitive database information | Fail | Pass |
 
+### Test Status Interpretation
+
+Historical statuses represent the testing completed
+on 3 and 4 December 2026.
+
+Latest statuses represent the regression assessment
+completed on 5 December 2026.
+
+TC-01 and TC-02 remain blocked because successful
+authenticated dashboard requests could not be executed
+against the latest implementation.
+
+TC-04 remains blocked for complete regression verification.
+The relocated endpoint returned the expected HTTP 401
+response, but authenticated execution and the obsolete
+direct endpoint were not independently retested.
+
+TC-05 passed retesting against the corrected shared
+database connection implementation.
+
+The historical TC-05 failure remains part of the
+original testing record.
+
+Repeated executions and supporting verification points
+are not counted as additional formal ST-01 test cases.
 ## Linked Bugs
 
-| Bug ID | Description | Severity | Related Test Case | Status |
-|---|---|---|---|---|
-| BUG-S2-22-01 | Employee dashboard returns invalid JSON when the database connection fails | Medium (proposed) | TC-05 | Open |
+| Bug ID | Description | Severity | Related Test Case | Status | Latest Retest |
+|---|---|---|---|---|---|
+| BUG-S2-22-01 | Employee dashboard returns invalid JSON when the database connection fails | Medium (proposed) | TC-05 | Open | Original defect correction verified; authenticated regression blocked |
 
 ### Bug Report
 
@@ -185,6 +231,306 @@ The local database credentials configuration was updated to accommodate the revi
 The normal development database remained available throughout testing.
 
 The isolated failure testing environment was created outside the repository and removed after testing.
+
+### 5 December 2026 - Database Failure Correction Retesting
+
+| Field | Details |
+|---|---|
+| Tester | Team 3 QA |
+| QA Branch | QA3 |
+| Tested Commit | `39817dcbd0fef24026945c35d46eefa3714ba24c` |
+| Developer Fix Commit | `7dd5c3e6d91d518bc5e1b123771e90658d95b85f` |
+| Environment | Personal laptop - local development environment |
+| Operating System | Windows |
+| Terminal | Git Bash UCRT64 |
+| PHP Version | 8.6.0 |
+| MySQL Version | 8.0.46 |
+| Normal PHP Server | 127.0.0.1:8080 |
+| Normal MySQL Port | 3307 |
+| Isolated PHP Server | 127.0.0.1:8081 |
+| Isolated Unavailable Database Port | 3399 |
+| Application Timezone | Africa/Johannesburg |
+| Related Bug | BUG-S2-22-01 |
+| Original Defect Correction | Verified |
+| Latest Regression Assessment | Blocked |
+
+#### Developer Correction
+
+The developer updated the shared database connection
+implementation to provide appropriate failure responses
+for HTTP API consumers and CLI consumers.
+
+The correction was integrated into QA3 before retesting.
+
+The relevant implementation file was:
+
+`backend/config/database.php`
+
+The developer implemented a central database failure
+handler rather than allowing database connection
+exceptions to propagate to individual application
+consumers.
+
+The updated handler records database connection failure
+details internally and generates a generic response
+appropriate to the execution environment.
+
+For HTTP API requests, the handler returns an HTTP 500
+response containing a JSON error object.
+
+For CLI execution, the handler writes a generic error
+message to standard error and terminates with exit code 1.
+
+The correction retains direct script termination but
+changes the response generation and CLI exit behaviour.
+
+#### Isolated Database Failure Retesting
+
+The original database connection failure scenario was
+reproduced against the corrected implementation.
+
+A separate temporary backend copy was created outside
+the repository.
+
+Dummy database credentials and an unavailable local
+database port were used to reproduce the connection
+failure without interrupting the normal development
+database.
+
+The isolated endpoint was verified before executing
+the authenticated failure request.
+
+A controlled local authenticated session was created
+for the isolated test.
+
+The authenticated request returned the following
+relevant response information:
+
+```text
+HTTP/1.1 500 Internal Server Error
+Date: Sat, 05 Dec 2026 17:28:54 GMT
+Content-Type: application/json; charset=utf-8
+
+{"error":"Something went wrong. Please try again."}
+```
+
+The response body contained a correctly structured
+JSON error object rather than the plain-text response
+observed during the original failure.
+
+The original defect did not recur.
+
+The response did not expose database credentials,
+connection details or internal exception traces.
+
+The isolated PHP server recorded the following
+database connection failure:
+
+```text
+[Sat Dec  5 19:28:54 2026] Database connection failed: SQLSTATE[HY000] [2002] No connection could be made because the target machine actively refused it
+```
+
+The server also recorded the HTTP 500 response for
+the employee dashboard GET request.
+
+The observed response body was inspected for valid
+JSON structure. An independent automated JSON parser
+assertion was not recorded during this retest.
+
+#### Original Failure and Retest Comparison
+
+| Verification | Original Result - 4 December | Retest Result - 5 December |
+|---|---|---|
+| HTTP status | 500 | 500 |
+| Content-Type | application/json; charset=utf-8 | application/json; charset=utf-8 |
+| Response body format | Plain text | JSON |
+| JSON error property | Missing | Present |
+| Error message | A database error occurred. | Something went wrong. Please try again. |
+| Sensitive database details exposed | No | No |
+| Internal failure logging | Present | Present |
+| TC-05 result | Fail | Pass |
+
+The original response formatting defect was corrected
+within the tested database connection refusal scenario.
+
+#### Related CLI Failure Verification
+
+The shared database connection correction was also
+assessed using the CLI database connectivity script
+inside the isolated failure environment.
+
+The following results were observed:
+
+| Verification | Result |
+|---|---|
+| Database connection failure | Confirmed |
+| CLI process exit code | 1 |
+| Standard output | Empty |
+| Standard error | A database error occurred. |
+| Internal failure logging | Present |
+
+The corrected implementation returned a non-zero
+process exit code during the tested database
+connection refusal scenario.
+
+This provides supporting evidence for the correction
+associated with BUG-S2-03-02.
+
+However, the original BUG-S2-03-02 reproduction
+involved a database authentication failure rather
+than a connection refusal.
+
+The exact original database authentication failure
+scenario remains outstanding.
+
+BUG-S2-03-02 is not closed by this ST-01 assessment.
+
+#### Isolated Environment Cleanup
+
+The isolated PHP development server was stopped.
+
+The temporary backend copy, dummy credentials,
+temporary session directory and temporary CLI
+output files were removed.
+
+The normal PHP development server remained
+available on port 8080.
+
+The normal MySQL server remained available on
+port 3307.
+
+No active listeners remained on the isolated
+server port or the unavailable database port.
+
+The normal development database and its existing
+credentials were preserved.
+
+The Git working tree remained clean following
+test execution and cleanup.
+
+#### Normal Environment Regression Verification
+
+The normal database connectivity verification
+script was executed following the correction.
+
+All twelve connectivity and database environment
+checks passed.
+
+The script returned exit code 0.
+
+An unauthenticated GET request to the relocated
+employee dashboard endpoint returned:
+
+```text
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json; charset=utf-8
+
+{"error":"Not authenticated"}
+```
+
+An unsupported POST request returned:
+
+```text
+HTTP/1.1 405 Method Not Allowed
+Content-Type: application/json; charset=utf-8
+Allow: GET
+
+{"error":"Method not allowed"}
+```
+
+The normal database connection, unauthenticated
+request handling and tested unsupported method
+handling remained operational.
+
+#### Authenticated Regression Blocker
+
+The existing test employee records and attendance
+records remained available in the normal development
+database.
+
+However, successful authenticated dashboard requests
+could not be established during the latest normal
+environment regression testing.
+
+Attempts to use the available login credentials
+were unsuccessful.
+
+The cause of the unsuccessful login attempts was
+not independently established.
+
+This observation is not classified as a confirmed
+application login defect.
+
+Valid authenticated testing preconditions must be
+established before the normal successful dashboard
+response scenarios can be retested.
+
+The request for developer assistance with test
+credentials and authentication setup has been
+deferred until the consolidated S2-22 testing
+handover.
+
+The historical authenticated IN and OUT test results
+remain preserved.
+
+#### Latest ST-01 Regression Results
+
+| Test Case | Historical Result | Latest Result | Explanation |
+|---|---|---|---|
+| TC-01 | Pass | Blocked | Normal authenticated IN response not reverified |
+| TC-02 | Pass | Blocked | Normal authenticated OUT response not reverified |
+| TC-03 | Pass | Pass | POST returned HTTP 405 with JSON and Allow: GET |
+| TC-04 | Pass | Blocked | Relocated endpoint accessibility verified; complete authenticated and obsolete endpoint regression outstanding |
+| TC-05 | Fail | Pass | Original invalid JSON response defect did not recur |
+
+#### Bug Retest Assessment
+
+The detailed BUG-S2-22-01 retest checklist contains
+nine verification criteria.
+
+Eight criteria passed and one criterion remains
+blocked.
+
+RT-06 remains blocked because normal authenticated
+dashboard regression testing could not be completed.
+
+The original defect correction has been verified.
+
+BUG-S2-22-01 remains Open until the outstanding
+regression verification and applicable closure
+requirements have been satisfied.
+
+Detailed retest evidence is retained in:
+
+[BUG-S2-22-01 - Employee dashboard returns invalid JSON when the database connection fails](bugs/BUG-S2-22-01.md)
+
+The bug retest criteria are supporting verification
+points and are not counted as additional formal
+ST-01 test cases.
+
+#### Retest Evidence Limitations
+
+The HTTP response excerpts above contain the relevant
+recorded status codes, headers and response bodies.
+
+They are not presented as complete verbatim terminal
+transcripts.
+
+Temporary isolated server and CLI output files were
+removed following testing.
+
+Relevant observed results were retained in the QA
+testing records.
+
+Historical commands and terminal excerpts throughout
+this report are reconstructed from earlier testing
+records unless independently verified verbatim.
+
+The documented outcomes reflect the recorded testing
+results.
+
+No additional application testing was performed
+during preparation of this documentation update.
 
 ### Implementation Files
 
@@ -2114,58 +2460,143 @@ No additional test execution was performed during report preparation.
 
 ### Required Bug Retesting
 
-BUG-S2-22-01 remains open.
+BUG-S2-22-01 remains Open.
 
-After the developer corrects the database connection failure handling, QA must verify that:
+The original database connection failure response
+defect was successfully retested on 5 December 2026.
 
-1. The employee dashboard endpoint remains accessible.
-2. The normal database connection remains operational.
-3. An authenticated employee with an open attendance record continues receiving HTTP 200 and IN status.
-4. An authenticated employee with a completed attendance record continues receiving HTTP 200 and OUT status.
-5. Unsupported HTTP request methods continue returning HTTP 405 with valid JSON.
-6. Unauthenticated requests continue returning HTTP 401 with valid JSON.
-7. An authenticated request encountering a database connection failure returns HTTP 500.
-8. The database failure response Content-Type identifies JSON.
-9. The database failure response body can be parsed successfully as JSON.
-10. The database failure response contains the expected error property.
-11. The database failure response contains an approved generic error message.
-12. Database credentials and internal exception details are not exposed in the HTTP response.
-13. Appropriate database failure details remain available in server-side logs.
-14. The shared database connection correction does not introduce regressions in other application consumers.
-15. The isolated testing environment can be removed safely after retesting.
-16. The normal endpoint and database connection remain operational after retesting.
+The corrected implementation returned HTTP 500 with
+a generic JSON error object.
 
-Database connection failure retesting must use a controlled local environment.
+The original invalid JSON response did not recur.
 
-The existing development database must not be stopped or modified solely to reproduce the failure.
+#### Retest Verification Status
 
-Actual application credentials must not be overwritten with invalid credentials.
+| Verification | Latest Status |
+|---|---|
+| Relocated endpoint accessibility | Pass |
+| Normal database connectivity | Pass |
+| Authenticated IN response | Blocked |
+| Authenticated OUT response | Blocked |
+| Unsupported POST request handling | Pass |
+| Unauthenticated GET request handling | Pass |
+| Database failure HTTP 500 response | Pass |
+| Database failure JSON Content-Type | Pass |
+| Database failure JSON structure | Pass - visual inspection |
+| JSON error property | Pass |
+| Generic error message | Pass - implemented wording |
+| Sensitive database information protection | Pass |
+| Internal database failure logging | Pass |
+| Regression of all shared database consumers | Outstanding |
+| Isolated environment cleanup | Pass |
+| Normal endpoint and database recovery | Pass - connectivity and unauthenticated accessibility |
 
-The shared database connection implementation should be reviewed by the relevant developers before a correction is integrated.
+The response body was inspected for valid JSON
+structure. An independent automated JSON parser
+assertion remains outstanding.
 
-A possible correction is to allow database connection exceptions to propagate to the calling application component so that the component can generate the appropriate response format.
+Final approval of the generic error message wording
+remains an API contract consideration under ST-07.
 
-Any such correction must account for both HTTP API consumers and CLI consumers.
+#### Remaining Regression Requirements
 
-The suggested implementation approach is not a verified fix.
+Before BUG-S2-22-01 can be considered for closure,
+QA must:
 
-The bug must not be closed until QA has reproduced the failure scenario against the corrected implementation and verified the expected response.
+1. Obtain valid test employee credentials or establish
+   an appropriate controlled authenticated testing
+   environment.
+
+2. Verify successful authenticated HTTP 200 responses
+   for the existing IN and OUT employee scenarios.
+
+3. Verify that each response contains the correct
+   employee identity, attendance status and personal
+   attendance records.
+
+4. Verify that successful authenticated requests do
+   not introduce database errors or unexpected
+   response changes.
+
+5. Complete the outstanding response validation
+   and applicable shared database consumer
+   regression checks.
+
+6. Record the remaining retest outcomes in the
+   BUG-S2-22-01 report.
+
+7. Confirm that the applicable bug closure
+   requirements have been satisfied.
+
+Only QA may close the bug following successful
+verification.
+
+The original defect correction is verified, but
+complete regression approval has not been granted.
+
+#### Remaining TC-04 Verification
+
+The relocated endpoint returned the expected
+unauthenticated HTTP 401 response during the
+latest regression assessment.
+
+Complete TC-04 verification still requires:
+
+- Successful authenticated execution through
+  TC-01 and TC-02.
+- Independent verification that the obsolete direct
+  backend endpoint remains unavailable.
+
+The historical TC-04 Pass remains valid.
 
 ### Related Outstanding Defect
 
-BUG-S2-03-02 remains open under S2-03 ST-12.
+BUG-S2-03-02 remains Open under S2-03 ST-12.
 
-The shared database connection implementation currently terminates execution in a manner that previously caused the CLI connectivity verification script to return exit code 0 during a database authentication failure.
+The corrected shared database connection
+implementation returned CLI exit code 1 during
+the isolated database connection refusal test
+on 5 December 2026.
 
-The CLI connectivity verification script must correctly report unsuccessful database connections using a non-zero process exit code.
+The generic CLI error message was written to
+standard error.
 
-The HTTP API response correction and CLI process exit correction must be independently verified.
+Standard output remained empty.
 
-A successful retest of BUG-S2-22-01 does not automatically establish that BUG-S2-03-02 has been resolved.
+Internal database failure details were recorded
+in the configured error log.
 
-### Additional Outstanding Verification
+These results provide supporting evidence that
+the corrected implementation reports the tested
+connection failure appropriately.
 
-The following items remain outside the completed ST-01 test case set:
+However, the original BUG-S2-03-02 reproduction
+involved a database authentication failure.
+
+That exact failure scenario must still be
+independently retested.
+
+The HTTP API response correction and CLI process
+exit correction remain separately assessed.
+
+No closure decision has been made for BUG-S2-03-02.
+
+### Additional Outstanding Verification - Historical Scope
+
+The following list records scenarios identified
+as outside the completed ST-01 test case set
+during the original assessment on 4 December 2026.
+
+Some of these scenarios have subsequently been
+assessed under ST-02, ST-03, ST-04, ST-06 and ST-08.
+
+The list is retained for historical traceability
+and must not be interpreted as a current list
+of entirely untested scenarios.
+
+The corresponding subtask reports contain their
+latest individual testing outcomes and outstanding
+verification requirements.
 
 - Complete employee login-to-dashboard authentication flow.
 - Automatic session expiration behaviour.
@@ -2204,7 +2635,7 @@ The isolated failure testing environment has been removed successfully.
 
 The normal PHP development server remains available on port 8080.
 
-## Overall QA Result
+## Overall QA Result - Historical Assessment (4 December 2026)
 
 | Metric | Result |
 |---|---:|
@@ -2219,7 +2650,7 @@ The normal PHP development server remains available on port 8080.
 | Open Bugs Assigned Directly to ST-01 | 1 |
 | Closed Bugs Assigned Directly to ST-01 | 0 |
 
-### Final Subtask Status: Fail
+### Historical Subtask Status: Fail
 
 The employee dashboard backend endpoint was successfully located and inspected.
 
@@ -2305,4 +2736,232 @@ Documentation was prepared on 4 December 2026 using the recorded testing results
 
 Repeated executions of existing test scenarios have not been counted as additional formal test cases.
 
-BUG-S2-22-01 remains open pending developer correction and successful QA retesting.
+At the conclusion of the 4 December 2026 assessment,
+BUG-S2-22-01 remained open pending developer correction
+and successful QA retesting.
+
+The subsequent correction and regression assessment
+are documented below.
+
+## Overall QA Result - Latest Assessment (5 December 2026)
+
+### Test Case Metrics
+
+| Metric | Historical Assessment | Latest Assessment |
+|---|---:|---:|
+| Total Test Cases | 5 | 5 |
+| Passed | 4 | 2 |
+| Failed | 1 | 0 |
+| Blocked | 0 | 3 |
+| Not Run | 0 | 0 |
+| Test Execution Rate | 100% | 40% |
+| Executed Test Pass Rate | 80% | 100% |
+| Overall Test Pass Rate | 80% | 40% |
+| Confirmed Bugs Assigned Directly to ST-01 | 1 | 1 |
+| Open Bugs Assigned Directly to ST-01 | 1 | 1 |
+| Closed Bugs Assigned Directly to ST-01 | 0 | 0 |
+
+### Metric Definitions
+
+- Test Execution Rate = (Passed + Failed) / Total Test Cases.
+- Executed Test Pass Rate = Passed / (Passed + Failed).
+- Overall Test Pass Rate = Passed / Total Test Cases.
+
+Blocked test cases are excluded from the executed
+test pass rate but remain included in the total
+planned test case count.
+
+Partially completed regression scenarios are classified
+as Blocked when their complete verification requirements
+have not been satisfied.
+
+The latest executed test pass rate of 100% does not
+indicate complete subtask approval.
+
+Three of the five formal test cases remain blocked
+for complete latest regression verification.
+
+### Latest Test Case Results
+
+| Test Case | Latest Status | Assessment |
+|---|---|---|
+| TC-01 | Blocked | Authenticated IN response not reverified |
+| TC-02 | Blocked | Authenticated OUT response not reverified |
+| TC-03 | Pass | Unsupported POST request correctly rejected |
+| TC-04 | Blocked | Relocated endpoint accessible; complete regression verification outstanding |
+| TC-05 | Pass | Original database failure response defect corrected |
+
+### Bug Retest Metrics
+
+| Metric | Result |
+|---|---:|
+| Total Bug Retest Criteria | 9 |
+| Passed | 8 |
+| Failed | 0 |
+| Blocked | 1 |
+| Not Run | 0 |
+| Retest Completion Rate | 88.89% |
+| Executed Retest Pass Rate | 100% |
+
+The bug retest metrics are recorded separately from
+the five formal ST-01 test cases.
+
+They represent supporting verification criteria
+associated with BUG-S2-22-01.
+
+They must not be added to the formal ST-01 test case
+count.
+
+The detailed retest criteria and their individual
+outcomes are maintained in the linked bug report.
+
+### Acceptance Criteria Traceability
+
+| Requirement | Latest ST-01 Assessment |
+|---|---|
+| AC-01 | Partial supporting evidence; detailed assessment under ST-02 and ST-08 |
+| AC-02 | Historical authenticated responses passed; latest authenticated regression blocked |
+| AC-05 | Partial supporting evidence; complete API contract assessment under ST-07 |
+| AC-06 | Unauthenticated request handling verified; complete session validation and expiration assessment under ST-02 |
+| Definition of Done | Not fully satisfied |
+
+ST-01 provides supporting evidence for the related
+ticket acceptance criteria.
+
+It does not independently establish complete
+compliance with those requirements.
+
+### Final Subtask Status: Blocked
+
+The original ST-01 assessment identified a confirmed
+database failure response defect.
+
+The employee dashboard endpoint returned HTTP 500
+with a JSON Content-Type header but a plain-text
+response body.
+
+The defect was documented as BUG-S2-22-01.
+
+The developer subsequently corrected the shared
+database connection failure handler.
+
+The corrected implementation was integrated into
+QA3 and retested on 5 December 2026 against:
+
+39817dcbd0fef24026945c35d46eefa3714ba24c
+
+The original database connection failure scenario
+was successfully reproduced against the corrected
+implementation.
+
+The original response formatting defect did not recur.
+
+The corrected endpoint returned HTTP 500 with a
+generic JSON error object.
+
+Sensitive database connection information was not
+exposed in the HTTP response.
+
+Internal database failure logging remained available.
+
+The original defect correction is therefore verified
+within the tested connection refusal scenario.
+
+Normal database connectivity was also verified.
+
+All twelve checks in the database connectivity
+verification script passed.
+
+Unauthenticated GET requests returned HTTP 401
+with a JSON error response.
+
+Unsupported POST requests returned HTTP 405
+with a JSON error response and the Allow: GET header.
+
+The isolated testing environment was removed
+successfully.
+
+The normal development environment remained available.
+
+However, successful authenticated IN and OUT dashboard
+responses could not be reverified against the latest
+implementation.
+
+The required authenticated testing preconditions
+could not be established.
+
+The available login credentials did not result in
+successful authentication.
+
+The cause was not independently established.
+
+This observation does not constitute a newly confirmed
+application defect.
+
+Complete endpoint relocation regression verification
+also remains outstanding because authenticated execution
+and the obsolete direct endpoint were not independently
+retested.
+
+The historical successful authenticated test results
+remain preserved.
+
+No new ST-01 application defects were confirmed
+during the latest retest.
+
+The latest ST-01 status is Blocked rather than Fail
+because the original confirmed failure was corrected,
+but the remaining regression requirements could not
+be completed.
+
+The subtask cannot receive an unconditional Pass
+until the outstanding regression verification has
+been completed.
+
+### Bug Closure Decision
+
+| Bug ID | Original Defect Correction | Current Status |
+|---|---|---|
+| BUG-S2-22-01 | Verified | Open |
+| BUG-S2-03-02 | Partial supporting verification | Open |
+
+BUG-S2-22-01 remains Open because normal authenticated
+dashboard regression testing remains outstanding.
+
+BUG-S2-03-02 remains Open because its original
+database authentication failure scenario has not
+been independently retested.
+
+The successful CLI connection refusal test does
+not automatically establish that the original
+database authentication failure defect is resolved.
+
+Only QA may close these bugs after the applicable
+closure requirements have been satisfied.
+
+## Notes
+
+- Historical test execution records have been preserved.
+- Historical and latest test metrics are recorded separately.
+- Repeated test executions are not counted as additional formal test cases.
+- The original database failure response defect correction has been verified.
+- Automated JSON parser verification was not independently recorded during the latest failure retest.
+- Normal authenticated dashboard regression testing remains blocked.
+- The cause of the unsuccessful login attempts remains unconfirmed.
+- Developer assistance with authentication setup and test credentials will be requested during the consolidated S2-22 handover.
+- The obsolete direct endpoint requires independent regression verification.
+- BUG-S2-22-01 remains Open.
+- BUG-S2-03-02 remains Open.
+- No additional ST-01 bugs were confirmed during the latest retest.
+- Frontend behaviour and deployed routing were not independently verified.
+- Production readiness and final integration approval are outside this subtask assessment.
+- Historical commands and terminal excerpts are reconstructed from earlier testing records unless independently verified verbatim.
+- No additional application testing was performed during this documentation update.
+
+**Historical Subtask Status: Fail**
+
+**Original Defect Correction: Verified**
+
+**Current Subtask Status: Blocked**
+
+**BUG-S2-22-01 Status: Open**
