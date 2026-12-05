@@ -1,92 +1,61 @@
-# ST-03 - Build Hours Summary Display
+# S2-23 – Build Hours Summary Display
 
-## Information
-- Ticket ID: S2-23
-- Assigned developer: Phelisa Fani
-- Current QA status: 
+**Project:** LC Attends – Digital Attendance Tracking System  
+**Ticket:** S2-23  
+**Subtask:** Build Hours Summary Display  
+**Developer:** Phelisa Fani 
+**Tester:** Michaela Maart  
+**Testing Date:** 5 December 2026  
+**Environment:** Local PHP development environment  
+**Browser:** Google Chrome  
+**Branch:** QA3-b  
 
-## Objective
-- Display the employee name and attendance status on the clock-out page.
+## 1. Testing Objective
 
-## Acceptance Criteria
-- [ ] Employee name is displayed from dynamic employee data.
-- [ ] Attendance status is displayed accurately for supported states.
-- [ ] Clocked-out and unexpected statuses receive accurate handling and messaging.
+To verify that the employee dashboard correctly displays the hours summary, that the displayed values match the API response, and that the summary is readable and responsive across different screen sizes.
 
-## Test Cases
+## 2. Test Cases and Results
 
-| Test ID | Scenario | Expected Result | Status |
-|---|---|---|---|
-| TC-01 | Visually observe displayed employee name and attendance status | Name and status are displayed; live-data accuracy is verified against API data | Blocked for live-data verification; mock-data display observed |
-| TC-02 | Review clocked-out and unexpected-status fallback handling | Accurate, distinct messages are presented for supported and unexpected statuses | Fail - static code-review finding; runtime verification pending |
+| Test ID | Test Description | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| TC-01 | Check Hours Today | Displays 4.5 hours, matching the API response. | Displayed 4.5 hours. | PASS |
+| TC-02 | Check Hours This Week | Displays 22.25 hours, matching the API response. | Displayed 22.25 hours. | PASS |
+| TC-03 | Check summary labels and readability | Both values are clearly labelled and easy to read. | Both labels and values were clear and readable. | PASS |
+| TC-04 | Check mobile responsiveness (390 × 844) | Both values display correctly without overlapping or being cut off. | Displayed correctly. | PASS |
+| TC-05 | Check tablet responsiveness (768 × 1024) | Both values display correctly without overlapping or being cut off. | Displayed correctly. | PASS |
+| TC-06 | Check desktop responsiveness (1366 × 768) | Both values display correctly without overlapping or being cut off. | Displayed correctly. | PASS |
 
-## Linked Bugs
-- [BUG-S1-10a-02](bugs/BUG-S1-10a-02-attendance-fallback.md) - Incorrect attendance fallback messaging (proposed severity: Medium; static finding pending runtime verification).
+## 3. API Data Verification
 
-## Testing History
+The dashboard values were compared with the API response.
 
-### 17 November 2026 - Preliminary code review
-- Tester: Michaela Maart
-- Test case ID: TC-01, TC-02 (formal runtime tests not run).
-- Branch: `frontend4-feature/s1-10a-clock-out`.
-- Commit SHA / Figma version: `26f65d5d218a8ce4736151cdc7637b15568d049c`.
-- Environment: Windows, local detached Git worktree, React and Vite. Dependency installation succeeded (176 packages; zero reported vulnerabilities).
-- Preconditions: Static code review and environment setup only; no API-backed employee data available for dynamic-data testing.
+| Summary | API Value | Dashboard Value | Result |
+|---|---:|---:|---|
+| Hours Today | 4.5 hours | 4.5 hours | Match |
+| Hours This Week | 22.25 hours | 22.25 hours | Match |
 
-#### Steps to Reproduce
-1. No runtime reproduction steps were performed. The behavior below is a preliminary code-review observation requiring verification and retesting.
+Both dashboard values matched the API response.
 
-#### Expected Result
-- Employee name and attendance status reflect the current employee's dynamic information.
-- A clocked-out employee is told accurately that they have already completed clock-out; unexpected values are handled distinctly or reported appropriately.
+## 4. Responsive Testing
 
-#### Actual Result
-- Employee name and attendance status are implemented using placeholder data. Component structure and conditional rendering are appropriate, but dynamic employee information requires API integration.
-- The clocked-out state incorrectly tells employees who have completed their workday that they have not clocked in and that attendance has not been recorded.
-- Unexpected status values also fall into that same fallback state.
+The Hours Summary section was tested at the following screen sizes:
 
-#### Result
-Not Run
+- **Mobile:** 390 × 844 – Passed
+- **Tablet:** 768 × 1024 – Passed
+- **Desktop:** 1366 × 768 – Passed
 
-#### Bug Reference
-- Preliminary code-review finding recorded above; verification and retesting required.
+No overlapping or cut-off text was observed.
 
-#### Evidence
-- No browser testing or screenshots recorded.
+## 5. Overall Testing Result
 
-#### Notes
-- Dynamic-data testing is Blocked pending API availability. This is a preliminary code-review finding, not a confirmed runtime defect. Do not attribute incomplete functionality assigned to Elijah to Phumezile's work.
+**Status: PASSED**
 
-### 18 November 2026 - Mock-data visual observation and static code review
-- Tester: Michaela Maart
-- Test case ID: TC-01 (mock-data visual observation successful; live-data portion Blocked), TC-02 (static review Fail; runtime verification pending).
-- Branch: QA4 documentation branch; developer source retrieved from `frontend4-feature/s1-10a-clock-out` into the existing detached testing worktree.
-- Commit SHA / Figma version: `d7fb9f83f8f47d4f2e001097fbfa20fccc760ce0`.
-- Environment: Windows, detached Git worktree, React, Vite 8.3.8; `http://localhost:5173/`.
-- Preconditions: Clock-out page rendered; backend/API was not available for live employee data.
+All six test cases passed. The Hours Summary section displayed the correct values, matched the API response, and remained readable across mobile, tablet, and desktop screen sizes.
 
-#### Steps to Reproduce
-1. Open the running clock-out page at `http://localhost:5173/`.
-2. Observe the name and status presented by the current placeholder/mock data.
-3. Inspect the reviewed code paths for clocked-out and unexpected attendance statuses.
+No frontend issues were identified during testing.
 
-#### Expected Result
-- The displayed name, attendance status, and clock-in time come from current employee/API data.
-- Clocked-out and unexpected statuses receive accurate handling and messages.
+## 6. Conclusion
 
-#### Actual Result
-- Placeholder employee name, `Clocked In` status, and `Since 08:15` were visible: the mock-data display is a successful visual observation only.
-- Live employee name, status, and clock-in time were not verified because API data was unavailable.
-- Static code review found that employees who have already clocked out may incorrectly be told they have not clocked in; unexpected status values fall into the same fallback. This finding requires runtime verification.
+The Build Hours Summary Display subtask was successfully tested. Both Hours Today and Hours This Week displayed the expected values, and the section remained responsive across all tested screen sizes.
 
-#### Result
-Mock-data visual observation: Pass. Live-data test: Blocked. Static fallback logic review: Fail, runtime verification pending.
-
-#### Bug Reference
-- [BUG-S1-10a-02](bugs/BUG-S1-10a-02-attendance-fallback.md) (proposed severity: Medium).
-
-#### Evidence
-- [Actual screenshot](evidence/2026-11-18-d7fb9f8-clock-out-actual.png) shows the placeholder employee name, Clocked In status and Since 08:15. It does not establish live-data accuracy or fallback behavior.
-
-#### Notes
-- Do not treat the mock-data observation as live-data testing or as a pass for API-backed acceptance criteria.
+**Final Result: PASSED**

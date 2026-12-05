@@ -1,92 +1,58 @@
-# ST-06 - Implement Loading/Error States
+# S2-23 – Implement Loading & Error State
 
 ## Information
 - Ticket ID: S2-23
-- Assigned developer: Imaan Abrahams
-- Current QA status:
+- Subtask: Implement Loading & Error State
+- Assigned Developer: Imaan Abrahams
+- Current QA Status: Partially Passed – Loading State Needs Investigation
+- Testing Date: 5 December 2026
+- Tested By: Michaela Maart
 
 ## Objective
-- Display the employee name and attendance status on the clock-out page.
+- Ensure a loading indicator appears while dashboard information is being retrieved.
+- Ensure an appropriate error message appears when dashboard data fails to load.
+- Ensure the dashboard can recover when the data request becomes available again.
 
 ## Acceptance Criteria
-- [ ] Employee name is displayed from dynamic employee data.
-- [ ] Attendance status is displayed accurately for supported states.
-- [ ] Clocked-out and unexpected statuses receive accurate handling and messaging.
+- [ ] A loading indicator is displayed while dashboard data is being retrieved.
+- [x] An error message is displayed when the dashboard data request fails.
+- [x] The error message provides the user with information about the problem.
+- [x] The dashboard successfully loads again when the data request is restored.
 
 ## Test Cases
 
-| Test ID | Scenario | Expected Result | Status |
-|---|---|---|---|
-| TC-01 | Visually observe displayed employee name and attendance status | Name and status are displayed; live-data accuracy is verified against API data | Blocked for live-data verification; mock-data display observed |
-| TC-02 | Review clocked-out and unexpected-status fallback handling | Accurate, distinct messages are presented for supported and unexpected statuses | Fail - static code-review finding; runtime verification pending |
+| Test Case | Description | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| TC-01 | Refresh the dashboard and observe the loading state. | A loading indicator should appear while data is retrieved. | No visible loading indicator was observed. The dashboard briefly flickered before loading normally. | Not Observed |
+| TC-02 | Check the dashboard data request in Network. | The request should successfully retrieve dashboard information. | Request returned status 200 and employee dashboard data was displayed in the Response tab. | Pass |
+| TC-03 | Block the dashboard data request and refresh. | An appropriate error message should appear when data cannot be retrieved. | Application displayed: "Could not download dashboard. Try again." | Pass |
+| TC-04 | Restore the blocked request and refresh the dashboard. | Dashboard information should load successfully again. | Dashboard returned to normal and employee information was displayed. | Pass |
 
-## Linked Bugs
-- [BUG-S1-10a-02](bugs/BUG-S1-10a-02-attendance-fallback.md) - Incorrect attendance fallback messaging (proposed severity: Medium; static finding pending runtime verification).
+## Testing Environment
+- Operating System: Windows
+- Browser: Google Chrome
+- Application: Digital Attendance Tracking System
+- Local URL: http://localhost:8000
+- Branch: QA3-b
+- Testing Tool: Chrome Developer Tools
 
 ## Testing History
+- Refreshed the employee dashboard to observe the loading state.
+- Observed brief flickering during page refresh.
+- Checked the dashboard request using the Network tab.
+- Confirmed the dashboard request returned status 200.
+- Inspected the Response tab and confirmed employee information was returned.
+- Used Chrome Request Blocking to simulate a failed dashboard data request.
+- Confirmed that the application displayed an error message.
+- Restored the blocked request and confirmed that the dashboard loaded normally again.
 
-### 17 November 2026 - Preliminary code review
-- Tester: Michaela Maart
-- Test case ID: TC-01, TC-02 (formal runtime tests not run).
-- Branch: `frontend4-feature/s1-10a-clock-out`.
-- Commit SHA / Figma version: `26f65d5d218a8ce4736151cdc7637b15568d049c`.
-- Environment: Windows, local detached Git worktree, React and Vite. Dependency installation succeeded (176 packages; zero reported vulnerabilities).
-- Preconditions: Static code review and environment setup only; no API-backed employee data available for dynamic-data testing.
+## Overall Result
+**Partially Passed**
 
-#### Steps to Reproduce
-1. No runtime reproduction steps were performed. The behavior below is a preliminary code-review observation requiring verification and retesting.
+The dashboard successfully retrieves employee information and displays an appropriate error message when the data request fails. The dashboard also recovers successfully once the request is restored.
 
-#### Expected Result
-- Employee name and attendance status reflect the current employee's dynamic information.
-- A clocked-out employee is told accurately that they have already completed clock-out; unexpected values are handled distinctly or reported appropriately.
+However, no visible loading indicator was observed during the refresh process. This part requires further investigation and confirmation from the developer.
 
-#### Actual Result
-- Employee name and attendance status are implemented using placeholder data. Component structure and conditional rendering are appropriate, but dynamic employee information requires API integration.
-- The clocked-out state incorrectly tells employees who have completed their workday that they have not clocked in and that attendance has not been recorded.
-- Unexpected status values also fall into that same fallback state.
-
-#### Result
-Not Run
-
-#### Bug Reference
-- Preliminary code-review finding recorded above; verification and retesting required.
-
-#### Evidence
-- No browser testing or screenshots recorded.
-
-#### Notes
-- Dynamic-data testing is Blocked pending API availability. This is a preliminary code-review finding, not a confirmed runtime defect. Do not attribute incomplete functionality assigned to Elijah to Phumezile's work.
-
-### 18 November 2026 - Mock-data visual observation and static code review
-- Tester: Michaela Maart
-- Test case ID: TC-01 (mock-data visual observation successful; live-data portion Blocked), TC-02 (static review Fail; runtime verification pending).
-- Branch: QA4 documentation branch; developer source retrieved from `frontend4-feature/s1-10a-clock-out` into the existing detached testing worktree.
-- Commit SHA / Figma version: `d7fb9f83f8f47d4f2e001097fbfa20fccc760ce0`.
-- Environment: Windows, detached Git worktree, React, Vite 8.3.8; `http://localhost:5173/`.
-- Preconditions: Clock-out page rendered; backend/API was not available for live employee data.
-
-#### Steps to Reproduce
-1. Open the running clock-out page at `http://localhost:5173/`.
-2. Observe the name and status presented by the current placeholder/mock data.
-3. Inspect the reviewed code paths for clocked-out and unexpected attendance statuses.
-
-#### Expected Result
-- The displayed name, attendance status, and clock-in time come from current employee/API data.
-- Clocked-out and unexpected statuses receive accurate handling and messages.
-
-#### Actual Result
-- Placeholder employee name, `Clocked In` status, and `Since 08:15` were visible: the mock-data display is a successful visual observation only.
-- Live employee name, status, and clock-in time were not verified because API data was unavailable.
-- Static code review found that employees who have already clocked out may incorrectly be told they have not clocked in; unexpected status values fall into the same fallback. This finding requires runtime verification.
-
-#### Result
-Mock-data visual observation: Pass. Live-data test: Blocked. Static fallback logic review: Fail, runtime verification pending.
-
-#### Bug Reference
-- [BUG-S1-10a-02](bugs/BUG-S1-10a-02-attendance-fallback.md) (proposed severity: Medium).
-
-#### Evidence
-- [Actual screenshot](evidence/2026-11-18-d7fb9f8-clock-out-actual.png) shows the placeholder employee name, Clocked In status and Since 08:15. It does not establish live-data accuracy or fallback behavior.
-
-#### Notes
-- Do not treat the mock-data observation as live-data testing or as a pass for API-backed acceptance criteria.
+## Linked Bugs
+- Loading indicator not observed during dashboard data retrieval.
+- Developer investigation required to confirm whether the loading state is implemented correctly.

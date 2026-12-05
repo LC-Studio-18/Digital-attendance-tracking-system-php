@@ -1,92 +1,133 @@
-# ST-07 - Handle Post-Clock Update
+# S2-23 – Handle Post-Clock Update
 
 ## Information
-- Ticket ID: S2-23
-- Assigned developer: Imaan Abrahams
-- Current QA status:
+- **Ticket ID:** S2-23
+- **Subtask:** Handle Post-Clock Update
+- **Assigned Developer:** Imaan Abrahams
+- **Tester:** Michaela Maart
+- **Testing Date:** 5 December 2026
+- **QA Status:** Partially Tested – Successful Clock Update Requires Further Testing
 
 ## Objective
-- Display the employee name and attendance status on the clock-out page.
+To verify that the employee dashboard updates automatically after a clock-in or clock-out action, displaying the latest attendance status, clock times and working hours.
 
 ## Acceptance Criteria
-- [ ] Employee name is displayed from dynamic employee data.
-- [ ] Attendance status is displayed accurately for supported states.
-- [ ] Clocked-out and unexpected statuses receive accurate handling and messaging.
+- [x] Failed check-in displays an error message.
+- [x] Error feedback is displayed underneath the Confirm Check-in button.
+- [x] Attendance information remains unchanged after an unsuccessful check-in.
+- [x] Dashboard Last Updated timestamp changes automatically.
+- [ ] Successful clock-in updates the dashboard automatically.
+- [ ] Successful clock-out updates the dashboard automatically.
+- [ ] Updated attendance status and working hours are displayed correctly after a successful clock action.
 
 ## Test Cases
 
-| Test ID | Scenario | Expected Result | Status |
-|---|---|---|---|
-| TC-01 | Visually observe displayed employee name and attendance status | Name and status are displayed; live-data accuracy is verified against API data | Blocked for live-data verification; mock-data display observed |
-| TC-02 | Review clocked-out and unexpected-status fallback handling | Accurate, distinct messages are presented for supported and unexpected statuses | Fail - static code-review finding; runtime verification pending |
+### TC-01: Invalid QR Token
+**Steps:**
+1. Navigate to the current QR Check-in page.
+2. Open Manual Entry.
+3. Enter an invalid QR token (`TEST12345`).
+4. Click Confirm Check-in.
 
-## Linked Bugs
-- [BUG-S1-10a-02](bugs/BUG-S1-10a-02-attendance-fallback.md) - Incorrect attendance fallback messaging (proposed severity: Medium; static finding pending runtime verification).
+**Expected Result:**
+The application should reject the invalid token and display an appropriate error message.
 
-## Testing History
+**Actual Result:**
+The application displayed "Check-in failed" directly underneath the Confirm Check-in button.
 
-### 17 November 2026 - Preliminary code review
-- Tester: Michaela Maart
-- Test case ID: TC-01, TC-02 (formal runtime tests not run).
-- Branch: `frontend4-feature/s1-10a-clock-out`.
-- Commit SHA / Figma version: `26f65d5d218a8ce4736151cdc7637b15568d049c`.
-- Environment: Windows, local detached Git worktree, React and Vite. Dependency installation succeeded (176 packages; zero reported vulnerabilities).
-- Preconditions: Static code review and environment setup only; no API-backed employee data available for dynamic-data testing.
+**Status:** Pass
 
-#### Steps to Reproduce
-1. No runtime reproduction steps were performed. The behavior below is a preliminary code-review observation requiring verification and retesting.
+### TC-02: Attendance Status After Failed Check-in
+**Steps:**
+1. Submit an invalid QR token.
+2. Navigate back to the employee dashboard.
+3. Check the Current Status.
 
-#### Expected Result
-- Employee name and attendance status reflect the current employee's dynamic information.
-- A clocked-out employee is told accurately that they have already completed clock-out; unexpected values are handled distinctly or reported appropriately.
+**Expected Result:**
+The employee's attendance status should remain unchanged because the check-in was unsuccessful.
 
-#### Actual Result
-- Employee name and attendance status are implemented using placeholder data. Component structure and conditional rendering are appropriate, but dynamic employee information requires API integration.
-- The clocked-out state incorrectly tells employees who have completed their workday that they have not clocked in and that attendance has not been recorded.
-- Unexpected status values also fall into that same fallback state.
+**Actual Result:**
+Current Status remained IN.
 
-#### Result
-Not Run
+**Status:** Pass
 
-#### Bug Reference
-- Preliminary code-review finding recorded above; verification and retesting required.
+### TC-03: Clock-in Time After Failed Check-in
+**Steps:**
+1. Submit an invalid QR token.
+2. Return to the employee dashboard.
+3. Check the Clocked In At information.
 
-#### Evidence
-- No browser testing or screenshots recorded.
+**Expected Result:**
+The original clock-in time should remain unchanged.
 
-#### Notes
-- Dynamic-data testing is Blocked pending API availability. This is a preliminary code-review finding, not a confirmed runtime defect. Do not attribute incomplete functionality assigned to Elijah to Phumezile's work.
+**Actual Result:**
+Clocked In At remained 08:00 AM.
 
-### 18 November 2026 - Mock-data visual observation and static code review
-- Tester: Michaela Maart
-- Test case ID: TC-01 (mock-data visual observation successful; live-data portion Blocked), TC-02 (static review Fail; runtime verification pending).
-- Branch: QA4 documentation branch; developer source retrieved from `frontend4-feature/s1-10a-clock-out` into the existing detached testing worktree.
-- Commit SHA / Figma version: `d7fb9f83f8f47d4f2e001097fbfa20fccc760ce0`.
-- Environment: Windows, detached Git worktree, React, Vite 8.3.8; `http://localhost:5173/`.
-- Preconditions: Clock-out page rendered; backend/API was not available for live employee data.
+**Status:** Pass
 
-#### Steps to Reproduce
-1. Open the running clock-out page at `http://localhost:5173/`.
-2. Observe the name and status presented by the current placeholder/mock data.
-3. Inspect the reviewed code paths for clocked-out and unexpected attendance statuses.
+### TC-04: Hours Today After Failed Check-in
+**Steps:**
+1. Submit an invalid QR token.
+2. Return to the employee dashboard.
+3. Check the Hours Today value.
 
-#### Expected Result
-- The displayed name, attendance status, and clock-in time come from current employee/API data.
-- Clocked-out and unexpected statuses receive accurate handling and messages.
+**Expected Result:**
+The hours worked should remain unchanged because no successful attendance action occurred.
 
-#### Actual Result
-- Placeholder employee name, `Clocked In` status, and `Since 08:15` were visible: the mock-data display is a successful visual observation only.
-- Live employee name, status, and clock-in time were not verified because API data was unavailable.
-- Static code review found that employees who have already clocked out may incorrectly be told they have not clocked in; unexpected status values fall into the same fallback. This finding requires runtime verification.
+**Actual Result:**
+Hours Today remained unchanged.
 
-#### Result
-Mock-data visual observation: Pass. Live-data test: Blocked. Static fallback logic review: Fail, runtime verification pending.
+**Status:** Pass
 
-#### Bug Reference
-- [BUG-S1-10a-02](bugs/BUG-S1-10a-02-attendance-fallback.md) (proposed severity: Medium).
+### TC-05: Automatic Last Updated Timestamp
+**Steps:**
+1. Submit an invalid QR token.
+2. Return to the employee dashboard.
+3. Observe the Last Updated timestamp without manually refreshing the page.
 
-#### Evidence
-- [Actual screenshot](evidence/2026-11-18-d7fb9f8-clock-out-actual.png) shows the placeholder employee name, Clocked In status and Since 08:15. It does not establish live-data accuracy or fallback behavior.
+**Expected Result:**
+The dashboard should display its latest update timestamp.
 
-#### Notes
-- Do not treat the mock-data observation as live-data testing or as a pass for API-backed acceptance criteria.
+**Actual Result:**
+The Last Updated timestamp changed automatically without manually refreshing the page.
+
+**Status:** Pass
+
+### TC-06: Successful Clock-in / Clock-out Update
+**Steps:**
+1. Perform a successful clock-in or clock-out using a valid test QR token.
+2. Return to the employee dashboard.
+3. Observe the attendance status, clock times and working hours.
+
+**Expected Result:**
+The dashboard should automatically display the updated attendance information without requiring a manual page refresh.
+
+**Actual Result:**
+Could not be tested because a valid test QR token was not available.
+
+**Status:** Blocked
+
+## Testing Environment
+- **Operating System:** Windows
+- **Browser:** Google Chrome
+- **Application:** Local development environment
+- **Application URL:** http://localhost:8000
+- **Git Branch:** QA3-b
+
+## Testing Notes
+- Testing was limited to the frontend QA scope.
+- An invalid QR token was used to avoid changing an actual attendance record.
+- The current QR Check-in page is expected to be removed because QR scanning should not be handled through a separate page.
+- The invalid-token test results document the behaviour of the current implementation, not necessarily the final QR scanning interface.
+- The application displayed an inline error message after the invalid token was submitted.
+- The employee's attendance status, clock-in time and hours worked remained unchanged.
+- The Last Updated timestamp changed automatically after the failed check-in attempt.
+- Successful clock-in and clock-out updates could not be verified because a valid test QR token was unavailable.
+- The post-clock update functionality should be retested once QR scanning has been integrated into its intended location.
+
+## Overall Result
+**Partially Tested – Successful Clock Update Requires Further Testing.**
+
+The current implementation correctly displayed an error after an unsuccessful check-in attempt, and the employee's attendance information remained unchanged. The dashboard's Last Updated timestamp also changed automatically.
+
+However, successful clock-in and clock-out updates could not be verified. Further testing is required once the QR scanning functionality has been moved to its intended location and a valid test QR token is available.

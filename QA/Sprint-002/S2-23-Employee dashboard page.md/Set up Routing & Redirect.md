@@ -1,76 +1,109 @@
-# ST-01 - Employee Name & Attendance Status
+# S2-23 - Set Up Routing & Redirect
 
 ## Information
 - Ticket ID: S2-23
+- Subtask: Set Up Routing & Redirect
 - Assigned developer: Imaan Abrahams
-- Current QA status: Pending Testing
+- Tester: Michaela Maart
+- Current QA status: Partially Passed - Bug Identified
 
 ## Objective
-- Display the employee name and attendance status accurately on the clock-out page using dynamic employee data.
-
-## Subtasks
-- [ ] Display Dynamic Employee Name: Retrieve and display the employee's name using employee data.
-- [ ] Display Attendance Status: Show the employee's current attendance status accurately.
-- [ ] Handle Clocked-In Status: Display the correct information when an employee is currently clocked in.
-- [ ] Handle Clocked-Out Status: Display an appropriate message when an employee has already completed clock-out.
-- [ ] Handle Unexpected Attendance Statuses: Provide appropriate fallback handling for missing, invalid or unexpected attendance statuses.
-- [ ] Integrate Dynamic Employee Data: Ensure the page receives and displays the correct employee information from the relevant API or data source.
+- Ensure staff are automatically redirected to the correct employee dashboard after successfully logging in.
+- Ensure logout redirects users back to the login page.
+- Prevent logged-out users from accessing the employee dashboard through direct URL navigation.
 
 ## Acceptance Criteria
-- [ ] Employee name is displayed from dynamic employee data.
-- [ ] Attendance status is displayed accurately for supported states.
-- [ ] Clocked-out and unexpected statuses receive accurate handling and messaging.
-- [ ] Employee information is not dependent on hardcoded or placeholder data.
+- [x] Staff are redirected to the employee dashboard after successful login.
+- [x] The dashboard loads automatically without requiring a manual refresh or URL entry.
+- [x] The correct employee information is displayed after login.
+- [x] Users are redirected to the login page after logging out.
+- [x] Logged-out users cannot return to the dashboard using the browser's Back button.
+- [x] Users can log in again and access the employee dashboard.
+- [ ] Direct dashboard access without authentication is prevented.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Verify displayed employee name | Correct employee name is displayed using dynamic employee data | Not Run |
-| TC-02 | Verify clocked-in attendance status | Correct clocked-in status and relevant information are displayed | Not Run |
-| TC-03 | Verify clocked-out attendance status | Appropriate clocked-out message is displayed | Not Run |
-| TC-04 | Verify unexpected attendance status | Unexpected status is handled with an appropriate fallback message | Not Run |
-| TC-05 | Verify missing employee or attendance data | Missing data is handled appropriately without displaying misleading information or crashing | Not Run |
+| TC-01 | Log in using valid employee credentials | User is redirected to the employee dashboard | Pass |
+| TC-02 | Observe automatic dashboard navigation after login | Dashboard loads without manual refresh or URL entry | Pass |
+| TC-03 | Verify employee information after login | Correct employee name is displayed | Pass |
+| TC-04 | Log out from the employee dashboard | User is redirected to the login page | Pass |
+| TC-05 | Press the browser's Back button after logout | User remains on or is redirected to the login page | Pass |
+| TC-06 | Log in again after logging out | User successfully returns to the employee dashboard | Pass |
+| TC-07 | Attempt to access dashboard directly after logout | Unauthenticated user is redirected to the login page | Fail |
 
 ## Linked Bugs
-- [Add bug references here if defects are identified.]
+- Authentication protection issue identified during TC-07. Logged-out users can still access the employee dashboard through its direct URL. Refer to the separate Bug Documentation.
 
 ## Testing History
 
-### 2 December 2026 - QA Testing
-- Tester: Michaela Maart
-- Test case IDs: TC-01, TC-02, TC-03, TC-04, TC-05.
-- Branch: [Branch name].
-- Commit SHA / Figma version: [Commit hash].
-- Environment: Windows, local development environment, React and Vite.
-- Preconditions: Application dependencies installed; frontend application running locally; clock-out page accessible.
+### 5 December 2026 - Routing and Redirect Testing
+
+- Tester: Michaela Maart.
+- Test case IDs: TC-01 to TC-07.
+- Branch: `QA3-b`.
+- Commit SHA / Figma version: Not recorded.
+- Environment: Windows, local PHP development environment.
+- Application URL: `http://localhost:8000`.
+- Testing scope: Frontend testing.
+
+#### Preconditions
+- Application was running locally.
+- Employee login was accessible.
+- Valid employee login credentials were available.
 
 #### Steps to Reproduce
-1. Open the running clock-out page in the browser.
-2. Observe the displayed employee name and attendance status.
-3. Test the supported attendance states.
-4. Check the clocked-out and unexpected-status fallback messages.
-5. Verify how missing employee or attendance data is handled.
+1. Open the application in the browser.
+2. Enter valid employee login credentials.
+3. Click the Login button.
+4. Observe the page displayed after successful login.
+5. Check whether the employee dashboard loads automatically.
+6. Verify that the correct employee name is displayed.
+7. Click the Logout button.
+8. Observe whether the application redirects to the login page.
+9. Press the browser's Back button after logging out.
+10. Log in again and observe whether the employee dashboard loads successfully.
+11. Log out of the application.
+12. Open a new browser tab.
+13. Enter the direct employee dashboard URL: `http://localhost:8000/pages/staff/dashboard.php`.
+14. Press Enter and observe whether the dashboard is accessible.
+15. Check whether employee information is still displayed.
 
 #### Expected Result
-- Employee name reflects the current employee's dynamic information.
-- Attendance status accurately reflects the employee's current state.
-- Clocked-in and clocked-out employees receive appropriate information and messages.
-- Unexpected or missing attendance statuses are handled appropriately.
+- After successful login, the employee should automatically land on the employee dashboard.
+- The dashboard should display the correct employee information.
+- No manual page refresh or URL entry should be required.
+- After logout, the user should be redirected to the login page.
+- Pressing the browser's Back button after logout should not allow access to the previous dashboard.
+- Logged-out users should not be able to access the dashboard through its direct URL.
+- The employee should be able to log in again successfully.
 
 #### Actual Result
-- [Record actual observations after testing.]
+- Successful login redirected the employee to `pages/staff/dashboard.php`.
+- The dashboard loaded automatically without requiring a manual refresh or entering the URL.
+- The correct employee name was displayed on the dashboard.
+- Clicking Logout redirected the user back to the login page.
+- Pressing the browser's Back button after logout returned the user to the login page instead of reopening the dashboard.
+- Logging in again successfully redirected the user to the employee dashboard.
+- However, after logging out, entering the direct dashboard URL in a new browser tab opened the employee dashboard.
+- The employee's name and dashboard information remained visible despite the user having logged out.
 
 #### Result
-Not Run
+Partial Pass - TC-01 to TC-06 passed. TC-07 failed because the employee dashboard remained accessible through its direct URL after logout.
 
 #### Bug Reference
-- [Add linked bug ID if applicable.]
+- See separate Bug Documentation for the authentication protection issue identified during TC-07.
 
 #### Evidence
-- [Add screenshot or recording references.]
+- Screenshots to be added if available:
+  - Successful login and employee dashboard.
+  - Logout and login page.
+  - Direct dashboard access after logout.
 
 #### Notes
-- Live-data testing requires the relevant API or test data to be available.
-- Record mock-data observations separately from API-backed results.
-- Any defects identified during testing must be documented and linked to the relevant bug report.
+- Login and logout redirects behaved as expected during normal navigation.
+- Direct URL access after logout exposed a possible authentication protection issue.
+- The dashboard continued displaying employee information after logout.
+- Developer investigation and retesting are required.
+- Testing was limited to the frontend behaviour available in the local PHP development environment.
