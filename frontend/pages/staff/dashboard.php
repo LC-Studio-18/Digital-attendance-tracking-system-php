@@ -23,7 +23,8 @@ $isDashboardApi = $isStaffPage && (($_GET['api'] ?? '') === 'dashboard');
 $isLoginApi = $isStaffPage && (($_GET['api'] ?? '') === 'login');
 $isLogoutApi = $isStaffPage && (($_GET['api'] ?? '') === 'logout');
 
-$localPreview = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
+$localPreview = APP_DEBUG
+    && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
     && isset($_GET['preview']);
 
 // Login is handled here so the dashboard does not depend on index.php.
@@ -196,6 +197,8 @@ if ($isLogoutApi) {
 
     session_destroy();
 
+    header('Clear-Site-Data: "cache"');
+
     // A direct link lands on the login page; AJAX gets JSON.
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
         redirectTo('/login.php');
@@ -282,10 +285,6 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
                     <svg class="pf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                     Attendance log
                 </a>
-                <a href="../../check-in.php" class="pf-sidebar__link">
-                    <svg class="pf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg>
-                    QR check-in
-                </a>
                 <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
                     <a href="../../dashboard-admin.php" class="pf-sidebar__link">
                         <svg class="pf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.3c1.7.8 3 2.6 3 5.7"/></svg>
@@ -353,6 +352,6 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
     </div>
 
     <script type="application/json" id="dashboard-config"><?php echo json_encode($pageConfig, $jsonFlags); ?></script>
-    <script src="../../assets/js/pages/employee-dashboard.js?v=2" defer></script>
+    <script src="../../assets/js/pages/employee-dashboard.js?v=3" defer></script>
 </body>
 </html>
