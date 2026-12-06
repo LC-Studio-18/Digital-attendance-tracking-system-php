@@ -5,6 +5,12 @@
  *
  * This is the only backend file owned by the employee dashboard feature.
  * The staff page proxies to it so backend/ does not have to be public.
+ *
+ * S2-22 fixes in this version:
+ *  - BUG-S2-22-02: staff_id must be a positive integer (0, -1, "abc" => 401)
+ *  - BUG-S2-22-03: role must be in the session, the account must exist, be
+ *    active and match the session role, and the role must be allowed (403)
+ *  - Technical finding: chart hours are capped at "now" like the summary
  */
 
 declare(strict_types=1);
@@ -22,6 +28,18 @@ require_once $backendRoot . '/includes/session.php';
 
 // A clock-in after this time is shown as "Late" (confirm with the team).
 const LATE_AFTER = '08:00:00';
+
+// Roles allowed to use this dashboard. Change to ['staff'] if managers and
+// admins must not call this endpoint (then also update pages/staff/dashboard.php).
+const DASHBOARD_ALLOWED_ROLES = ['staff', 'manager', 'admin'];
+
+// Session expiry. Login sets $_SESSION['expires_at'] (see session.php and
+// pages/staff/dashboard.php).
+//  - true:  a session WITHOUT an expiry is rejected (401). Use this.
+//  - false: an expiry is enforced only if the session has one.
+// If this is true, EVERY login path that reaches this endpoint must set
+// expires_at, or those users get 401.
+const REQUIRE_SESSION_EXPIRY = true;
 
 // The guard allows this file to be required from a front controller that
 // already defines a JSON response helper.
@@ -134,18 +152,37 @@ startSession();
 // Seeded demo accounts set this flag; they do not have real database rows.
 $demoSession = !empty($_SESSION['dashboard_demo']);
 
-// staff_id comes ONLY from the session, never from the URL or request body.
-$staffId = $_SESSION['staff_id'] ?? null;
+// staff_id and role come ONLY from the session, never from the URL or body.
+$rawId = $_SESSION['staff_id'] ?? null;
+$role  = $_SESSION['role'] ?? null;
 
-if (!is_int($staffId) && !(is_string($staffId) && ctype_digit($staffId))) {
-    // Set by pages/staff/dashboard.php for loopback UI development.
-    if (!empty($dashboardPreview) || $demoSession) {
+// Accept only an int, or a string of digits only. This rejects "-1", "abc",
+// "1.5", "" and a quoted "\"0\"". The <= 0 check below rejects 0.
+$staffId = 0;
+if (is_int($rawId)) {
+    $staffId = $rawId;
+} elseif (is_string($rawId) && ctype_digit($rawId)) {
+    $staffId = (int) $rawId;
+}
+
+if ($staffId <= 0 || !is_string($role) || $role === '') {
+    // Set by pages/staff/dashboard.php for loopback UI development only.
+    if (!empty($dashboardPreview)) {
         respond(200, dashboardDemoPayload());
     }
 
     respond(401, ['error' => 'Not authenticated']);
 }
-$staffId = (int) $staffId;
+
+// Session expiry.
+$expiresAt = $_SESSION['expires_at'] ?? null;
+if ($expiresAt === null) {
+    if (REQUIRE_SESSION_EXPIRY) {
+        respond(401, ['error' => 'Not authenticated']);
+    }
+} elseif (!is_int($expiresAt) || $expiresAt < time()) {
+    respond(401, ['error' => 'Not authenticated']);
+}
 
 // Demo sessions never touch the database.
 if ($demoSession) {
@@ -159,12 +196,23 @@ try {
     $now = new DateTimeImmutable('now', $tz);
     $fmt = 'Y-m-d H:i:s';
 
-    // ----- Staff name -----
-    $nameStmt = $pdo->prepare(
-        'SELECT first_name, last_name FROM staff WHERE staff_id = :staff_id'
+    // ----- Authenticate against the database (also loads the staff name) -----
+    $accountStmt = $pdo->prepare(
+        'SELECT first_name, last_name, role, is_active
+         FROM staff WHERE staff_id = :staff_id'
     );
-    $nameStmt->execute([':staff_id' => $staffId]);
-    $staff = $nameStmt->fetch(PDO::FETCH_ASSOC) ?: ['first_name' => '', 'last_name' => ''];
+    $accountStmt->execute([':staff_id' => $staffId]);
+    $staff = $accountStmt->fetch(PDO::FETCH_ASSOC);
+
+    // Nonexistent, inactive, or role no longer matches the session.
+    if (!$staff || (int) $staff['is_active'] !== 1 || $staff['role'] !== $role) {
+        respond(401, ['error' => 'Not authenticated']);
+    }
+
+    // Authenticated, but not allowed to use this endpoint.
+    if (!in_array($staff['role'], DASHBOARD_ALLOWED_ROLES, true)) {
+        respond(403, ['error' => 'Forbidden']);
+    }
 
     // ----- Monthly summary -----
     $monthStart = $now->modify('first day of this month')->setTime(0, 0, 0);
@@ -231,18 +279,21 @@ try {
     ]);
 
     $chartHours = array_fill(0, 7, 0.0);
+    $nowTs = $now->getTimestamp();
     foreach ($chartStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-        $in  = new DateTimeImmutable($row['clock_in'], $tz);
-        $out = $row['clock_out'] !== null
-            ? new DateTimeImmutable($row['clock_out'], $tz)
-            : $now;
+        $inTs = (new DateTimeImmutable($row['clock_in'], $tz))->getTimestamp();
+
+        // Effective clock-out never goes past "now" (open entries use "now").
+        $outTs = $row['clock_out'] !== null
+            ? min((new DateTimeImmutable($row['clock_out'], $tz))->getTimestamp(), $nowTs)
+            : $nowTs;
 
         // Split a shift across the calendar days it covers.
         for ($i = 0; $i < 7; $i++) {
             $dayStart = $weekStart->modify("+$i days")->getTimestamp();
             $dayEnd   = $weekStart->modify('+' . ($i + 1) . ' days')->getTimestamp();
-            $from = max($in->getTimestamp(), $dayStart);
-            $to   = min($out->getTimestamp(), $dayEnd);
+            $from = max($inTs, $dayStart);
+            $to   = min($outTs, $dayEnd);
             if ($to > $from) {
                 $chartHours[$i] += ($to - $from) / 3600;
             }
