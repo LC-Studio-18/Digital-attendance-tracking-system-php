@@ -373,3 +373,131 @@ body:not(:has(.sidebar)) .site-footer {
     width: 56px;
   }
 }
+
+/* ---------- Profile button and panel (phones) ---------- */
+
+/* Desktop: the panel is only a wrapper, so the cards stay where they were */
+.pf-sidebar__profile {
+  display: contents;
+}
+
+/* The round initials button only exists on phones */
+.pf-sidebar__profile-btn {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .pf-sidebar {
+    position: relative;
+  }
+
+  .pf-sidebar__profile-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-teal);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* The links go on their own row under the logo and the button */
+  .pf-sidebar__nav {
+    order: 3;
+    width: 100%;
+  }
+
+  /* The panel is hidden until the button is tapped */
+  .pf-sidebar__profile {
+    display: none;
+    position: absolute;
+    top: 60px;
+    right: 16px;
+    z-index: 20;
+    width: min(280px, calc(100vw - 32px));
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--color-navy);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .pf-sidebar__profile.is-open {
+    display: block;
+  }
+
+  /* Show the two cards again inside the panel */
+  .pf-sidebar__profile .pf-sidebar__access,
+  .pf-sidebar__profile .pf-sidebar-user {
+    display: flex;
+  }
+
+  .pf-sidebar__profile .pf-sidebar__logout {
+    margin-top: 16px;
+  }
+}
+
+/* ---------- Phones: icon navigation fixed at the bottom ---------- */
+@media (max-width: 768px) {
+  /* The two links leave the top bar and stick to the bottom of the screen */
+  .pf-sidebar__nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    justify-content: space-around;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--color-navy);
+  }
+
+  /* font-size: 0 hides the words but keeps the icon and the screen reader text */
+  .pf-sidebar__nav .pf-sidebar__link {
+    position: relative;
+    flex: 1;
+    justify-content: center;
+    padding: 8px 0;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 0;
+  }
+
+  .pf-sidebar__nav .pf-sidebar__link .pf-icon {
+    display: block;
+    width: 32px;
+    height: 32px;
+  }
+
+  /* The page you are on: white icon with a lime line under it */
+  .pf-sidebar__nav .pf-sidebar__link--active {
+    background: transparent;
+    color: #fff;
+  }
+
+  .pf-sidebar__nav .pf-sidebar__link--active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-lime);
+    transform: translateX(-50%);
+  }
+
+    /* Top bar: the same height as the bottom bar */
+  .pf-sidebar {
+    padding: 16px;
+  }
+
+  /* Space at the bottom so the bar does not cover the footer */
+  .pf-main {
+    padding-bottom: 84px;
+  }
+}

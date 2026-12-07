@@ -2,6 +2,14 @@
 
 declare(strict_types=1);
 
+// Session expiry for requireLogin() (S2-22 / BUG-S2-22-03).
+//  - false (start here): a session with NO expires_at is allowed; an expired one is rejected.
+//  - true: a session with no expires_at is rejected too.
+// Switch to true once every login path sets $_SESSION['expires_at'].
+if (!defined('AUTH_REQUIRE_EXPIRY')) {
+    define('AUTH_REQUIRE_EXPIRY', false);
+}
+
 /**
  * Redirects the user to the specified location.
  */
@@ -68,13 +76,36 @@ function requireLogin(): void
     // Prevent authenticated pages from being stored in the browser cache.
     sendNoCacheHeaders();
 
-    // Check that the required login details exist.
-    if (
-        !isset($_SESSION['staff_id'], $_SESSION['role']) ||
-        !is_scalar($_SESSION['staff_id']) ||
-        !is_string($_SESSION['role']) ||
-        trim($_SESSION['role']) === ''
-    ) {
+    // Normalize the session staff ID: an int, or a string of digits only.
+    // Anything else (missing, "abc", "1abc", "-1", true, arrays) becomes 0.
+    $rawId = $_SESSION['staff_id'] ?? null;
+    $staffId = 0;
+    if (is_int($rawId)) {
+        $staffId = $rawId;
+    } elseif (is_string($rawId) && ctype_digit($rawId)) {
+        $staffId = (int) $rawId;
+    }
+
+    $sessionRole = $_SESSION['role'] ?? null;
+    $expiresAt = $_SESSION['expires_at'] ?? null;
+
+    // Check that the required login details exist and are valid.
+    $missingDetails =
+        $staffId <= 0 ||
+        !is_string($sessionRole) ||
+        trim($sessionRole) === '';
+
+    // Check that the session has not expired.
+    if ($expiresAt === null) {
+        $expired = AUTH_REQUIRE_EXPIRY;
+    } else {
+        $expired = !is_int($expiresAt) || $expiresAt < time();
+    }
+
+    if ($missingDetails || $expired) {
+        // Clear invalid authentication details.
+        unset($_SESSION['staff_id'], $_SESSION['role'], $_SESSION['expires_at']);
+
         // Return the appropriate response for unauthenticated users.
         denyUnauthenticatedRequest();
     }
@@ -88,7 +119,7 @@ function requireLogin(): void
 
     $statement = $pdo->prepare($sql);
     $statement->execute([
-        ':staff_id' => $_SESSION['staff_id']
+        ':staff_id' => $staffId
     ]);
 
     $staff = $statement->fetch(PDO::FETCH_ASSOC);
@@ -100,7 +131,7 @@ function requireLogin(): void
         !in_array($staff['role'], ['staff', 'manager', 'admin'], true)
     ) {
         // Clear invalid authentication details.
-        unset($_SESSION['staff_id'], $_SESSION['role']);
+        unset($_SESSION['staff_id'], $_SESSION['role'], $_SESSION['expires_at']);
 
         // Return an unauthenticated response.
         denyUnauthenticatedRequest();

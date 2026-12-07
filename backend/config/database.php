@@ -17,7 +17,7 @@ function getDatabaseConnection(): PDO
         return $pdo;
     }
 
-    $credentials = require __DIR__ . '/../../config/credentials.php';
+    $credentials = require __DIR__ . '/credentials.php';
 
     // All timestamps in the system are SAST (Africa/Johannesburg, UTC+2, no DST)
     $timezone = $credentials['timezone'] ?? 'Africa/Johannesburg';
@@ -49,9 +49,63 @@ function getDatabaseConnection(): PDO
 
         return $pdo;
     } catch (PDOException $exception) {
-        error_log('Database connection failed: ' . $exception->getMessage());
-
-        http_response_code(500);
-        exit('A database error occurred.');
+        failDatabaseConnection($exception);
     }
+}
+
+/**
+ * Logs a failed database connection and ends the request safely.
+ *
+ * Why this ends the request instead of re-throwing: many callers (login,
+ * clock-in, pages) have no try/catch, and an uncaught PDOException can print
+ * a stack trace that contains the database host and password.
+ *
+ * What the caller gets back:
+ *  - API / JSON request: HTTP 500 and {"error":"Something went wrong. Please try again."}
+ *  - Command line (cron, seed, tests): message on STDERR and exit code 1
+ *  - Anything else (normal page): HTTP 500 and a short plain-text message
+ *
+ * The real reason (host, username, driver error) only goes to the error log.
+ */
+function failDatabaseConnection(PDOException $exception): never
+{
+    error_log('Database connection failed: ' . $exception->getMessage());
+
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, 'A database error occurred.' . PHP_EOL);
+        exit(1);
+    }
+
+    if (!headers_sent()) {
+        http_response_code(500);
+    }
+
+    // The request counts as an API call when the endpoint already set a JSON
+    // content type, the client asked for JSON, or the URL is under /api/.
+    $wantsJson = false;
+    foreach (headers_list() as $header) {
+        if (stripos($header, 'content-type:') === 0 && stripos($header, 'application/json') !== false) {
+            $wantsJson = true;
+        }
+    }
+    if (stripos((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json') !== false) {
+        $wantsJson = true;
+    }
+    if (strpos((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/api/') !== false) {
+        $wantsJson = true;
+    }
+
+    if ($wantsJson) {
+        if (!headers_sent()) {
+            header('Content-Type: application/json; charset=utf-8');
+        }
+        echo json_encode(['error' => 'Something went wrong. Please try again.']);
+    } else {
+        if (!headers_sent()) {
+            header('Content-Type: text/plain; charset=utf-8');
+        }
+        echo 'A database error occurred.';
+    }
+
+    exit;
 }
