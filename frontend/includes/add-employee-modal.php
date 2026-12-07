@@ -21,15 +21,7 @@
  * page behind it from scrolling.
  */
 
-// Department options are hardcoded until the backend supplies a list.
-// Keep this in one place so it is easy to replace later.
-$departments = [
-  'Marketing',
-  'Design',
-  'Fundraising',
-  'Human Resources',
-  'Placements',
-];
+require_once __DIR__ . '/department-options.php';
 ?>
 
 <div class="modal-overlay" id="add-employee-modal" hidden>
@@ -113,13 +105,15 @@ $departments = [
       <div class="form-field">
         <label class="form-field__label" for="department">Department</label>
         <select
-          class="form-field__input form-field__select"
+          class="form-field__input department-dropdown-select"
           id="department"
           name="department"
+          data-department-dropdown
+          data-hide-empty-option
           aria-required="true"
           aria-describedby="department-error">
           <option value="" selected>Select Department</option>
-          <?php foreach ($departments as $department): ?>
+          <?php foreach ($departmentOptions as $department): ?>
             <option value="<?php echo htmlspecialchars($department, ENT_QUOTES, 'UTF-8'); ?>">
               <?php echo htmlspecialchars($department, ENT_QUOTES, 'UTF-8'); ?>
             </option>

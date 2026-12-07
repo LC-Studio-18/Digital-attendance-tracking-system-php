@@ -1,0 +1,140 @@
+.department-dropdown {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.department-dropdown__native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.department-dropdown__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid #0e181f;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #0e181f;
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.department-dropdown__trigger:focus-visible,
+.department-dropdown__trigger[aria-expanded="true"] {
+  border-color: #2f6b75;
+  outline: 2px solid #2f6b75;
+  outline-offset: 1px;
+}
+
+.department-dropdown__trigger:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.department-dropdown__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.department-dropdown__chevron {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+/* The panel lives under <body> so modal scrolling cannot clip it. */
+.department-dropdown__panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2200;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 250px;
+  max-width: calc(100vw - 16px);
+  max-height: 270px;
+  gap: 10px;
+  padding: 12px 9px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 2px solid #2f6b75;
+  border-radius: 2px;
+  background: #ffffff;
+  scrollbar-color: #2f6b75 #ffffff;
+  scrollbar-width: thin;
+}
+
+.department-dropdown__panel[hidden] {
+  display: none;
+}
+
+.department-dropdown__panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+.department-dropdown__panel::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: #2f6b75;
+}
+
+.department-dropdown__option {
+  display: flex;
+  flex: 0 0 36px;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: #d9d9d9;
+  color: #0e181f;
+  font: inherit;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.department-dropdown__option:hover,
+.department-dropdown__option:focus-visible {
+  background: #c9c9c9;
+}
+
+.department-dropdown__option[aria-selected="true"],
+.department-dropdown__option[aria-selected="true"]:hover,
+.department-dropdown__option[aria-selected="true"]:focus-visible {
+  background: #b2ed1d;
+}
+
+.department-dropdown__option:focus-visible {
+  outline: 2px solid #2f6b75;
+  outline-offset: 1px;
+}
+
+.department-dropdown--invalid .department-dropdown__trigger {
+  border-color: #ff3f3f;
+}

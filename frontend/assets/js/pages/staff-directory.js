@@ -2,7 +2,7 @@
 /*
  * Staff Directory JavaScript — S2-19c
  *
- * Loads staff records from the S2-19d API, renders the staff table,
+ * Loads and filters staff records from the S2-19d API, renders the staff table,
  * and handles loading, empty and error states.
  *
  * All staff-provided values are inserted using textContent rather
@@ -15,9 +15,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const tableWrapper = document.getElementById('staff-directory-table-wrapper');
     const tableBody = document.getElementById('staff-directory-table-body');
     const staffCount = document.getElementById('staff-count');
+    const searchInput = document.getElementById('staff-search');
+    const departmentFilter = document.getElementById('department-filter');
 
     // Stop safely if this script is accidentally loaded on another page.
-    if (!feedback || !tableWrapper || !tableBody || !staffCount) {
+    if (
+        !feedback ||
+        !tableWrapper ||
+        !tableBody ||
+        !staffCount ||
+        !searchInput ||
+        !departmentFilter
+    ) {
         return;
     }
 
@@ -89,20 +98,88 @@ document.addEventListener('DOMContentLoaded', () => {
         return label;
     }
 
-    // Render the staff records returned by the API.
+    function getProfileInitials(member) {
+        const initials = [member.first_name, member.last_name]
+            .map((name) => safeText(name).trim().charAt(0).toUpperCase())
+            .filter(Boolean)
+            .join('')
+            .slice(0, 2);
+
+        return initials || safeText(member.employee_id).slice(0, 2).toUpperCase() || '??';
+    }
+
+    function getProfileColorIndex(member) {
+        return Number.isInteger(member.profileColorIndex)
+            ? member.profileColorIndex
+            : 0;
+    }
+
+    function createProfileCell(member, fullName) {
+        const cell = document.createElement('td');
+        cell.className = 'staff-directory__profile-cell';
+        cell.setAttribute('aria-label', `Profile for ${fullName}`);
+
+        const initials = document.createElement('span');
+        initials.className =
+            `staff-directory__profile-circle staff-directory__profile-circle--${getProfileColorIndex(member)}`;
+        initials.setAttribute('aria-hidden', 'true');
+        initials.textContent = getProfileInitials(member);
+
+        cell.appendChild(initials);
+        return cell;
+    }
+
+    let staffRecords = [];
+
+    // Apply the active controls, then render the matching staff records.
     function renderStaff(staff) {
-        // Clear old rows before displaying refreshed data.
+        staffRecords = staff.map((member, index) => ({
+            ...member,
+            profileColorIndex: index % 8
+        }));
+        searchInput.disabled = false;
+        departmentFilter.disabled = false;
+        renderFilteredStaff();
+    }
+
+    function renderFilteredStaff() {
         tableBody.replaceChildren();
 
-        // Display the empty state when there are no staff records.
-        if (!Array.isArray(staff) || staff.length === 0) {
-            staffCount.textContent = '0 staff members';
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        const selectedDepartment = departmentFilter.value.trim().toLowerCase();
+        const filteredStaff = staffRecords.filter((member) => {
+            const fullName = [
+                safeText(member.first_name),
+                safeText(member.last_name)
+            ].filter(Boolean).join(' ').toLowerCase();
+            const employeeId = safeText(member.employee_id).toLowerCase();
+            const department = safeText(member.department).trim().toLowerCase();
+            const matchesSearch =
+                !searchTerm ||
+                fullName.includes(searchTerm) ||
+                employeeId.includes(searchTerm);
+            const matchesDepartment =
+                !selectedDepartment || department === selectedDepartment;
+
+            return matchesSearch && matchesDepartment;
+        });
+
+        staffCount.textContent = filteredStaff.length === staffRecords.length
+            ? `${staffRecords.length} staff member${staffRecords.length === 1 ? '' : 's'}`
+            : `${filteredStaff.length} of ${staffRecords.length} staff members`;
+
+        if (staffRecords.length === 0) {
             showFeedback('No staff members were found.', 'empty');
             return;
         }
 
+        if (filteredStaff.length === 0) {
+            showFeedback('No staff members match these filters.', 'empty');
+            return;
+        }
+
         // Build each row using safe DOM methods.
-        staff.forEach((member) => {
+        filteredStaff.forEach((member) => {
             const row = document.createElement('tr');
 
             // Preserve the backend staff ID for future S2-19a actions.
@@ -110,13 +187,13 @@ document.addEventListener('DOMContentLoaded', () => {
             row.dataset.staffId = safeText(member.id);
             row.dataset.status = safeText(member.status).trim().toLowerCase();
 
-            row.appendChild(createCell(member.employee_id));
-
             const fullName = [
                 safeText(member.first_name),
                 safeText(member.last_name)
             ].filter(Boolean).join(' ');
 
+            row.appendChild(createProfileCell(member, fullName));
+            row.appendChild(createCell(member.employee_id));
             row.appendChild(createCell(fullName));
             row.appendChild(createCell(member.email));
             row.appendChild(createCell(member.department));
@@ -137,14 +214,16 @@ document.addEventListener('DOMContentLoaded', () => {
             tableBody.appendChild(row);
         });
 
-        // Update the count and display the completed table.
-        staffCount.textContent = `${staff.length} staff member${staff.length === 1 ? '' : 's'}`;
+        // Display the completed table and refresh row-level actions.
         feedback.hidden = true;
         tableWrapper.hidden = false;
+        window.dispatchEvent(new Event('staff-directory:rendered'));
     }
 
     // Load the staff roster from the backend.
     async function loadStaff() {
+        searchInput.disabled = true;
+        departmentFilter.disabled = true;
         showFeedback('Loading staff members...', 'loading');
         staffCount.textContent = 'Loading staff members...';
 
@@ -222,8 +301,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             renderStaff(responseData.data.staff);
-            window.dispatchEvent(new Event('staff-directory:rendered'));
-
 
         } catch (error) {
             // Log technical details for developers without exposing them to users.
@@ -241,6 +318,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Expose a refresh hook for future Add Employee integration.
     // The Add Employee form can call this after a successful submission.
     window.refreshStaffDirectory = loadStaff;
+
+    searchInput.addEventListener('input', renderFilteredStaff);
+    departmentFilter.addEventListener('change', renderFilteredStaff);
 
     // Load the staff roster when the page opens.
     loadStaff();

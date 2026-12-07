@@ -13,6 +13,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../../backend/config/config.php';
 require_once __DIR__ . '/../../../backend/includes/session.php';
 require_once __DIR__ . '/../../../backend/includes/functions.php';
+require_once __DIR__ . '/../../includes/department-options.php';
 
 // Prevent browsers from displaying cached administrator content.
 sendNoCacheHeaders();
@@ -59,7 +60,8 @@ $navigationConfig = [
     <link rel="stylesheet" href="assets/css/component.css">
 
     <!-- Load the styles dedicated to the Staff Directory page. -->
-    <link rel="stylesheet" href="assets/css/pages/staff-directory.css">
+    <link rel="stylesheet" href="assets/css/pages/staff-directory.css?v=<?php echo filemtime(__DIR__ . '/../../assets/css/pages/staff-directory.css'); ?>">
+    <link rel="stylesheet" href="assets/css/department-dropdown.css?v=<?php echo filemtime(__DIR__ . '/../../assets/css/department-dropdown.css'); ?>">
 
     <!-- S2-19a: Add Employee modal and Deactivate button styles. -->
     <link rel="stylesheet" href="assets/css/pages/add-employee-modal.css">
@@ -76,15 +78,20 @@ $navigationConfig = [
 
     <main class="page-content staff-directory">
 
-        <!-- Page heading and action button. -->
+        <!-- Page heading and breadcrumb. -->
         <section class="staff-directory__heading" aria-labelledby="staff-directory-title">
 
             <div class="staff-directory__heading-text">
-                <h1 id="staff-directory-title">Staff Directory</h1>
-
-                <p>
-                    View and manage the staff members registered in the system.
-                </p>
+                <nav class="staff-directory__breadcrumb" aria-label="Breadcrumb">
+                    <ol>
+                        <li><a href="index.php">Workspace</a></li>
+                        <li class="staff-directory__breadcrumb-separator" aria-hidden="true">/</li>
+                        <li aria-current="page">Staff Directory</li>
+                    </ol>
+                </nav>
+                <div class="staff-directory__heading-divider" aria-hidden="true"></div>
+                <p>Your Workspace's Staff Directory</p>
+                <h1 id="staff-directory-title">Life Choices Academy Employees</h1>
             </div>
 
         </section>
@@ -100,6 +107,36 @@ $navigationConfig = [
                     <p id="staff-count" aria-live="polite">
                         Loading staff members...
                     </p>
+                </div>
+
+                <div class="staff-directory__filters" role="search" aria-label="Search and filter staff members">
+                    <label class="staff-directory__search">
+                        <span class="staff-directory__visually-hidden">Search by name or staff ID</span>
+                        <input
+                            id="staff-search"
+                            type="search"
+                            placeholder="Search by Name or Staff ID"
+                            autocomplete="off"
+                            disabled>
+                    </label>
+
+                    <div class="staff-directory__department">
+                        <label class="staff-directory__visually-hidden" for="department-filter">
+                            Filter by department
+                        </label>
+                        <select
+                            id="department-filter"
+                            class="department-dropdown-select"
+                            data-department-dropdown
+                            disabled>
+                            <option value="">All Departments</option>
+                            <?php foreach ($departmentOptions as $department): ?>
+                                <option value="<?php echo htmlspecialchars($department, ENT_QUOTES, 'UTF-8'); ?>">
+                                    <?php echo htmlspecialchars($department, ENT_QUOTES, 'UTF-8'); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -128,6 +165,7 @@ $navigationConfig = [
 
                     <thead>
                         <tr>
+                            <th scope="col">Profile</th>
                             <th scope="col">Employee ID</th>
                             <th scope="col">Name</th>
                             <th scope="col">Email</th>
@@ -159,8 +197,11 @@ $navigationConfig = [
     <!-- Load shared navigation behaviour. -->
     <script src="assets/js/navigation.js"></script>
 
+    <!-- Enhance native department fields with the shared Figma-style dropdown. -->
+    <script src="assets/js/components/department-dropdown.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/components/department-dropdown.js'); ?>" defer></script>
+
     <!-- Load Staff Directory data and page behaviour. -->
-    <script src="assets/js/pages/staff-directory.js" defer></script>
+    <script src="assets/js/pages/staff-directory.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/pages/staff-directory.js'); ?>" defer></script>
 
     <!-- S2-19a: modal, validation, create and deactivate behaviour (Anela). -->
     <script src="assets/js/pages/admin-staff.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/pages/admin-staff.js'); ?>" defer></script>
