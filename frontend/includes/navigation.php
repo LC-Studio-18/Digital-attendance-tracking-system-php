@@ -23,10 +23,7 @@ if (!in_array($role, ['admin', 'manager', 'staff'], true)) {
   return;
 }
 
-/*
- * Pages that exist today. An item without a link is hidden, so add a page
- * here as soon as it is built (attendance, staff, add_employee).
- */
+/* Items without a configured page or action are hidden. */
 $defaultLinks = [
   'dashboard' => 'index.php',
   'logout' => 'logout.php',
@@ -147,11 +144,17 @@ $status = $profile['status'] ?? 'Live';
       <?php if ($role === 'admin' && !empty($links['add_employee'])): ?>
         <a
           href="<?php echo $escapeNavigation($links['add_employee']); ?>"
-          class="sidebar__link sidebar__link--add_employee">
+          class="sidebar__link sidebar__link--add_employee"
+          data-add-employee-open>
 
-          <span
+          <svg
             class="navigation-icon navigation-icon--document"
-            aria-hidden="true">🗎</span>
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true">
+            <path d="M4 1.5h5l3 3v10H4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M9 1.5v3h3M6 8h4M6 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
 
           <span class="sidebar__label">Add Employee</span>
 
@@ -220,13 +223,19 @@ $status = $profile['status'] ?? 'Live';
         <a
           href="<?php echo $escapeNavigation($item['url']); ?>"
           class="sidebar__link sidebar__link--<?php echo $escapeNavigation($key); ?><?php echo $activePage === $key ? ' sidebar__link--active' : ''; ?>"
+          <?php echo $key === 'add_employee' ? 'id="add-employee-btn" data-add-employee-open' : ''; ?>
           <?php echo $activePage === $key ? 'aria-current="page"' : ''; ?>>
 
           <?php if ($key === 'add_employee'): ?>
 
-            <span
+            <svg
               class="navigation-icon navigation-icon--document"
-              aria-hidden="true">🗎</span>
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true">
+              <path d="M4 1.5h5l3 3v10H4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M9 1.5v3h3M6 8h4M6 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
 
           <?php elseif (!empty($item['icon'])): ?>
 

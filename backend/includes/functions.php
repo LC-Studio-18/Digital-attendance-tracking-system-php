@@ -2,16 +2,45 @@
 
 declare(strict_types=1);
 
-/**
- * Redirects the user to the specified location.
- */
-/**
- * Redirects the user to the specified location.
- */
+/** Returns the URL path where this app is mounted. */
+function applicationBasePath(): string
+{
+    $scriptName = parse_url((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PHP_URL_PATH);
+    if (!is_string($scriptName)) {
+        return '';
+    }
+
+    foreach (['/frontend/', '/backend/'] as $applicationDirectory) {
+        $position = strpos($scriptName, $applicationDirectory);
+        if ($position !== false) {
+            return rtrim(substr($scriptName, 0, $position), '/');
+        }
+    }
+
+    if (defined('BASE_URL')) {
+        $configuredBasePath = parse_url((string) BASE_URL, PHP_URL_PATH);
+        if (is_string($configuredBasePath)) {
+            return rtrim($configuredBasePath, '/');
+        }
+    }
+
+    return '';
+}
+
+/** Redirects the user to the specified location. */
 function redirectTo(string $path): void
 {
-    // Send the browser to the requested page.
-    // Send the browser to the requested page.
+    if (str_starts_with($path, '/') && !str_starts_with($path, '//')) {
+        $basePath = applicationBasePath();
+        if (
+            $basePath !== '' &&
+            $path !== $basePath &&
+            !str_starts_with($path, $basePath . '/')
+        ) {
+            $path = $basePath . $path;
+        }
+    }
+
     header('Location: ' . $path);
     exit;
 }
@@ -30,6 +59,34 @@ function validatePassword(string $password): bool
         && preg_match('/[A-Z]/', $password) === 1
         && preg_match('/[a-z]/', $password) === 1
         && preg_match('/[0-9]/', $password) === 1;
+}
+
+function generateTemporaryPassword(): string
+{
+    $characterGroups = [
+        'ABCDEFGHJKLMNPQRSTUVWXYZ',
+        'abcdefghijkmnopqrstuvwxyz',
+        '23456789',
+        '!@#$%&*?',
+    ];
+    $allCharacters = implode('', $characterGroups);
+    $passwordCharacters = [];
+
+    foreach ($characterGroups as $characters) {
+        $passwordCharacters[] = $characters[random_int(0, strlen($characters) - 1)];
+    }
+
+    while (count($passwordCharacters) < 16) {
+        $passwordCharacters[] = $allCharacters[random_int(0, strlen($allCharacters) - 1)];
+    }
+
+    for ($index = count($passwordCharacters) - 1; $index > 0; $index--) {
+        $swapIndex = random_int(0, $index);
+        [$passwordCharacters[$index], $passwordCharacters[$swapIndex]] =
+            [$passwordCharacters[$swapIndex], $passwordCharacters[$index]];
+    }
+
+    return implode('', $passwordCharacters);
 }
 
 /**

@@ -7,7 +7,9 @@
 const USE_MOCK_API = false;
 
 document.addEventListener('DOMContentLoaded', () => {
-  const openModalBtn = document.querySelector('#add-employee-btn');
+  const openModalButtons = document.querySelectorAll(
+    '#add-employee-btn, [data-add-employee-open]'
+  );
   const modal = document.querySelector('#add-employee-modal');
   const form = document.querySelector('#add-employee-form');
   const formMessage = document.querySelector('#add-employee-form-message');
@@ -121,12 +123,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  if (openModalBtn) {
+  openModalButtons.forEach((openModalBtn) => {
     openModalBtn.addEventListener('click', (e) => {
       e.preventDefault();
       openModal();
     });
-  }
+  });
 
   closeModalTriggers.forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -284,7 +286,9 @@ document.addEventListener('DOMContentLoaded', () => {
       'bottom: 24px',
       'right: 24px',
       'z-index: 9999',
-      'max-width: 430px',
+      'width: 430px',
+      'max-width: calc(100vw - 48px)',
+      'box-sizing: border-box',
       'background: #0E181F',
       'color: #FFFFFF',
       'border-left: 4px solid #B2ED1D',
@@ -296,7 +300,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ].join(';');
 
     const title = document.createElement('div');
-    title.style.cssText = 'font-weight: 700; color: #B2ED1D; margin-bottom: 4px;';
+    title.style.cssText =
+      'font-weight:700;color:#B2ED1D;margin-bottom:4px;overflow-wrap:anywhere;';
     title.textContent = `Employee added: ${fullName}`;
 
     const hint = document.createElement('div');
@@ -304,14 +309,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const row = document.createElement('div');
     row.style.cssText =
-      'margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.08);padding:8px 10px;border-radius:6px;';
+      'margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.08);padding:8px 10px;border-radius:6px;min-width:0;';
 
     const pwText = document.createElement('code');
-    pwText.style.cssText = 'font-size:15px;font-weight:700;color:#FFFFFF;letter-spacing:0.04em;';
+    pwText.style.cssText =
+      'font-size:15px;font-weight:700;color:#FFFFFF;letter-spacing:0.04em;overflow-wrap:anywhere;word-break:break-all;min-width:0;flex:1 1 160px;';
     pwText.textContent = temporaryPassword;
 
     const btnGroup = document.createElement('div');
-    btnGroup.style.cssText = 'display:flex;gap:6px;';
+    btnGroup.style.cssText = 'display:flex;flex:0 0 auto;gap:6px;';
 
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
@@ -358,11 +364,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const existingBtn = actionsCell.querySelector('[data-deactivate-id]');
       if (existingBtn) return;
 
-      const statusText = (row.textContent || '').toLowerCase();
+      const statusText =
+        row.dataset.status ||
+        row.querySelector('.staff-directory__status')?.textContent.trim().toLowerCase() ||
+        '';
       const isInactive =
-        row.dataset.status === 'inactive' ||
-        row.classList.contains('is-inactive') ||
-        (statusText.includes('inactive') && !statusText.includes('active'));
+        statusText === 'inactive' || row.classList.contains('is-inactive');
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -438,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const csrfToken = await fetchCsrfToken();
-    const response = await fetch(resolveApiUrl('backend/api/auth/admin/create-staff.php'), {
+    const response = await fetch(resolveApiUrl('frontend/api/create_staff.php'), {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
@@ -507,7 +514,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const csrfToken = await fetchCsrfToken();
-    const response = await fetch(resolveApiUrl('backend/api/auth/admin/deactivate-staff.php'), {
+    const response = await fetch(resolveApiUrl('frontend/api/deactivate_staff.php'), {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
@@ -551,6 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   ensureDeactivateButtons();
+  window.addEventListener('staff-directory:rendered', ensureDeactivateButtons);
 
   if (staffTableBody) {
     staffTableBody.addEventListener('click', async (e) => {

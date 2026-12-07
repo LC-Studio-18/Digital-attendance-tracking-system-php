@@ -87,8 +87,7 @@ try {
         sendJsonResponse(400, false, 'Email already exists.');
     }
 
-    // Fixed mixed-case and numeric characters plus random hex meet the shared rules.
-    $temporaryPassword = 'Aa1' . bin2hex(random_bytes(32));
+    $temporaryPassword = generateTemporaryPassword();
     if (!validatePassword($temporaryPassword)) {
         throw new RuntimeException('Generated temporary password does not meet password requirements.');
     }

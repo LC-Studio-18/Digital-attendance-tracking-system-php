@@ -26,7 +26,9 @@ $navigationConfig = [
     'active' => 'staff',
     'links' => [
         'dashboard' => 'index.php',
+        'attendance' => 'pages/admin/attendance-log.php',
         'staff' => 'pages/admin/staff-directory.php',
+        'add_employee' => '#add-employee-modal',
         'logout' => 'logout.php',
     ],
 ];
@@ -53,7 +55,7 @@ $navigationConfig = [
     <!-- Load the existing shared application stylesheets. -->
     <link rel="stylesheet" href="assets/css/variables.css">
     <link rel="stylesheet" href="assets/css/base.css">
-    <link rel="stylesheet" href="assets/css/layout.css">
+    <link rel="stylesheet" href="assets/css/layout.css?v=<?php echo filemtime(__DIR__ . '/../../assets/css/layout.css'); ?>">
     <link rel="stylesheet" href="assets/css/component.css">
 
     <!-- Load the styles dedicated to the Staff Directory page. -->
@@ -83,19 +85,6 @@ $navigationConfig = [
                 <p>
                     View and manage the staff members registered in the system.
                 </p>
-            </div>
-
-            <!--
-                S2-19c owns this button and its ID hook.
-                The Add Employee modal and submission are handled by S2-19a/S2-19b.
-            -->
-            <div class="staff-directory__actions">
-                <button
-                    type="button"
-                    id="add-employee-btn"
-                    class="staff-directory__add-button">
-                    + Add Employee
-                </button>
             </div>
 
         </section>
@@ -174,7 +163,7 @@ $navigationConfig = [
     <script src="assets/js/pages/staff-directory.js" defer></script>
 
     <!-- S2-19a: modal, validation, create and deactivate behaviour (Anela). -->
-    <script src="assets/js/pages/admin-staff.js" defer></script>
+    <script src="assets/js/pages/admin-staff.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/pages/admin-staff.js'); ?>" defer></script>
 
 </body>
 

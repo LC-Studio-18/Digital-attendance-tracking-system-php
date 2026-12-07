@@ -108,6 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Preserve the backend staff ID for future S2-19a actions.
             // dataset assignment safely handles the attribute value.
             row.dataset.staffId = safeText(member.id);
+            row.dataset.status = safeText(member.status).trim().toLowerCase();
 
             row.appendChild(createCell(member.employee_id));
 
@@ -221,6 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             renderStaff(responseData.data.staff);
+            window.dispatchEvent(new Event('staff-directory:rendered'));
 
 
         } catch (error) {

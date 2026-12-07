@@ -37,33 +37,6 @@
     line-height: 1.5;
 }
 
-/* Add Employee action button. */
-.staff-directory__add-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 12px 20px;
-    border: 0;
-    border-radius: 8px;
-    background: var(--color-lime, #b2ed1d);
-    color: #0e181f;
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.staff-directory__add-button:hover {
-    background: #a3dc15;
-    transform: translateY(-1px);
-}
-
-.staff-directory__add-button:focus-visible {
-    outline: 3px solid #0e181f;
-    outline-offset: 3px;
-}
-
 /* Staff roster content container. */
 .staff-directory__content {
     width: 100%;

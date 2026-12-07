@@ -36,11 +36,13 @@ main {
 
 /* Page content: padded, and pushed right of the fixed 153px sidebar */
 .page-content {
+  min-width: 0;
   padding: 24px 16px;
 }
 
 @media (min-width: 769px) {
   body:has(.sidebar) .page-content {
+    width: calc(100% - 153px);
     margin-left: 153px;
     padding: 24px;
   }

@@ -13,6 +13,12 @@ requireLogin();
 $navigationConfig = [
   'role' => $_SESSION['role'],
   'active' => 'dashboard',
+  'links' => $_SESSION['role'] === 'admin'
+    ? [
+      'attendance' => 'pages/admin/attendance-log.php',
+      'staff' => 'pages/admin/staff-directory.php',
+    ]
+    : [],
 ];
 
 $roleLabel = htmlspecialchars(ucfirst($_SESSION['role']), ENT_QUOTES, 'UTF-8');
@@ -26,7 +32,7 @@ $roleLabel = htmlspecialchars(ucfirst($_SESSION['role']), ENT_QUOTES, 'UTF-8');
   <title>Dashboard - LC Attends</title>
   <link rel="stylesheet" href="assets/css/variables.css">
   <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/layout.css?v=<?php echo filemtime(__DIR__ . '/assets/css/layout.css'); ?>">
   <link rel="stylesheet" href="assets/css/component.css">
 </head>
 
