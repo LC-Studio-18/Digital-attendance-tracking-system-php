@@ -1,5 +1,4 @@
 <?php
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/functions.php';
@@ -23,6 +22,7 @@ function configureSession(): void
     ini_set('session.use_trans_sid', '0');
 
     $params = session_get_cookie_params();
+
     session_set_cookie_params([
         'lifetime' => $params['lifetime'],
         'path' => $params['path'],
@@ -47,8 +47,15 @@ function startSession(): void
  */
 function startAuthenticatedSession(array $staff): void
 {
-    if (!isset($staff['staff_id'], $staff['role']) || !is_scalar($staff['staff_id']) || !is_string($staff['role']) || trim($staff['role']) === '') {
-        throw new InvalidArgumentException('Staff ID and role are required to start an authenticated session.');
+    if (
+        !isset($staff['staff_id'], $staff['role']) ||
+        !is_scalar($staff['staff_id']) ||
+        !is_string($staff['role']) ||
+        trim($staff['role']) === ''
+    ) {
+        throw new InvalidArgumentException(
+            'Staff ID and role are required to start an authenticated session.'
+        );
     }
 
     startSession();
@@ -66,6 +73,7 @@ function destroySessionAndLogout(): void
 
     if (ini_get('session.use_cookies')) {
         $params = session_get_cookie_params();
+
         setcookie(session_name(), '', [
             'expires' => time() - 42000,
             'path' => $params['path'],
@@ -91,6 +99,7 @@ function setLoginError(string $message): void
 function getAndClearLoginError(): ?string
 {
     startSession();
+
     $message = $_SESSION['login_error'] ?? null;
     unset($_SESSION['login_error']);
 

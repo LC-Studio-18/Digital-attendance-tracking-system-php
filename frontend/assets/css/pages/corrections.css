@@ -1,0 +1,388 @@
+:root {
+    color-scheme: light;
+    --edit-time-navy: #0c1922;
+    --edit-time-lime: #b2ed1d;
+    --edit-time-teal: #2f6e7a;
+    --edit-time-text: #20292e;
+    --edit-time-muted: #68747a;
+    --edit-time-border: #b9c0c3;
+    --edit-time-focus: #176fdf;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.edit-time-page {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    padding: 32px 16px;
+    background: #f1f4f4;
+    color: var(--edit-time-text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.edit-time-modal__button--save:hover {
+    background: #a4dc12;
+}
+
+.edit-time-preview__open:focus-visible,
+.edit-time-modal button:focus-visible,
+.edit-time-modal input:focus-visible,
+.edit-time-modal textarea:focus-visible {
+    outline: 3px solid var(--edit-time-focus);
+    outline-offset: 3px;
+}
+
+.edit-time-modal {
+    --modal-x-offset: 0px;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(calc(-50% + var(--modal-x-offset)), -50%);
+    width: min(640px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(92vh, 760px);
+    padding: 0;
+    overflow: auto;
+    border: 2px solid #172b34;
+    border-radius: 9px;
+    outline: 2px solid #1689ff;
+    outline-offset: 3px;
+    background: #fff;
+    color: var(--edit-time-text);
+    box-shadow: 0 18px 48px rgb(0 0 0 / 20%);
+    box-sizing: border-box;
+}
+
+
+.edit-time-modal::backdrop {
+    background: rgb(5 15 21 / 20%);
+}
+
+.edit-time-modal__header {
+    display: flex;
+    min-height: 61px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    background: var(--edit-time-navy);
+    color: #fff;
+}
+
+.edit-time-modal__avatar {
+    display: grid;
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    place-items: center;
+    border-radius: 50%;
+    background: #a8191b;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.edit-time-modal__identity {
+    min-width: 0;
+    flex: 1;
+}
+
+.edit-time-modal__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.edit-time-modal__staff {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    color: #e0e8eb;
+    font-size: 0.88rem;
+    line-height: 1.15;
+}
+
+.edit-time-modal__close {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    place-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.edit-time-modal__close { display: none; }
+
+.edit-time-modal__close:hover {
+    background: rgb(255 255 255 / 12%);
+}
+
+.edit-time-modal__close svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2;
+}
+
+.edit-time-modal__form {
+    padding: 13px 15px 16px 10px;
+}
+
+.edit-time-modal__description {
+    margin: 0 0 10px;
+    color: #42484b;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.edit-time-modal__content {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.edit-time-modal__fields {
+    display: grid;
+    gap: 15px;
+}
+
+.edit-time-modal__field {
+    position: relative;
+    display: grid;
+    gap: 7px;
+}
+
+.edit-time-modal__label {
+    color: #39454a;
+    font-size: 0.88rem;
+    font-weight: 500;
+}
+
+.edit-time-modal__input,
+.edit-time-modal__textarea {
+    width: 100%;
+    min-height: 27px;
+    padding: 4px 8px;
+    border: 1px solid var(--edit-time-border);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--edit-time-text);
+    font: 0.88rem Arial, Helvetica, sans-serif;
+}
+
+.edit-time-modal__input { width: 96px; }
+
+.edit-time-modal__badge {
+    position: absolute;
+    top: -6px;
+    left: 54px;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #ff4c32;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+}
+
+.edit-time-modal__textarea {
+    min-height: 104px;
+    resize: vertical;
+}
+
+.edit-time-modal__clock {
+    display: flex;
+    min-height: 218px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    border-radius: 5px;
+    background: var(--edit-time-teal);
+    color: #fff;
+    text-align: center;
+}
+
+.edit-time-modal__clock-icon {
+    width: 112px;
+    height: 112px;
+    margin-bottom: 10px;
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+    stroke-width: 1.5;
+}
+
+.edit-time-modal__clock-label {
+    margin: 0 0 5px;
+    font-size: 1rem;
+}
+
+.edit-time-modal__clock-time {
+    font-size: 1.12rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.edit-time-modal__notice {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-left: 4px solid var(--edit-time-teal);
+    background: #edf5f6;
+    color: var(--edit-time-navy);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.edit-time-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 28px;
+    margin-top: 27px;
+    padding-right: 30px;
+}
+
+.edit-time-modal__button {
+    min-width: 115px;
+    min-height: 29px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.edit-time-modal__button--cancel {
+    background: var(--edit-time-navy);
+    color: #fff;
+}
+
+.edit-time-modal__button--cancel:hover {
+    background: #192f3d;
+}
+
+.edit-time-modal__button--save {
+    background: var(--edit-time-lime);
+    color: var(--edit-time-navy);
+}
+
+.edit-time-modal__button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+    body.edit-time-page {
+        padding: 20px 12px;
+    }
+
+    .edit-time-modal {
+        --modal-x-offset: 0px;
+        top: 50%;
+        left: 50%;
+        transform: translate(calc(-50% + var(--modal-x-offset)), -50%);
+        width: min(640px, calc(100vw - 24px));
+        max-height: 92vh;
+        border-radius: 10px;
+        outline: none;
+    }
+
+    .edit-time-modal__header {
+        gap: 10px;
+        padding: 8px 10px;
+    }
+
+    .edit-time-modal__form {
+        padding: 12px;
+    }
+
+    .edit-time-modal__content {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .edit-time-modal__fields {
+        gap: 12px;
+    }
+
+    .edit-time-modal__input {
+        width: min(120px, 100%);
+    }
+
+    .edit-time-modal__clock {
+        min-height: 170px;
+        padding: 12px;
+    }
+
+    .edit-time-modal__clock-icon {
+        width: 88px;
+        height: 88px;
+        margin-bottom: 7px;
+    }
+
+    .edit-time-modal__clock-label {
+        margin-bottom: 3px;
+        font-size: 0.9rem;
+    }
+
+    .edit-time-modal__clock-time {
+        font-size: 1rem;
+    }
+
+    .edit-time-modal__textarea {
+        min-height: 90px;
+    }
+
+    .edit-time-modal__actions {
+        gap: 12px;
+        margin-top: 18px;
+        padding-right: 0;
+    }
+
+    .edit-time-modal__button {
+        min-width: 0;
+        flex: 1;
+        min-height: 40px;
+        padding: 0 10px;
+        font-size: 0.78rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .edit-time-modal[open] {
+        animation: edit-time-modal-enter 150ms ease-out;
+    }
+
+    @keyframes edit-time-modal-enter {
+        from {
+            opacity: 0;
+            transform: translate(calc(-50% + var(--modal-x-offset)), calc(-50% + 8px));
+        }
+
+        to {
+            opacity: 1;
+            transform: translate(calc(-50% + var(--modal-x-offset)), -50%);
+        }
+    }
+}

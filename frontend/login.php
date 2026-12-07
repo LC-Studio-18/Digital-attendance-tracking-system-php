@@ -61,7 +61,7 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
       </div>
 
       <!-- Confirm exact POST target path with Lisekho (e.g. ../backend/auth/login.php) -->
-      <form id="loginForm" action="./login-submit.php" method="post" novalidate>
+      <form id="loginForm" action="login-submit.php" method="post" novalidate>
         <div class="login-field">
           <label for="email" class="login-label--email">Email address</label>
           <div class="login-input-wrap">
@@ -118,7 +118,7 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
             <span>Remember me</span>
           </label>
           <div class="auth-actions">
-          <a href="./pages/auth/forgot-password.php" class="auth-forgot-link">Forgot password?</a>
+         <a href="./pages/auth/forgot-password.php" class="auth-forgot-link">Forgot password?</a>
         </div>
         </div>
 
