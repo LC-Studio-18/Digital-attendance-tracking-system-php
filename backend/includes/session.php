@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/functions.php';
 
+// Absolute session lifetime in seconds (S2-22 / BUG-S2-22-03).
+// Agree the value with QA / the team. Checked by backend/api/employee/dashboard.php.
+const SESSION_LIFETIME_SECONDS = 8 * 3600;
+
 function sendNoCacheHeaders(): void
 {
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -63,6 +67,7 @@ function startAuthenticatedSession(array $staff): void
 
     $_SESSION['staff_id'] = $staff['staff_id'];
     $_SESSION['role'] = $staff['role'];
+    $_SESSION['expires_at'] = time() + SESSION_LIFETIME_SECONDS;
 }
 
 /** Clear session data and the session cookie, destroy the session, then redirect. */

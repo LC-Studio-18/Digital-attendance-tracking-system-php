@@ -66,6 +66,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  const restoreButton = () => {
+    if (!submitBtn) return;
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = '<span>Sign in</span><span aria-hidden="true">&rarr;</span>';
+  };
+
   form.addEventListener('submit', (event) => {
     if (!navigator.onLine) {
       event.preventDefault();
@@ -91,9 +97,55 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    event.preventDefault();
+
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Signing in...';
     }
+
+    fetch('/pages/staff/dashboard.php?api=login', {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        username: emailInput.value.trim(),
+        password: passwordInput.value,
+      }),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          return response.json().catch(() => null).then((body) => {
+            throw new Error(
+              body && body.message ? body.message : 'Login failed. Please check your details.'
+            );
+          });
+        }
+        return response.json().catch(() => ({}));
+      })
+      .then((payload) => {
+        if (payload && payload.success === false) {
+          throw new Error(payload.message || 'Login failed. Please check your details.');
+        }
+
+        // Successful login sets the PHP session cookie. Send admins to the
+        // onsite dashboard and everyone else to the employee dashboard.
+        const role = payload && payload.staff ? payload.staff.role : '';
+        const destination = role === 'admin'
+          ? '/dashboard-admin.php'
+          : '/pages/staff/dashboard.php';
+        window.location.assign(destination);
+      })
+      .catch((error) => {
+        if (passwordError) {
+          passwordError.textContent = error.message || 'Login is not available right now.';
+          passwordInput.classList.add('is-invalid');
+          passwordInput.setAttribute('aria-invalid', 'true');
+        }
+        restoreButton();
+      });
   });
 });

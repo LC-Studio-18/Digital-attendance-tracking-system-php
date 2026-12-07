@@ -1,6 +1,14 @@
 <?php
 declare(strict_types=1);
 
+// Session expiry for requireLogin() (S2-22 / BUG-S2-22-03).
+//  - false (start here): a session with NO expires_at is allowed; an expired one is rejected.
+//  - true: a session with no expires_at is rejected too.
+// Switch to true once every login path sets $_SESSION['expires_at'].
+if (!defined('AUTH_REQUIRE_EXPIRY')) {
+    define('AUTH_REQUIRE_EXPIRY', false);
+}
+
 /**
  * Redirects the user to the specified location.
  */
@@ -11,6 +19,7 @@ function redirectTo(string $path): void
 }
 
 /**
+<<<<<<<<< Temporary merge branch 1
  * Returns the current attendance status for one staff member.
  *
  * IN is determined by any open record (clock_out IS NULL), regardless of
@@ -55,8 +64,7 @@ function getAttendanceStatus(PDO $pdo, int $staffId): array
             : (string) $record['status_timestamp'],
     ];
 }
-
-/**
+=========
  * Checks whether the current request expects an API response.
  */
 function isApiRequest(): bool
@@ -102,25 +110,38 @@ function requireLogin(?callable $onDenied = null): void
     startSession();
     sendNoCacheHeaders();
 
-    // Check that the required login details exist.
-    $deny = static function (string $reason) use ($onDenied): void {
-        if ($onDenied !== null) {
-            $onDenied($reason);
-            exit;
-        }
+    // Normalize the session staff ID: an int, or a string of digits only.
+    // Anything else (missing, "abc", "1abc", "-1", true, arrays) becomes 0.
+    $rawId = $_SESSION['staff_id'] ?? null;
+    $staffId = 0;
+    if (is_int($rawId)) {
+        $staffId = $rawId;
+    } elseif (is_string($rawId) && ctype_digit($rawId)) {
+        $staffId = (int) $rawId;
+    }
 
+    $sessionRole = $_SESSION['role'] ?? null;
+    $expiresAt = $_SESSION['expires_at'] ?? null;
+
+    // Check that the required login details exist and are valid.
+    $missingDetails =
+        $staffId <= 0 ||
+        !is_string($sessionRole) ||
+        trim($sessionRole) === '';
+
+    // Check that the session has not expired.
+    if ($expiresAt === null) {
+        $expired = AUTH_REQUIRE_EXPIRY;
+    } else {
+        $expired = !is_int($expiresAt) || $expiresAt < time();
+    }
+
+    if ($missingDetails || $expired) {
+        // Clear invalid authentication details.
+        unset($_SESSION['staff_id'], $_SESSION['role'], $_SESSION['expires_at']);
+
+        // Return the appropriate response for unauthenticated users.
         denyUnauthenticatedRequest();
-    };
-
-    if (
-        !isset($_SESSION['staff_id'], $_SESSION['role']) ||
-        !is_scalar($_SESSION['staff_id']) ||
-        !ctype_digit((string) $_SESSION['staff_id']) ||
-        (int) $_SESSION['staff_id'] <= 0 ||
-        !is_string($_SESSION['role']) ||
-        trim($_SESSION['role']) === ''
-    ) {
-        $deny('unauthenticated');
     }
 
     $pdo = getDatabaseConnection();
@@ -131,7 +152,7 @@ function requireLogin(?callable $onDenied = null): void
 
     $statement = $pdo->prepare($sql);
     $statement->execute([
-        ':staff_id' => $_SESSION['staff_id']
+        ':staff_id' => $staffId
     ]);
 
     $staff = $statement->fetch(PDO::FETCH_ASSOC);
@@ -141,7 +162,8 @@ function requireLogin(?callable $onDenied = null): void
         (int) $staff['is_active'] !== 1 ||
         !in_array($staff['role'], ['staff', 'manager', 'admin'], true)
     ) {
-        unset($_SESSION['staff_id'], $_SESSION['role']);
+        // Clear invalid authentication details.
+        unset($_SESSION['staff_id'], $_SESSION['role'], $_SESSION['expires_at']);
 
         $deny('forbidden');
     }

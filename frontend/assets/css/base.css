@@ -1,11 +1,29 @@
-/* =========================================
-   BASE PAGE STYLES
-   Ink is reserved for the header, navigation and footer,
-   so the page itself stays white.
-========================================= */
+/*
+ * base.css
+ * Basic page styles: reset, font, background and text colour.
+ * Uses the colours from variables.css.
+ */
+
+/* Include padding and borders in an element's width,
+   so nothing overflows on small screens */
+* {
+  box-sizing: border-box;
+}
 
 body {
-  background-color: #ffffff;
-  color: #0e181f;
-  font-family: "Inter", "Roboto", sans-serif;
+  margin: 0;
+  background-color: var(--color-bg, #ffffff);
+  color: var(--color-text, #0e181f);
+  font-family: "Inter", "Roboto", Arial, Helvetica, sans-serif;
+}
+
+/* Stops images from overflowing their box */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
 }
