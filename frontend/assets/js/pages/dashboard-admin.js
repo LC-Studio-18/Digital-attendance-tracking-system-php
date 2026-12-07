@@ -3,6 +3,7 @@ const DATA_URL = window.F4_ONSITE_URL || '../backend/api/staff-onsite.php';
 const REFRESH_MS = 30000, TIMEOUT_MS = 10000;
 const COLORS = ['#b4e61d','#2f6b6b','#ff6fd8','#ffb347','#6c8cff','#8e44ad'];
 const LABEL = {present:'Present',absent:'Absent',not_checked_in:'Not Checked In',away:'Away'};
+const NO_RECORDS_MESSAGE = 'No records yet.';
 const $ = id => document.getElementById('f4-dashboard-admin-' + id);
 let data = null, lastOk = null, tab = 'all', busy = false;
 
@@ -70,7 +71,7 @@ function setState(kind, msg) {
 function renderRows(){
   const body = $('rows'); body.replaceChildren();
   const list = data.staff.filter(s => tab === 'all' || s.status === tab);
-  if (!list.length){ setState('empty', tab === 'all' ? 'No staff records for today.' : 'No staff with status “' + LABEL[tab] + '”.'); return; }
+  if (!list.length){ setState('empty', tab === 'all' ? NO_RECORDS_MESSAGE : NO_RECORDS_MESSAGE.replace('.', ' for ' + LABEL[tab] + '.')); return; }
   setState(null);
   list.forEach(s => {
     const prev = s.previous_day === true;
@@ -108,14 +109,15 @@ function renderStats() {
     ' staff currently onsite.';
 
   $('s-on').textContent = data.total_count;
-  $('s-off').textContent = '—';
-  $('s-nci').textContent = '—';
-  $('s-late').textContent = '—';
+  $('s-off').textContent = '0';
+  $('s-nci').textContent = '0';
+  $('s-late').textContent = '0';
 }
 
 
 function renderFeed(){
   const f = $('feed'); f.replaceChildren(); const items = data.activity || [];
+  $('feed-state').textContent = NO_RECORDS_MESSAGE;
   $('feed-state').hidden = items.length > 0;
   items.forEach(a => { const li = h('li'); li.append(h('time',null,ago(a.at)), h('b',null,a.name), h('span',null,a.action + ' at ' + hhmm(a.at))); f.append(li); });
 }
@@ -130,6 +132,11 @@ function renderCharts(){ renderWeek(); renderDepartments(); }
 function renderWeek(){
   const host = $('bars'); host.replaceChildren();
   const wk = data.week || [], ymax = Math.ceil(Math.max(1, ...wk.map(d => d.count)) / 10) * 10;
+  if (!wk.length) {
+    host.append(h('div', 'f4-dashboard-admin__empty-s', NO_RECORDS_MESSAGE));
+    $('wk-leg').replaceChildren();
+    return;
+  }
   const plot = h('div','f4-dashboard-admin__plot'), cols = h('div','f4-dashboard-admin__cols'), days = h('div','f4-dashboard-admin__days');
   for (let i = 0; i <= 4; i++){ const g = h('div','f4-dashboard-admin__gridline'); g.style.bottom = (i * 25) + '%'; g.append(h('span',null,Math.round(ymax * i / 4))); plot.append(g); }
   wk.forEach((d,i) => {
@@ -146,7 +153,7 @@ function renderDepartments(){
   let list = data.departments;
   if (!Array.isArray(list)){ const m = {}; data.staff.filter(onsite).forEach(s => m[s.department] = (m[s.department] || 0) + 1); list = Object.keys(m).map(k => ({ name:k, count:m[k] })); }
   const total = list.reduce((n,d) => n + d.count, 0), host = $('pie'), lg = $('legend'); host.replaceChildren(); lg.replaceChildren();
-  if (!total){ host.append(h('div','f4-dashboard-admin__empty-s','No department data.')); return; }
+  if (!total){ host.append(h('div','f4-dashboard-admin__empty-s',NO_RECORDS_MESSAGE)); return; }
   const svg = sv('svg',{ viewBox:'0 0 340 250', role:'img', 'aria-label':'Staff by department' }), defs = sv('defs',{}), cx = 170, cy = 125, r = 80;
   svg.append(defs); let a0 = -Math.PI / 2;
   list.forEach((d,i) => {
@@ -185,6 +192,7 @@ function renderEarly() {
     '. Early means clocked in before ' +
     (e.threshold || '08:00');
 
+  $('early-state').textContent = NO_RECORDS_MESSAGE;
   $('early-state').hidden = rows.length > 0;
 
   rows.forEach((r, i) => {

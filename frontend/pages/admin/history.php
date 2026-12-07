@@ -112,6 +112,10 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 
       <form class="filters" id="filters" role="search" method="get" action="pages/admin/history.php">
         <input class="box" type="search" id="search" name="employee" placeholder="Search by Name or Staff ID" aria-label="Search by name or staff ID">
+        <select class="box" data-design-placeholder disabled aria-label="Department filter (not available yet)" title="Departments are not available yet"><option>All Departments</option></select>
+        <select class="box" data-design-placeholder disabled aria-label="Status filter (not available yet)" title="Not available yet"><option>Status</option></select>
+        <label class="box">In <input type="time" disabled aria-label="Clock-in filter (not available yet)"></label>
+        <label class="box">Out <input type="time" disabled aria-label="Clock-out filter (not available yet)"></label>
         <div class="filter-actions">
           <button class="btn" type="submit">Search</button>
           <button class="link" type="button" id="clearFilters">Clear filters</button>
@@ -157,7 +161,7 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 
       <div class="under">
         <!-- S2-18B integration hook. -->
-        <button type="button" class="btn" id="exportBtn" disabled>
+        <button type="button" class="btn" id="exportBtn">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M12 10v7m-3-3l3 3 3-3"/></svg>
           Download attendance records
         </button>
@@ -273,8 +277,8 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
     </footer>
   </form>
 </dialog>
-<?php if (is_file($frontendPath . '/assets/js/navigation.js')): ?>
-  <script src="assets/js/navigation.js" defer></script>
+<?php if (is_file($frontendPath . '/assets/js/pages/navigation.js')): ?>
+  <script src="assets/js/pages/navigation.js" defer></script>
 <?php endif; ?>
 <?php if ($hasSharedStatus): ?>
   <script src="assets/js/status-states.js" defer></script>
@@ -283,10 +287,15 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true" focusable="false">
     <path d="m14.7 5.3 4 4M4 20l4.5-1 10.1-10.1a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"></path>
   </svg>
-</template>
+ccccccccccccccccccocccccccccccccccccccccccccccccccccccccccccccccccc</template>
 <script src="assets/js/attendance-history.js" defer></script>
 <script src="assets/js/edit-time-modal.js" defer></script>
 <script src="assets/js/export-csv.js" defer></script>
 <script src="assets/js/edit-attendance.js" defer></script>
+<script src="assets/js/pages/attendance-history.js" defer></script>
+<!-- Keep the existing modal UI. Only load correction submission scripts after ownership is resolved. -->
+<script src="assets/js/pages/edit-time-modal.js" defer></script>
+<script src="assets/js/pages/export-feedback.js" defer></script>
+<script src="assets/js/pages/export-csv.js" defer></script>
 </body>
 </html>

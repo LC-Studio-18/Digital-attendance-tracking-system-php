@@ -170,3 +170,63 @@ select.box{appearance:none;-webkit-appearance:none;padding-right:30px;background
   .history-feedback:has(#emptyHistoryIcon:not([hidden])){min-height:280px}
   .under{gap:20px}
 }
+/* ===== Design pass: Attendance Log screen ===== */
+/* Lime breadcrumb pill */
+.crumbs{display:inline-block;background:var(--lime);color:var(--dark);font-size:12px;font-weight:600;padding:4px 14px;border-radius:999px;border:1px solid #7da000}
+.sub{margin:14px 0 0;font-size:10px;color:#555}
+
+/* Title row: heading, teal count pills, date range */
+.history-content h1{font-size:28px;letter-spacing:-.2px}
+.pills button{background:var(--pill);color:#fff;font:600 11px Inter,sans-serif;padding:7px 16px;border-radius:999px;opacity:1}
+.pills button:disabled{opacity:1;cursor:default}
+#rangeBtn{border-radius:8px;border-width:1.5px;font-size:11px;padding:8px 18px}
+
+/* Filter row: search, department, status, in, out */
+.filters{grid-template-columns:1.5fr 1.1fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.filters .box{height:34px;border-radius:8px;border:1.5px solid #222;font-size:11px;font-weight:500;text-align:center}
+.filters input[type=search]{text-align:left;padding-left:12px}
+.filters .box:disabled,.filters label.box:has(input:disabled){opacity:.85;cursor:default}
+.filters label.box{display:flex;align-items:center;justify-content:center;gap:6px}
+.filter-actions{grid-column:1/-1;justify-content:flex-start}
+.filter-actions .btn{padding:6px 14px;font-size:12px}
+
+/* Records panel */
+.log{border:1.5px solid #222;border-radius:18px;background:#fff;padding:6px 6px 6px 4px}
+.table-scroll{max-height:430px;scrollbar-width:thin;scrollbar-color:var(--pill) transparent}
+.table-scroll thead th{font-size:10px;font-weight:500;color:var(--grey);border-bottom:1px solid #e6e6e6;padding:8px 10px}
+.table-scroll th,.table-scroll td{padding:10px}
+.table-scroll tbody tr + tr > *{border-top:0}
+.who strong{font-size:12px;font-weight:500}
+.who small{font-size:12px;color:#222}
+.av{width:40px;height:40px;font-size:14px}
+
+/* Status pills */
+.pill{max-width:90px;padding:4px 10px;font-size:9px;font-weight:700;background:var(--lime);color:var(--dark)}
+.pill.late-onsite{background:var(--red);color:#fff}
+
+/* Green pencil button */
+.table-scroll .row-actions button,.table-scroll .row-actions a{
+  width:40px;height:30px;border:0;border-radius:999px;background:var(--lime);color:var(--dark);
+  display:inline-grid;place-items:center;cursor:pointer;padding:0
+}
+.table-scroll .row-actions svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Download button */
+.under{margin-top:14px;gap:20px}
+.under .btn{font-size:11px;padding:6px 10px;border-radius:5px}
+
+/* Recent Activity panel */
+.activity{border-width:1.5px;border-radius:18px;padding:16px 14px;max-height:560px}
+.activity h2{font-size:26px}
+.activity-sub{font-size:10px;color:#555}
+#activity li{font-size:9px}
+#activity li::before{background:var(--lime);box-shadow:0 0 0 2px #fff}
+#activity em{color:var(--red);font-size:8px}
+
+@media (max-width:1023px){
+  .filters{grid-template-columns:1fr 1fr}
+  .filters #search{grid-column:1/-1}
+}
+@media (max-width:639px){
+  .filters{grid-template-columns:1fr}
+}
