@@ -19,7 +19,6 @@ function redirectTo(string $path): void
 }
 
 /**
-<<<<<<<<< Temporary merge branch 1
  * Returns the current attendance status for one staff member.
  *
  * IN is determined by any open record (clock_out IS NULL), regardless of
@@ -64,9 +63,8 @@ function getAttendanceStatus(PDO $pdo, int $staffId): array
             : (string) $record['status_timestamp'],
     ];
 }
-=========
- * Checks whether the current request expects an API response.
- */
+
+
 function isApiRequest(): bool
 {
     $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
