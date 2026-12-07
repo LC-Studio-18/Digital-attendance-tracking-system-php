@@ -8,94 +8,6 @@ final class AttendanceModel
     {
     }
 
-<<<<<<<<< Temporary merge branch 1
-<<<<<<<<< Temporary merge branch 1
-    /** Opens a session. The unique index makes concurrent duplicates impossible. */
-    public function clockIn(int $userId): array
-    {
-        $this->assertUserId($userId);
-
-        try {
-            $stmt = $this->pdo->prepare(
-                'INSERT INTO attendance (user_id, clock_in_time) VALUES (:user_id, NOW())'
-            );
-            $stmt->execute(['user_id' => $userId]);
-        } catch (PDOException $e) {
-            if (($e->errorInfo[1] ?? null) === 1062 && str_contains($e->getMessage(), self::OPEN_SESSION_INDEX)) {
-                throw new AttendanceConflictException(
-                    'ALREADY_CLOCKED_IN',
-                    'You already have an active clock-in session.'
-                );
-            }
-            throw $e;
-        }
-
-        return $this->findById((int) $this->pdo->lastInsertId());
-    }
-
-    /** Closes the open session. The row lock serializes concurrent clock-outs. */
-    public function clockOut(int $userId): array
-    {
-        $this->assertUserId($userId);
-
-        $this->pdo->beginTransaction();
-        try {
-            $stmt = $this->pdo->prepare(
-                'SELECT id FROM attendance
-                 WHERE user_id = :user_id AND clock_out_time IS NULL
-                 FOR UPDATE'
-            );
-            $stmt->execute(['user_id' => $userId]);
-            $id = $stmt->fetchColumn();
-
-            if ($id === false) {
-                throw new AttendanceConflictException(
-                    'NOT_CLOCKED_IN',
-                    'There is no active clock-in session to clock out of.'
-                );
-            }
-
-            $update = $this->pdo->prepare(
-                'UPDATE attendance SET clock_out_time = NOW()
-                 WHERE id = :id AND clock_out_time IS NULL'
-            );
-            $update->execute(['id' => $id]);
-
-            if ($update->rowCount() !== 1) {
-                throw new AttendanceConflictException(
-                    'NOT_CLOCKED_IN',
-                    'There is no active clock-in session to clock out of.'
-                );
-            }
-
-            $this->pdo->commit();
-        } catch (Throwable $e) {
-            if ($this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
-            }
-            throw $e;
-        }
-
-        return $this->findById((int) $id);
-    }
-
-    private function findById(int $id): array
-    {
-        $stmt = $this->pdo->prepare(
-            'SELECT id, user_id, clock_in_time, clock_out_time FROM attendance WHERE id = :id'
-        );
-        $stmt->execute(['id' => $id]);
-
-        return $stmt->fetch();
-    }
-
-    private function assertUserId(int $userId): void
-    {
-        if ($userId <= 0) {
-            throw new InvalidArgumentException('Invalid user id.');
-        }
-=========
-=========
      /**
      * Records a new clock-in for an employee.
      *
@@ -192,7 +104,34 @@ public function getActiveSession(int $staffId): ?array
 }
    
 
->>>>>>>>> Temporary merge branch 2
+    /**
+     * Returns the record that was closed with this clock-out request token
+     * (including its staff_id), or null if the token has not been used.
+     */
+    public function findByClockOutToken(string $requestToken): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT record_id, staff_id, clock_in, clock_out, duration_seconds
+             FROM attendance
+             WHERE clock_out_request_token = :token
+             LIMIT 1'
+        );
+        $stmt->execute(['token' => $requestToken]);
+        $row = $stmt->fetch();
+
+        if (!$row) {
+            return null;
+        }
+
+        return [
+            'record_id'        => (int) $row['record_id'],
+            'staff_id'         => (int) $row['staff_id'],
+            'clock_in'         => $row['clock_in'],
+            'clock_out'        => $row['clock_out'],
+            'duration_seconds' => (int) $row['duration_seconds'],
+        ];
+    }
+
     /**
      * Closes the user's active clock-in session: sets clock_out, duration_seconds
      * and the request token that closed it.

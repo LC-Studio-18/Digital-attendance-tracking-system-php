@@ -6,8 +6,7 @@ require_once __DIR__ . '/../../includes/login-controller.php';
 require_once __DIR__ . '/../../includes/session.php';
 
 if($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  header('Location: /login.php');
-  exit;
+  redirectTo(frontendUrl('login.php'));
 }
 
 $pdo = getDatabaseConnection();
@@ -22,9 +21,8 @@ if ($result['success']) {
     'role' => $user['role'],
   ]);
 
-  header('Location: /index.php');
-  exit;
+  redirectTo(frontendUrl('index.php'));
 }
 
 setLoginError($result['error']);
-redirectTo('/login.php');
+redirectTo(frontendUrl('login.php'));

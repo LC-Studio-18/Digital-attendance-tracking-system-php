@@ -82,7 +82,7 @@ function destroySessionAndLogout(): void
     }
 
     session_destroy();
-    redirectTo('/login.php');
+    redirectTo(frontendUrl('login.php'));
 }
 
 /** Store a one-time login error for the next page request. */

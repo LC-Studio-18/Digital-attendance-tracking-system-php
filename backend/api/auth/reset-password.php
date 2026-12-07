@@ -16,8 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $failureMessage = 'The reset link is invalid or expired, or the password could not be reset. Request a new link.';
 $redirectToLogin = static function (string $message): void {
     $_SESSION['password_reset_message'] = $message;
-    header('Location: /login.php');
-    exit;
+    redirectTo(frontendUrl('login.php'));
 };
 
 $token = $_POST['token'] ?? '';

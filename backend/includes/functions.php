@@ -20,6 +20,27 @@ function redirectTo(string $path): void
     exit;
 }
 
+/** Build a frontend URL that works at the web root and in a project subfolder. */
+function frontendUrl(string $path): string
+{
+    $scriptPath = parse_url((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PHP_URL_PATH);
+    $relativePath = ltrim($path, '/');
+
+    if (is_string($scriptPath)) {
+        foreach (['/frontend/' => '/frontend', '/backend/' => '/frontend'] as $segment => $frontendSuffix) {
+            $position = strpos($scriptPath, $segment);
+            if ($position !== false) {
+                return substr($scriptPath, 0, $position) . $frontendSuffix . '/' . $relativePath;
+            }
+        }
+    }
+
+    $baseUrl = getenv('BASE_URL');
+    $basePath = is_string($baseUrl) && $baseUrl !== '' ? $baseUrl : '/';
+
+    return rtrim($basePath, '/') . '/' . $relativePath;
+}
+
 /**
  * Checks whether the current request expects an API response.
  */
@@ -56,7 +77,7 @@ function denyUnauthenticatedRequest(): void
     }
 
     // Browser users are redirected to the production login page.
-    redirectTo('/login.php');
+    redirectTo(frontendUrl('login.php'));
 }
 
 /**

@@ -224,7 +224,7 @@ if ($isLogoutApi) {
 
     // A direct link lands on the login page; AJAX gets JSON.
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
-        redirectTo('/login.php');
+        redirectTo(frontendUrl('login.php'));
     }
 
     header('Content-Type: application/json; charset=utf-8');
@@ -263,7 +263,7 @@ if (!$localPreview) {
         && $expiresAt >= time();
 
     if (!$hasSession) {
-        redirectTo('/login.php');
+        redirectTo(frontendUrl('login.php'));
     }
 }
 
@@ -275,7 +275,7 @@ $pageConfig = [
     'staffName'        => $staffName,
     'endpoint'         => 'dashboard.php?api=dashboard' . ($localPreview ? '&preview=1' : ''),
     'logoutEndpoint'   => 'dashboard.php?api=logout',
-    'loginUrl'         => '/login.php',
+    'loginUrl'         => frontendUrl('login.php'),
     'timeoutMs'        => 10000,
     'refreshIntervalMs'=> 30000,
     'refreshEvents'    => [
