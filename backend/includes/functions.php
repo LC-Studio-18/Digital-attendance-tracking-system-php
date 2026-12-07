@@ -1,34 +1,99 @@
 <?php
 declare(strict_types=1);
 
-// Session expiry for requireLogin() (S2-22 / BUG-S2-22-03).
-//  - false (start here): a session with NO expires_at is allowed; an expired one is rejected.
-//  - true: a session with no expires_at is rejected too.
-// Switch to true once every login path sets $_SESSION['expires_at'].
 if (!defined('AUTH_REQUIRE_EXPIRY')) {
     define('AUTH_REQUIRE_EXPIRY', false);
 }
 
-/**
- * Redirects the user to the specified location.
- */
+/** Returns the URL path where this app is mounted. */
+function applicationBasePath(): string
+{
+    $scriptName = parse_url((string) ($_SERVER['SCRIPT_NAME'] ?? ''), PHP_URL_PATH);
+    if (!is_string($scriptName)) {
+        return '';
+    }
+
+    foreach (['/frontend/', '/backend/'] as $applicationDirectory) {
+        $position = strpos($scriptName, $applicationDirectory);
+        if ($position !== false) {
+            return rtrim(substr($scriptName, 0, $position), '/');
+        }
+    }
+
+    if (defined('BASE_URL')) {
+        $configuredBasePath = parse_url((string) BASE_URL, PHP_URL_PATH);
+        if (is_string($configuredBasePath)) {
+            return rtrim($configuredBasePath, '/');
+        }
+    }
+
+    return '';
+}
+
+/** Redirects the user to the specified location. */
 function redirectTo(string $path): void
 {
+    if (str_starts_with($path, '/') && !str_starts_with($path, '//')) {
+        $basePath = applicationBasePath();
+        if (
+            $basePath !== '' &&
+            $path !== $basePath &&
+            !str_starts_with($path, $basePath . '/')
+        ) {
+            $path = $basePath . $path;
+        }
+    }
+
     header('Location: ' . $path);
     exit;
 }
 
 /**
- * Returns the current attendance status for one staff member.
- *
- * IN is determined by any open record (clock_out IS NULL), regardless of
- * when that record was opened. If no open record exists, the latest
- * clock-out is returned; with no records at all, the timestamp is null.
- *
- * The timestamp is the raw MySQL DATETIME value in SAST. Formatting it for
- * the API response belongs to the endpoint, not to this query.
- *
- * @return array{status: 'IN'|'OUT', timestamp: ?string}
+ * Validates a password's minimum character and maximum byte length.
+ */
+function validatePassword(string $password): bool
+{
+    $passwordLength = function_exists('mb_strlen')
+        ? mb_strlen($password, 'UTF-8')
+        : strlen($password);
+
+    return $passwordLength >= 8
+        && strlen($password) <= 1024
+        && preg_match('/[A-Z]/', $password) === 1
+        && preg_match('/[a-z]/', $password) === 1
+        && preg_match('/[0-9]/', $password) === 1;
+}
+
+function generateTemporaryPassword(): string
+{
+    $characterGroups = [
+        'ABCDEFGHJKLMNPQRSTUVWXYZ',
+        'abcdefghijkmnopqrstuvwxyz',
+        '23456789',
+        '!@#$%&*?',
+    ];
+    $allCharacters = implode('', $characterGroups);
+    $passwordCharacters = [];
+
+    foreach ($characterGroups as $characters) {
+        $passwordCharacters[] = $characters[random_int(0, strlen($characters) - 1)];
+    }
+
+    while (count($passwordCharacters) < 16) {
+        $passwordCharacters[] = $allCharacters[random_int(0, strlen($allCharacters) - 1)];
+    }
+
+    for ($index = count($passwordCharacters) - 1; $index > 0; $index--) {
+        $swapIndex = random_int(0, $index);
+        [$passwordCharacters[$index], $passwordCharacters[$swapIndex]] =
+            [$passwordCharacters[$swapIndex], $passwordCharacters[$index]];
+    }
+
+    return implode('', $passwordCharacters);
+}
+
+/**
+ * Checks whether the current request expects an API response.
  */
 function getAttendanceStatus(PDO $pdo, int $staffId): array
 {
@@ -94,13 +159,36 @@ function denyUnauthenticatedRequest(): void
         exit;
     }
 
-    redirectTo('/login.php');
+    // Browser users are redirected to the production login page.
+    redirectTo('/frontend/login.php');
+}
+
+/** Sends the appropriate response when an authenticated user lacks access. */
+function denyForbiddenRequest(): void
+{
+    if (isApiRequest()) {
+        http_response_code(403);
+        header('Content-Type: application/json; charset=utf-8');
+
+        echo json_encode([
+            'error' => 'Forbidden',
+            'message' => 'Access denied. You do not have permission to access this page.'
+        ]);
+
+        exit;
+    }
+
+    http_response_code(403);
+    exit('Access denied. You do not have permission to access this page.');
 }
 
 /**
  * Checks whether a user is logged in.
  */
-function requireLogin(?callable $onDenied = null): void
+function requireLogin(
+    ?callable $onDenied = null,
+    bool $throwOnDatabaseFailure = false
+): void
 {
     require_once __DIR__ . '/session.php';
     require_once __DIR__ . '/../config/database.php';
@@ -129,20 +217,34 @@ function requireLogin(?callable $onDenied = null): void
 
     // Check that the session has not expired.
     if ($expiresAt === null) {
-        $expired = AUTH_REQUIRE_EXPIRY;
+        $expired = defined('AUTH_REQUIRE_EXPIRY')
+            ? (bool) constant('AUTH_REQUIRE_EXPIRY')
+            : false;
     } else {
         $expired = !is_int($expiresAt) || $expiresAt < time();
     }
+
+    $deny = static function (string $reason) use ($onDenied): void {
+        if ($onDenied !== null) {
+            $onDenied($reason);
+        }
+
+        if ($reason === 'forbidden') {
+            denyForbiddenRequest();
+        }
+
+        denyUnauthenticatedRequest();
+    };
 
     if ($missingDetails || $expired) {
         // Clear invalid authentication details.
         unset($_SESSION['staff_id'], $_SESSION['role'], $_SESSION['expires_at']);
 
-        // Return the appropriate response for unauthenticated users.
-        denyUnauthenticatedRequest();
+        $deny('unauthenticated');
     }
 
-    $pdo = getDatabaseConnection();
+    // Retrieve the latest role and account status from the database.
+   $pdo = getDatabaseConnection($throwOnDatabaseFailure);
 
     $sql = 'SELECT role, is_active FROM staff
             WHERE staff_id = :staff_id
@@ -172,9 +274,10 @@ function requireLogin(?callable $onDenied = null): void
 /**
  * Checks whether the logged-in user is an administrator.
  */
-function requireAdmin(): void
+function requireAdmin(bool $throwOnDatabaseFailure = false): void
 {
-    requireLogin();
+    // First make sure the user is logged in.
+    requireLogin(null, $throwOnDatabaseFailure);
 
     if ($_SESSION['role'] !== 'admin') {
         if (isApiRequest()) {
@@ -193,4 +296,49 @@ function requireAdmin(): void
 
         exit('Access denied. You do not have permission to access this page.');
     }
+}
+
+// Applies the shared login and administrator checks to API requests.
+function requireAdminApi(bool $throwOnDatabaseFailure = false): void
+{
+    requireAdmin($throwOnDatabaseFailure);
+}
+
+// Generate or retrieve the CSRF token for the current session.
+function generateCsrfToken(): string
+{
+    require_once __DIR__ . '/session.php';
+
+    startSession();
+
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf_token'];
+}
+
+// Validate the CSRF token submitted with a request.
+function validateCsrfToken(): bool
+{
+    require_once __DIR__ . '/session.php';
+
+    startSession();
+
+    $sessionToken = $_SESSION['csrf_token'] ?? null;
+
+    $submittedToken = $_SERVER['HTTP_X_CSRF_TOKEN']
+        ?? $_POST['csrf_token']
+        ?? null;
+
+    if (
+        !is_string($sessionToken) ||
+        !is_string($submittedToken) ||
+        $sessionToken === '' ||
+        $submittedToken === ''
+    ) {
+        return false;
+    }
+
+    return hash_equals($sessionToken, $submittedToken);
 }

@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $genericMessage = 'If an active account matches that email address, reset instructions will be sent.';
 $redirectWithGenericMessage = static function () use ($genericMessage): void {
     $_SESSION['password_reset_request_message'] = $genericMessage;
-    header('Location: /pages/auth/forgot-password.php');
+    header('Location: /frontend/pages/auth/forgot-password.php');
     exit;
 };
 
@@ -26,7 +26,7 @@ if (!is_string($email) || !filter_var(trim($email), FILTER_VALIDATE_EMAIL)) {
 }
 $email = trim($email);
 
-$credentialsPath = dirname(__DIR__) . '/config/credentials.php';
+$credentialsPath = __DIR__ . '/config/credentials.php';
 $autoloadPath = dirname(__DIR__) . '/vendor/autoload.php';
 if (!is_file($credentialsPath) || !is_file($autoloadPath)) {
     error_log('Password reset email is not configured.');
@@ -77,7 +77,7 @@ try {
 
     $token = bin2hex(random_bytes(32));
     $tokenHash = hash('sha256', $token);
-    $resetUrl = $baseUrl . '/pages/auth/reset-password.php#token=' . rawurlencode($token);
+    $resetUrl = $baseUrl . '/frontend/pages/auth/reset-password.php#token=' . rawurlencode($token);
 
     $pdo->beginTransaction();
     $tokenInsert = $pdo->prepare(

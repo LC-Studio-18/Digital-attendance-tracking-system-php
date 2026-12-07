@@ -1,35 +1,22 @@
 <?php
 
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../includes/Staff.php';
-require_once __DIR__ . '/../../includes/login-controller.php';
-require_once __DIR__ . '/../../includes/session.php';
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../../includes/Staff.php';
-require_once __DIR__ . '/../../includes/login-controller.php';
-require_once __DIR__ . '/../../includes/session.php';
+declare(strict_types=1);
 
-$scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-$projectPath = '';
-if (preg_match('~^(.*)/(?:backend/api/auth/login|frontend/login-submit)\.php$~', $scriptName, $matches) === 1) {
-  $projectPath = $matches[1];
-}
-$loginUrl = $projectPath . '/frontend/login.php';
-$indexUrl = $projectPath . '/frontend/index.php';
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../includes/Staff.php';
+require_once __DIR__ . '/../../includes/login-controller.php';
+require_once __DIR__ . '/../../includes/session.php';
+require_once __DIR__ . '/../../includes/functions.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-  redirectTo($loginUrl);
+    redirectTo('/frontend/login.php');
 }
 
 try {
     $pdo = getDatabaseConnection();
-
     $staffModel = new Staff($pdo);
     $login = new LoginController($staffModel);
-
     $result = $login->handleLogin($_POST);
-
-    $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME'], 4), '/\\');
 
     if ($result['success']) {
         $user = $result['user'];
@@ -43,22 +30,20 @@ try {
             $user['first_name'] . ' ' . $user['last_name']
         );
 
-        header('Location:  /dashboard-admin.php');
-        exit;
+        redirectTo('/frontend/index.php');
     }
 
-    $_SESSION['login_error'] = $result['error'];
-    $_SESSION['old_email'] = trim($_POST['email'] ?? '');
-
-    header('Location: /login.php');
-exit;
-
+    setLoginError($result['error']);
+    $_SESSION['old_email'] = is_string($_POST['email'] ?? null)
+        ? trim($_POST['email'])
+        : '';
+    redirectTo('/frontend/login.php');
 } catch (Throwable $e) {
     error_log($e->getMessage());
 
-    $_SESSION['login_error'] = 'Unable to sign in. Please try again.';
-
-    $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME'], 4), '/\\');
-    header('Location:  /dashboard-admin.php');
-        exit;
+    setLoginError('Unable to sign in. Please try again.');
+    $_SESSION['old_email'] = is_string($_POST['email'] ?? null)
+        ? trim($_POST['email'])
+        : '';
+    redirectTo('/frontend/login.php');
 }

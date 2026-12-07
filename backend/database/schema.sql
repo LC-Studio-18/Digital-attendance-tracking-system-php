@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS staff (
   first_name      VARCHAR(50)  NOT NULL,
   last_name       VARCHAR(50)  NOT NULL,
   email           VARCHAR(100) NOT NULL,
+  department      VARCHAR(100) NULL,
   password_hash   VARCHAR(255) NOT NULL,
   role            ENUM('staff','manager','admin') NOT NULL DEFAULT 'staff',
   is_active       TINYINT(1)   NOT NULL DEFAULT 1,

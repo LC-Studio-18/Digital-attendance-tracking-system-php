@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$email = trim((string)($_GET['email'] ?? ''));
+$token = trim((string)($_GET['token'] ?? ''));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -9,6 +9,7 @@ $email = trim((string)($_GET['email'] ?? ''));
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Create New Password — LC Attends</title>
+  <link rel="stylesheet" href="../../assets/css/layout.css">
   <link rel="stylesheet" href="../../assets/css/layout.css">
   <style>
     *, *::before, *::after {
@@ -246,28 +247,17 @@ $email = trim((string)($_GET['email'] ?? ''));
 
   <main class="recovery-main">
     <img src="../../assets/images/LCLogo.svg" alt="Life Choices" class="recovery-logo">
+    <img src="../../assets/images/LCLogo.svg" alt="Life Choices" class="recovery-logo">
     <p class="recovery-kicker">ACCOUNT RECOVERY</p>
 
     <section class="recovery-card">
       <h1 class="recovery-card__title">Create New Password</h1>
       <p class="recovery-card__subtitle">
-        Enter your registered email address and choose a strong new password.
+        Enter the new password for your account.
       </p>
 
-      <form id="resetPasswordForm" action="./reset-password-submit.php" method="POST" novalidate>
-        <div class="form-group">
-          <label for="reset_email" class="recovery-label">Email address</label>
-          <input
-            type="email"
-            id="reset_email"
-            name="email"
-            class="recovery-input"
-            placeholder="name@example.com"
-            value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>"
-            required
-            autocomplete="email"
-          >
-        </div>
+      <form id="resetPasswordForm" action="../../../backend/api/auth/reset-password.php" method="POST" novalidate>
+        <input type="hidden" name="token" id="resetToken" value="<?= htmlspecialchars($token, ENT_QUOTES, 'UTF-8') ?>">
 
         <div class="form-group">
           <label for="new_password" class="recovery-label">New password</label>
@@ -304,6 +294,7 @@ $email = trim((string)($_GET['email'] ?? ''));
       </form>
 
       <a href="../../login.php" class="recovery-back">&larr; Back to Login</a>
+      <a href="../../login.php" class="recovery-back">&larr; Back to Login</a>
     </section>
   </main>
 
@@ -315,13 +306,16 @@ $email = trim((string)($_GET['email'] ?? ''));
   <script>
     (function () {
       const form = document.getElementById('resetPasswordForm');
-      const emailInput = document.getElementById('reset_email');
       const passInput = document.getElementById('new_password');
       const confirmInput = document.getElementById('confirm_password');
       const errorBox = document.getElementById('resetError');
+      const tokenInput = document.getElementById('resetToken');
+
+      const tokenFromLink = new URLSearchParams(window.location.hash.slice(1)).get('token');
+      if (tokenFromLink) tokenInput.value = tokenFromLink;
 
       function showError(message, field) {
-        [emailInput, passInput, confirmInput].forEach(el => el.classList.remove('is-invalid'));
+        [passInput, confirmInput].forEach(el => el.classList.remove('is-invalid'));
         if (field) field.classList.add('is-invalid');
         errorBox.textContent = '\u26A0 ' + message;
         errorBox.classList.add('is-visible');
@@ -329,25 +323,23 @@ $email = trim((string)($_GET['email'] ?? ''));
       }
 
       form.addEventListener('submit', function (event) {
-        event.preventDefault();
-
-        const email = emailInput.value.trim();
         const password = passInput.value;
         const confirm = confirmInput.value;
-        const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         const strongEnough = password.length >= 8 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /\d/.test(password);
 
-        if (!emailValid) {
-          showError('Please enter a valid email address.', emailInput);
+        if (!/^[a-f0-9]{64}$/.test(tokenInput.value)) {
+          showError('Open the password reset link from your email and try again.');
           return;
         }
 
         if (!strongEnough) {
+          event.preventDefault();
           showError('Password must be at least 8 characters with uppercase, lowercase, and a number.', passInput);
           return;
         }
 
         if (password !== confirm) {
+          event.preventDefault();
           showError('New password and confirmation password do not match.', confirmInput);
           return;
         }

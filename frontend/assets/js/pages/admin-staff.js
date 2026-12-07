@@ -1,236 +1,618 @@
+/**
+ * Admin Staff Directory (S2-19a)
+ * Integrated with add-employee-modal.php, S2-19c (#staff-directory-table-body),
+ * and S2-19b endpoints (csrf-token.php, create-staff.php, deactivate-staff.php).
+ */
+
+const USE_MOCK_API = false;
+
 document.addEventListener('DOMContentLoaded', () => {
-  // Set to false once S2-19b backend endpoints are live
-  const USE_MOCK_API = true;
+  const openModalButtons = document.querySelectorAll(
+    '#add-employee-btn, [data-add-employee-open]'
+  );
+  const modal = document.querySelector('#add-employee-modal');
+  const form = document.querySelector('#add-employee-form');
+  const formMessage = document.querySelector('#add-employee-form-message');
+  const submitBtn = document.querySelector('#add-employee-submit');
+  const submitSpinner = document.querySelector('#add-employee-spinner');
+  const closeModalTriggers = modal ? modal.querySelectorAll('[data-modal-close]') : [];
+  const staffTableBody =
+    document.querySelector('#staff-directory-table-body') ||
+    document.querySelector('#staffTableBody') ||
+    document.querySelector('table tbody');
 
-  const openModalBtn = document.getElementById('openAddEmployeeModal');
-  const modal = document.getElementById('addEmployeeModal');
-  const closeModalBtns = document.querySelectorAll('[data-close-modal]');
-  const addEmployeeForm = document.getElementById('addEmployeeForm');
-  const submitBtn = document.getElementById('submitEmployeeBtn');
-  const staffTableBody = document.getElementById('staffTableBody');
+  if (!modal || !form) {
+    return;
+  }
 
-  if (!modal || !addEmployeeForm) return;
+  let lastFocusedElement = null;
+  let isSubmitting = false;
+  let cachedCsrfToken = '';
 
-  // 1. Open and close the "Add Employee" modal
+  const FIELD_CONFIG = {
+    first_name: { inputId: 'first-name', errorId: 'first-name-error' },
+    last_name: { inputId: 'last-name', errorId: 'last-name-error' },
+    email: { inputId: 'email', errorId: 'email-error' },
+    department: { inputId: 'department', errorId: 'department-error' }
+  };
+
+  // --- Subdirectory-safe base path & S2-19b endpoint resolution ---
+  function getAppBasePath() {
+    const path = window.location.pathname || '/';
+    const frontendIdx = path.indexOf('/frontend/');
+    if (frontendIdx !== -1) {
+      return path.slice(0, frontendIdx);
+    }
+    const parts = path.split('/').filter(Boolean);
+    return parts.length > 1 ? `/${parts[0]}` : '';
+  }
+
+  function resolveApiUrl(relativePath) {
+    const cleanRel = relativePath.replace(/^\/+/, '');
+    const base = getAppBasePath();
+    return `${base}/${cleanRel}`.replace(/\/{2,}/g, '/');
+  }
+
+  async function fetchCsrfToken(forceRefresh = false) {
+    if (!forceRefresh && cachedCsrfToken) {
+      return cachedCsrfToken;
+    }
+
+    const attrToken =
+      form.dataset.csrfToken ||
+      form.querySelector('input[name="csrf_token"]')?.value ||
+      document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+      '';
+
+    if (!forceRefresh && attrToken) {
+      cachedCsrfToken = attrToken;
+      return cachedCsrfToken;
+    }
+
+    if (USE_MOCK_API) {
+      cachedCsrfToken = 'mock-csrf-token';
+      return cachedCsrfToken;
+    }
+
+    const res = await fetch(resolveApiUrl('backend/api/auth/csrf-token.php'), {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' }
+    });
+
+    if (!res.ok) {
+      return attrToken;
+    }
+
+    const json = await res.json().catch(() => ({}));
+    const token =
+      json.csrf_token ||
+      json.data?.csrf_token ||
+      json.token ||
+      attrToken ||
+      '';
+
+    if (token) {
+      cachedCsrfToken = token;
+    }
+    return cachedCsrfToken;
+  }
+
+  // --- 1. Modal Open / Close ---
   function openModal() {
+    lastFocusedElement = document.activeElement;
+    clearValidationErrors();
+
+    modal.hidden = false;
     modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-    const firstInput = addEmployeeForm.querySelector('input');
+    document.body.classList.add('modal-open');
+
+    const firstInput = form.querySelector('input:not([type="hidden"]), select');
     if (firstInput) firstInput.focus();
   }
 
   function closeModal() {
     modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-    addEmployeeForm.reset();
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    form.reset();
     clearValidationErrors();
-  }
 
-  if (openModalBtn) {
-    openModalBtn.addEventListener('click', openModal);
-  }
-
-  closeModalBtns.forEach((btn) => {
-    btn.addEventListener('click', closeModal);
-  });
-
-  modal.addEventListener('click', (event) => {
-    if (event.target === modal) closeModal();
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && modal.classList.contains('is-open')) {
-      closeModal();
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+      lastFocusedElement.focus();
     }
+  }
+
+  openModalButtons.forEach((openModalBtn) => {
+    openModalBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openModal();
+    });
   });
 
-  // 2. Form validation (prevent submission if required fields are empty or email lacks @)
-  function clearValidationErrors() {
-    addEmployeeForm.querySelectorAll('.field-error').forEach((el) => el.remove());
-    addEmployeeForm.querySelectorAll('.is-invalid').forEach((el) => {
-      el.classList.remove('is-invalid');
-      el.removeAttribute('aria-invalid');
+  closeModalTriggers.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeModal();
     });
+  });
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  // --- 2. Validation Helpers (TC-04) ---
+  function setFieldError(fieldName, message) {
+    const cfg = FIELD_CONFIG[fieldName];
+    if (!cfg) return;
+
+    const input = document.getElementById(cfg.inputId);
+    const errorEl = document.getElementById(cfg.errorId);
+
+    if (input) {
+      input.classList.add('is-invalid');
+      input.setAttribute('aria-invalid', 'true');
+    }
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    }
   }
 
-  function setFieldError(input, message) {
-    input.classList.add('is-invalid');
-    input.setAttribute('aria-invalid', 'true');
-    const errorEl = document.createElement('span');
-    errorEl.className = 'field-error';
-    errorEl.style.color = '#d93025';
-    errorEl.style.fontSize = '12px';
-    errorEl.style.display = 'block';
-    errorEl.style.marginTop = '4px';
-    errorEl.textContent = message;
-    input.insertAdjacentElement('afterend', errorEl);
+  function setFormMessage(message) {
+    if (!formMessage) return;
+    formMessage.textContent = message;
+    formMessage.hidden = false;
   }
 
-  function validateForm() {
+  function clearValidationErrors() {
+    Object.values(FIELD_CONFIG).forEach(({ inputId, errorId }) => {
+      const input = document.getElementById(inputId);
+      const errorEl = document.getElementById(errorId);
+
+      if (input) {
+        input.classList.remove('is-invalid');
+        input.removeAttribute('aria-invalid');
+      }
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+    });
+
+    if (formMessage) {
+      formMessage.textContent = '';
+      formMessage.hidden = true;
+    }
+  }
+
+  function validateEmployeeForm() {
     clearValidationErrors();
     let isValid = true;
 
-    const firstNameInput = addEmployeeForm.querySelector('[name="first_name"]');
-    const lastNameInput = addEmployeeForm.querySelector('[name="last_name"]');
-    const emailInput = addEmployeeForm.querySelector('[name="email"]');
-    const deptInput = addEmployeeForm.querySelector('[name="department"]');
+    const firstName = (document.getElementById('first-name')?.value || '').trim();
+    const lastName = (document.getElementById('last-name')?.value || '').trim();
+    const email = (document.getElementById('email')?.value || '').trim();
+    const department = (document.getElementById('department')?.value || '').trim();
 
-    if (firstNameInput && !firstNameInput.value.trim()) {
-      setFieldError(firstNameInput, 'First name is required.');
+    if (!firstName) {
+      setFieldError('first_name', 'First name is required.');
       isValid = false;
     }
 
-    if (lastNameInput && !lastNameInput.value.trim()) {
-      setFieldError(lastNameInput, 'Last name is required.');
+    if (!lastName) {
+      setFieldError('last_name', 'Last name is required.');
       isValid = false;
     }
 
-    if (emailInput) {
-      const emailVal = emailInput.value.trim();
-      if (!emailVal || !emailVal.includes('@') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-        setFieldError(emailInput, 'Please enter a valid email address containing @.');
-        isValid = false;
+    if (!email) {
+      setFieldError('email', 'Email address is required.');
+      isValid = false;
+    } else if (!email.includes('@') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFieldError('email', 'Please enter a valid email address containing @.');
+      isValid = false;
+    }
+
+    if (!department) {
+      setFieldError('department', 'Please select a department.');
+      isValid = false;
+    }
+
+    return {
+      isValid,
+      payload: {
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        department
       }
-    }
-
-    if (deptInput && !deptInput.value.trim()) {
-      setFieldError(deptInput, 'Department is required.');
-      isValid = false;
-    }
-
-    const firstInvalid = addEmployeeForm.querySelector('.is-invalid');
-    if (firstInvalid) firstInvalid.focus();
-
-    return isValid;
+    };
   }
 
-  // 4. Toast message helper (200 success or error)
-  function showToast(message, type = 'success') {
-    let container = document.getElementById('toastContainer');
-    if (!container) {
-      container = document.createElement('div');
-      container.id = 'toastContainer';
-      Object.assign(container.style, {
-        position: 'fixed',
-        bottom: '24px',
-        right: '24px',
-        zIndex: '9999',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-      });
-      document.body.appendChild(container);
+  // --- 3. Submit Button & #add-employee-spinner Loading State (TC-05) ---
+  function setSubmitLoading(loading) {
+    isSubmitting = loading;
+    if (submitBtn) {
+      submitBtn.disabled = loading;
+      if (loading) {
+        submitBtn.setAttribute('aria-busy', 'true');
+      } else {
+        submitBtn.removeAttribute('aria-busy');
+      }
     }
+    if (submitSpinner) {
+      submitSpinner.hidden = !loading;
+    }
+  }
 
+  // --- 4. Toast & One-Time Temporary Password UI (TC-06 / TC-07) ---
+  function showToast(message, isError = false) {
     const toast = document.createElement('div');
     toast.setAttribute('role', 'status');
+    toast.style.cssText = [
+      'position: fixed',
+      'bottom: 24px',
+      'right: 24px',
+      'z-index: 9998',
+      'max-width: 400px',
+      'background: #0E181F',
+      'color: #FFFFFF',
+      `border-left: 4px solid ${isError ? '#D93025' : '#B2ED1D'}`,
+      'border-radius: 8px',
+      'padding: 12px 16px',
+      'box-shadow: 0 10px 24px rgba(0,0,0,0.25)',
+      'font-size: 14px',
+      'font-weight: 600'
+    ].join(';');
     toast.textContent = message;
-    Object.assign(toast.style, {
-      padding: '12px 18px',
-      borderRadius: '8px',
-      fontSize: '14px',
-      fontWeight: '600',
-      color: type === 'success' ? '#0e181f' : '#ffffff',
-      backgroundColor: type === 'success' ? '#b2ed1d' : '#d93025',
-      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 4500);
+  }
+
+  function showOneTimePasswordToast(fullName, temporaryPassword) {
+    const existing = document.getElementById('tempPasswordNotice');
+    if (existing) existing.remove();
+
+    const notice = document.createElement('div');
+    notice.id = 'tempPasswordNotice';
+    notice.setAttribute('role', 'status');
+    notice.setAttribute('aria-live', 'polite');
+    notice.style.cssText = [
+      'position: fixed',
+      'bottom: 24px',
+      'right: 24px',
+      'z-index: 9999',
+      'width: 430px',
+      'max-width: calc(100vw - 48px)',
+      'box-sizing: border-box',
+      'background: #0E181F',
+      'color: #FFFFFF',
+      'border-left: 4px solid #B2ED1D',
+      'border-radius: 8px',
+      'padding: 16px 18px',
+      'box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3)',
+      'font-size: 14px',
+      'line-height: 1.45'
+    ].join(';');
+
+    const title = document.createElement('div');
+    title.style.cssText =
+      'font-weight:700;color:#B2ED1D;margin-bottom:4px;overflow-wrap:anywhere;';
+    title.textContent = `Employee added: ${fullName}`;
+
+    const hint = document.createElement('div');
+    hint.textContent = 'Temporary password (shown once — copy now):';
+
+    const row = document.createElement('div');
+    row.style.cssText =
+      'margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,0.08);padding:8px 10px;border-radius:6px;min-width:0;';
+
+    const pwText = document.createElement('code');
+    pwText.style.cssText =
+      'font-size:15px;font-weight:700;color:#FFFFFF;letter-spacing:0.04em;overflow-wrap:anywhere;word-break:break-all;min-width:0;flex:1 1 160px;';
+    pwText.textContent = temporaryPassword;
+
+    const btnGroup = document.createElement('div');
+    btnGroup.style.cssText = 'display:flex;flex:0 0 auto;gap:6px;';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.textContent = 'Copy';
+    copyBtn.style.cssText =
+      'background:#B2ED1D;color:#0E181F;border:none;border-radius:4px;padding:4px 10px;font-weight:700;font-size:12px;cursor:pointer;';
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(temporaryPassword);
+        copyBtn.textContent = 'Copied';
+      } catch {
+        copyBtn.textContent = 'Copy failed';
+      }
     });
 
-    container.appendChild(toast);
-    setTimeout(() => toast.remove(), 4000);
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = 'Dismiss';
+    closeBtn.style.cssText =
+      'background:transparent;color:#FFFFFF;border:1px solid rgba(255,255,255,0.3);border-radius:4px;padding:4px 8px;font-size:12px;cursor:pointer;';
+    closeBtn.addEventListener('click', () => {
+      pwText.textContent = '';
+      notice.remove();
+    });
+
+    btnGroup.append(copyBtn, closeBtn);
+    row.append(pwText, btnGroup);
+    notice.append(title, hint, row);
+    document.body.appendChild(notice);
   }
 
-  // 3. Loading spinner + fetch() POST to /api/create_staff.php
-  function setButtonLoading(button, isLoading) {
-    if (!button) return;
-    if (isLoading) {
-      button.dataset.originalHtml = button.innerHTML;
-      button.disabled = true;
-      button.innerHTML =
-        '<span class="btn-spinner" aria-hidden="true" style="display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:8px;"></span>Saving...';
-    } else {
-      button.disabled = false;
-      if (button.dataset.originalHtml) {
-        button.innerHTML = button.dataset.originalHtml;
+  // --- 5. Directory Refresh & Row Action Controls ---
+  function ensureDeactivateButtons() {
+    if (!staffTableBody) return;
+
+    staffTableBody.querySelectorAll('tr').forEach((row) => {
+      const staffId =
+        row.dataset.staffId ||
+        row.querySelector('.staff-directory__actions-cell')?.dataset.staffId ||
+        '';
+      const actionsCell = row.querySelector('.staff-directory__actions-cell');
+      if (!staffId || !actionsCell) return;
+
+      const existingBtn = actionsCell.querySelector('[data-deactivate-id]');
+      if (existingBtn) return;
+
+      const statusText =
+        row.dataset.status ||
+        row.querySelector('.staff-directory__status')?.textContent.trim().toLowerCase() ||
+        '';
+      const isInactive =
+        statusText === 'inactive' || row.classList.contains('is-inactive');
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-deactivate-id', staffId);
+      btn.className = 'staff-directory__deactivate-btn';
+      btn.textContent = isInactive ? 'Inactive' : 'Deactivate';
+      if (isInactive) {
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
       }
+      actionsCell.appendChild(btn);
+    });
+  }
+
+  async function refreshStaffDirectory() {
+    if (!staffTableBody) return;
+
+    if (
+      typeof window.refreshStaffDirectory === 'function' &&
+      window.refreshStaffDirectory !== refreshStaffDirectory
+    ) {
+      await window.refreshStaffDirectory();
+      ensureDeactivateButtons();
+      return;
     }
-  }
 
-  if (!document.getElementById('spinnerKeyframes')) {
-    const style = document.createElement('style');
-    style.id = 'spinnerKeyframes';
-    style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
-    document.head.appendChild(style);
-  }
+    if (typeof window.loadStaff === 'function') {
+      await window.loadStaff();
+      ensureDeactivateButtons();
+      return;
+    }
 
-  async function postStaffRequest(url, payload) {
     if (USE_MOCK_API) {
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      return { status: 200, ok: true, data: { success: true, message: 'Mock response OK' } };
+      ensureDeactivateButtons();
+      return;
     }
 
-    const response = await fetch(url, {
+    try {
+      const res = await fetch(window.location.href, {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      if (!res.ok) return;
+
+      const html = await res.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const freshTbody = doc.querySelector('#staff-directory-table-body');
+      if (freshTbody && freshTbody.innerHTML.trim()) {
+        staffTableBody.innerHTML = freshTbody.innerHTML;
+        ensureDeactivateButtons();
+      }
+    } catch {
+      // Keep current table rows if background refresh encounters a transient error
+    }
+  }
+
+  // --- 6. Create Employee Request (TC-05 / TC-06 / TC-07) ---
+  async function sendCreateEmployeeRequest(payload) {
+    if (USE_MOCK_API) {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return {
+        ok: true,
+        status: 200,
+        data: {
+          success: true,
+          employee: { id: Date.now(), ...payload, status: 'Active' },
+          temporary_password: `LC@${rand}Tmp!`
+        }
+      };
+    }
+
+    const csrfToken = await fetchCsrfToken();
+    const response = await fetch(resolveApiUrl('frontend/api/create_staff.php'), {
       method: 'POST',
+      credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {})
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        ...(csrfToken ? { csrf_token: csrfToken } : {})
+      })
     });
 
     const data = await response.json().catch(() => ({}));
-    return { status: response.status, ok: response.ok, data };
+    return { ok: response.ok, status: response.status, data };
   }
 
-  addEmployeeForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (isSubmitting) return;
 
-    if (!validateForm()) return;
+    const { isValid, payload } = validateEmployeeForm();
+    if (!isValid) return;
 
-    const formData = new FormData(addEmployeeForm);
-    const payload = {
-      first_name: (formData.get('first_name') || '').toString().trim(),
-      last_name: (formData.get('last_name') || '').toString().trim(),
-      email: (formData.get('email') || '').toString().trim(),
-      department: (formData.get('department') || '').toString().trim(),
-    };
-
-    setButtonLoading(submitBtn, true);
+    setSubmitLoading(true);
 
     try {
-      const result = await postStaffRequest('/api/create_staff.php', payload);
+      const { ok, status, data } = await sendCreateEmployeeRequest(payload);
 
-      if (result.status === 200) {
-        showToast('Staff member added successfully.', 'success');
-        closeModal();
-      } else {
-        showToast(result.data.message || 'Failed to add staff member.', 'error');
+      if (!ok || data.success === false) {
+        const msg =
+          status === 403
+            ? 'Session or CSRF validation failed (403). Refresh and try again.'
+            : data.message || `Could not add employee (HTTP ${status}).`;
+        setFormMessage(msg);
+        showToast(msg, true);
+        return;
       }
-    } catch (error) {
-      showToast('Network error while adding staff member.', 'error');
+
+      const tempPassword = data.temporary_password || data.data?.temporary_password;
+      const displayName = `${payload.first_name} ${payload.last_name}`.trim();
+      closeModal();
+      await refreshStaffDirectory();
+
+      if (tempPassword) {
+        showOneTimePasswordToast(displayName, tempPassword);
+      } else {
+        showToast(`${displayName} was added successfully.`);
+      }
+    } catch {
+      const netMsg = 'Network error while adding employee. Please check your connection.';
+      setFormMessage(netMsg);
+      showToast(netMsg, true);
     } finally {
-      setButtonLoading(submitBtn, false);
+      setSubmitLoading(false);
     }
   });
 
-  // Deactivate button confirmation ("Are you sure?")
-  if (staffTableBody) {
-    staffTableBody.addEventListener('click', async (event) => {
-      const deactivateBtn = event.target.closest('[data-deactivate-id]');
-      if (!deactivateBtn) return;
+  // --- 7. Deactivate Staff Action & In-Place Row Update (TC-08 / TC-09 / TC-10) ---
+  async function sendDeactivateRequest(staffId) {
+    const numericId = /^\d+$/.test(String(staffId)) ? Number(staffId) : staffId;
 
-      const staffId = deactivateBtn.dataset.deactivateId;
-      const confirmed = window.confirm('Are you sure?');
+    if (USE_MOCK_API) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return { ok: true, status: 200, data: { success: true, staff_id: numericId, status: 'Inactive' } };
+    }
+
+    const csrfToken = await fetchCsrfToken();
+    const response = await fetch(resolveApiUrl('frontend/api/deactivate_staff.php'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {})
+      },
+      body: JSON.stringify({
+        staff_id: numericId,
+        ...(csrfToken ? { csrf_token: csrfToken } : {})
+      })
+    });
+
+    const data = await response.json().catch(() => ({}));
+    return { ok: response.ok, status: response.status, data };
+  }
+
+  function updateRowToInactive(row, btn) {
+    if (!row) return;
+
+    row.dataset.status = 'inactive';
+    row.classList.add('is-inactive');
+
+    const statusBadge =
+      row.querySelector('[data-status-badge], .status-badge, .badge-status, [data-col="status"]') ||
+      Array.from(row.querySelectorAll('td, span')).find(
+        (el) => el.textContent.trim().toLowerCase() === 'active'
+      );
+
+    if (statusBadge) {
+      statusBadge.textContent = 'Inactive';
+      statusBadge.classList.remove('status-active', 'badge-active', 'is-active');
+      statusBadge.classList.add('status-inactive', 'badge-inactive', 'is-inactive');
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Inactive';
+      btn.setAttribute('aria-disabled', 'true');
+    }
+  }
+
+  ensureDeactivateButtons();
+  window.addEventListener('staff-directory:rendered', ensureDeactivateButtons);
+
+  if (staffTableBody) {
+    staffTableBody.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-deactivate-id]');
+      if (!btn || btn.disabled || btn.dataset.loading === 'true') return;
+
+      const row = btn.closest('tr');
+      const staffId =
+        btn.getAttribute('data-deactivate-id') ||
+        btn.closest('.staff-directory__actions-cell')?.dataset.staffId ||
+        row?.dataset.staffId;
+
+      if (!staffId) return;
+
+      const staffName =
+        btn.getAttribute('data-employee-name') ||
+        row?.querySelector('[data-employee-name], td:first-child')?.textContent.trim() ||
+        'this staff member';
+
+      const confirmed = window.confirm(
+        `Deactivate ${staffName}? They will no longer be able to access LC Attends.`
+      );
       if (!confirmed) return;
 
+      const originalText = btn.textContent;
+      btn.dataset.loading = 'true';
+      btn.disabled = true;
+      btn.textContent = 'Deactivating...';
+
       try {
-        const result = await postStaffRequest('/api/deactivate_staff.php', { staff_id: staffId });
-        if (result.status === 200) {
-          showToast('Staff member deactivated.', 'success');
-        } else {
-          showToast(result.data.message || 'Failed to deactivate staff member.', 'error');
+        const { ok, status, data } = await sendDeactivateRequest(staffId);
+
+        if (!ok || data.success === false) {
+          btn.disabled = false;
+          btn.textContent = originalText;
+          const errMsg =
+            status === 403
+              ? 'Permission or CSRF validation failed (403).'
+              : status === 404
+              ? 'Staff member not found (404).'
+              : data.message || `Failed to deactivate ${staffName} (HTTP ${status}).`;
+          showToast(errMsg, true);
+          return;
         }
-      } catch (error) {
-        showToast('Network error while deactivating staff member.', 'error');
+
+        updateRowToInactive(row, btn);
+        await refreshStaffDirectory();
+        showToast(`${staffName} is now Inactive.`);
+      } catch {
+        btn.disabled = false;
+        btn.textContent = originalText;
+        showToast(`Network error while deactivating ${staffName}.`, true);
+      } finally {
+        delete btn.dataset.loading;
       }
     });
   }

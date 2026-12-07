@@ -48,9 +48,13 @@ function renderDatabaseFailureResponse(): void
 
 /**
  * Returns the shared PDO connection (created once per request).
- * Credentials come from config/credentials.php (git-ignored).
+ * Credentials come from this directory's credentials.php (git-ignored).
+ *
+ * Usage:
+ *   require_once __DIR__ . '/../config/database.php';
+ *   $pdo = getDatabaseConnection();
  */
-function getDatabaseConnection(): PDO
+function getDatabaseConnection(bool $throwOnFailure = false): PDO
 {
     static $pdo = null;
     if ($pdo instanceof PDO) {
@@ -89,6 +93,11 @@ function getDatabaseConnection(): PDO
 
         return $pdo;
     } catch (PDOException $exception) {
+        if ($throwOnFailure) {
+            error_log('Database connection failed: ' . $exception->getMessage());
+            throw $exception;
+        }
+
         failDatabaseConnection($exception);
     }
 }
@@ -116,36 +125,6 @@ function failDatabaseConnection(PDOException $exception): never
         exit(1);
     }
 
-    if (!headers_sent()) {
-        http_response_code(500);
-    }
-
-    // The request counts as an API call when the endpoint already set a JSON
-    // content type, the client asked for JSON, or the URL is under /api/.
-    $wantsJson = false;
-    foreach (headers_list() as $header) {
-        if (stripos($header, 'content-type:') === 0 && stripos($header, 'application/json') !== false) {
-            $wantsJson = true;
-        }
-    }
-    if (stripos((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json') !== false) {
-        $wantsJson = true;
-    }
-    if (strpos((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/api/') !== false) {
-        $wantsJson = true;
-    }
-
-    if ($wantsJson) {
-        if (!headers_sent()) {
-            header('Content-Type: application/json; charset=utf-8');
-        }
-        echo json_encode(['error' => 'Something went wrong. Please try again.']);
-    } else {
-        if (!headers_sent()) {
-            header('Content-Type: text/plain; charset=utf-8');
-        }
-        echo 'A database error occurred.';
-    }
-
+    renderDatabaseFailureResponse();
     exit;
 }

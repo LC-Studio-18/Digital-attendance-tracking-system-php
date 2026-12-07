@@ -1,7 +1,8 @@
 <?php
 
-require_once __DIR__ . '/includes/session.php';
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../../includes/session.php';
+require_once __DIR__ . '/../../includes/functions.php';
+require_once __DIR__ . '/../../config/database.php';
 
 sendNoCacheHeaders();
 header('Referrer-Policy: no-referrer');
@@ -16,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $failureMessage = 'The reset link is invalid or expired, or the password could not be reset. Request a new link.';
 $redirectToLogin = static function (string $message): void {
     $_SESSION['password_reset_message'] = $message;
-    header('Location: /login.php');
+    header('Location: /login.php?reset=error');
     exit;
 };
 
@@ -33,13 +34,12 @@ if (
     $redirectToLogin($failureMessage);
 }
 
-$passwordLength = function_exists('mb_strlen') ? mb_strlen($newPassword, 'UTF-8') : strlen($newPassword);
-if ($passwordLength < 8 || strlen($newPassword) > 1024 || $newPassword !== $confirmPassword) {
+if (!validatePassword($newPassword) || $newPassword !== $confirmPassword) {
     $redirectToLogin($failureMessage);
 }
 
 $pdo = null;
-if (!is_file(dirname(__DIR__) . '/config/credentials.php')) {
+if (!is_file(__DIR__ . '/../../config/credentials.php')) {
     error_log('Password reset could not be completed.');
     $redirectToLogin($failureMessage);
 }
@@ -94,4 +94,6 @@ try {
     $redirectToLogin($failureMessage);
 }
 
-$redirectToLogin('Your password has been reset. You can now sign in.');
+$_SESSION['password_reset_message'] = 'Your password has been reset. You can now sign in.';
+header('Location: /login.php?reset=success');
+exit;
