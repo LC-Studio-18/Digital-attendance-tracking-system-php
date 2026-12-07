@@ -1,0 +1,43 @@
+# QA Report: S2-12A & S2-12B (Live IN/OUT Status Badge & Polling) — Team 6
+
+- **Project:** BiteDash / LC Attends (`Digital-Attendance-Tracking-System-php`)
+- **QA Branch:** `QA6`
+- **Tested Branch & Target:** `team6` (isolated test clone in `local-test/app`)
+- **Test Environment:** Windows, Git Bash (`MINGW64`), XAMPP PHP (`/c/xampp/php/php.exe` on `127.0.0.1:8080` serving from `local-test/app`), XAMPP MariaDB (`127.0.0.1:3306`, isolated test database `attendance_db_test`, user `attendance_app`, test account `qa@local.test` / `staff_id = 3`), Chrome browser
+- **Related Tickets:** `S2-04`, `S2-08`, `S2-09`, `S2-13A`, `S2-16B`, `S2-23`, `S2-25`, `S2-26`
+- **Overall Verdict:** **Pass (Local QA Verification — Pending Final DoD (Definition of Done)/ Cross-Cutting Checks)**
+
+---
+
+## 1. Automated & Code-Level Checks
+
+| Check / Suite | Scope | Result | Notes |
+|---|---|---|---|
+| `database/schema_test.sql` import | MariaDB (`127.0.0.1:3306`) | **Pass** | Created `attendance_db_test` and tables (`staff`, `attendance`, `audit_logs`); `attendance_app` privileges granted |
+| `config/credentials.php` setup | Local test configuration | **Pass** | Copied from `config/credentials.example.php` and configured for `127.0.0.1:3306`, `attendance_db_test`, and `attendance_app` |
+| `tests/test_attendance_status.php` | `S2-12B` status query scenarios | **Pass (10/10 query checks; 2 HTTP guards blocked)** | All 10 database query assertions passed (`OUT`/null with no rows, `IN`/clock-in with open row, `OUT`/latest clock-out when closed, prior-day open shift preserved, and staff isolation); 2 HTTP endpoint checks blocked by runner safety guards |
+| Shared badge wiring check | `frontend/partials/status-badge.php`, `frontend/assets/js/status-badge.js`, `frontend/assets/css/status-badge.css` | **Pass** | Shared badge component verified across `frontend/index.php` and `frontend/dev/harness.php` |
+
+---
+
+## 2. Live Browser & Integration Observations
+
+- **`Checking...` loading state:** Verified in `frontend/dev/harness.php` (`?force=slow`) and initial load; renders `Checking...` with spinner while awaiting status without guessing `IN` or `OUT`[cite: 5, 6].
+- **Clocked-out (`OUT`) state:** Verified on `frontend/index.php` after logging in as `qa@local.test` (`staff_id = 3`) with no open shift; renders `OUT` ("You are currently Clocked Out") as a read-only display badge[cite: 9].
+- **Clocked-in (`IN`) state via live polling:** Verified on `frontend/index.php` after inserting an open attendance row (`clock_out IS NULL`) for `staff_id = 3`; badge updated live without a page reload to `IN` ("You are currently Clocked In", `Since 09:33`)[cite: 10].
+- **Failure (`Status unavailable`) & `Try again` recovery:** Verified on `frontend/index.php` without an active session and when stopping the PHP server (`Status unavailable` / "Unable to check attendance status. Please try again." with a **Try again** button and no SQL/server error leaks), then recovered cleanly to `OUT` (`Since 09:52`) after restarting the server and clicking **Try again**[cite: 7, 12, 13].
+
+---
+
+## 3. Open Items & Remaining Checks
+
+1. **Harness Failed Clock Action Check (`?clockfail=1`):** Confirm in `frontend/dev/harness.php` that a failed clock action leaves the badge state unchanged[cite: 5, 6].
+2. **Mobile Responsiveness (`360px`) & WCAG AA Contrast:** Desktop browser view was checked; confirm `360px` mobile width (`S2-25`) and WCAG AA contrast / greyscale / accessibility checks (`S2-26`)[cite: 5, 7, 9, 10, 12, 13].
+3. **Definition of Done Items:** Peer code review and merge into `team6`, verification on the Xneelo test URL, and confirmation of zero open High bugs remain pending per the ticket's Definition of Done[cite: 11].
+
+---
+
+## 4. Next Steps
+
+- Complete the remaining browser/accessibility checks (`?clockfail=1`, `360px` viewport, and WCAG AA contrast) if needed for sign-off[cite: 5, 6, 11].
+- Complete peer review, Xneelo test URL verification, and open High bug sign-off for ticket `S2-12`[cite: 11].
