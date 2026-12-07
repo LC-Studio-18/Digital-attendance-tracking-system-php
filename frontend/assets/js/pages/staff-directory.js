@@ -171,7 +171,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 throw new Error(errorMessage);
             }
 
-            // Support both the documented contract and Avela's current API.
+            // Support both the direct-array and nested S2-19d response formats.
+            // This maintains compatibility while the API contract is confirmed.
             const staffRecords = Array.isArray(responseData.data)
                 ? responseData.data
                 : responseData.data?.staff;

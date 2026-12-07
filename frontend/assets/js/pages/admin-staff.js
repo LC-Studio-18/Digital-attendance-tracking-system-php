@@ -358,11 +358,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const existingBtn = actionsCell.querySelector('[data-deactivate-id]');
       if (existingBtn) return;
 
-      const statusText = (row.textContent || '').toLowerCase();
+      // Read the status directly from the status label created by staff-directory.js.
+      const statusLabel = row.querySelector('.staff-directory__status');
+
+      // Identify inactive staff without relying on ambiguous text matching.
       const isInactive =
-        row.dataset.status === 'inactive' ||
+        row.dataset.status?.toLowerCase() === 'inactive' ||
         row.classList.contains('is-inactive') ||
-        (statusText.includes('inactive') && !statusText.includes('active'));
+        statusLabel?.classList.contains('staff-directory__status--inactive') ||
+        statusLabel?.textContent.trim().toLowerCase() === 'inactive';
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -379,6 +383,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function refreshStaffDirectory() {
     if (!staffTableBody) return;
+
+    if (
+      typeof window.refreshStaffDirectory === 'function' &&
+      window.refreshStaffDirectory !== refreshStaffDirectory
+    ) {
+      await window.refreshStaffDirectory();
+      ensureDeactivateButtons();
+      return;
+    }
+
+    if (typeof window.loadStaff === 'function') {
+      await window.loadStaff();
+      ensureDeactivateButtons();
+      return;
+    }
 
     if (USE_MOCK_API) {
       ensureDeactivateButtons();
@@ -397,7 +416,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, 'text/html');
       const freshTbody = doc.querySelector('#staff-directory-table-body');
-      if (freshTbody) {
+      if (freshTbody && freshTbody.innerHTML.trim()) {
         staffTableBody.innerHTML = freshTbody.innerHTML;
         ensureDeactivateButtons();
       }
@@ -453,7 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const { ok, status, data } = await sendCreateEmployeeRequest(payload);
 
-      if (!ok || data.success === false) {
+      if (!ok || data.success !== true) {
         const msg =
           status === 403
             ? 'Session or CSRF validation failed (403). Refresh and try again.'
@@ -568,7 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const { ok, status, data } = await sendDeactivateRequest(staffId);
 
-        if (!ok || data.success === false) {
+        if (!ok || data.success !== true) {
           btn.disabled = false;
           btn.textContent = originalText;
           const errMsg =
