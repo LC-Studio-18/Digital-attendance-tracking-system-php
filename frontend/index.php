@@ -42,7 +42,7 @@ $roleLabel = htmlspecialchars(ucfirst($_SESSION['role']), ENT_QUOTES, 'UTF-8');
 
   <?php include __DIR__ . '/includes/footer.php'; ?>
 
-  <script src="assets/js/navigation.js"></script>
+  <script src="assets/js/pages/navigation.js"></script>
 </body>
 
 </html>
