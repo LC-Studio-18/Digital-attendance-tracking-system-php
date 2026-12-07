@@ -7,6 +7,13 @@
  * so backend/ does not need to be publicly reachable. All dashboard code lives
  * in the Team 3 files: this page, employee-dashboard.css and
  * employee-dashboard.js.
+ *
+ * S2-22 changes in this version:
+ *  - Login sets $_SESSION['expires_at'] (the API now enforces it).
+ *  - The page guard rejects non-positive staff IDs and expired sessions.
+ *  - A real account found in the database (for example an inactive one) can no
+ *    longer log in through the hardcoded demo list.
+ *  - Demo credentials are only shown in the error message when APP_DEBUG is on.
  */
 
 declare(strict_types=1);
@@ -54,6 +61,7 @@ if ($isLoginApi) {
     $password = (string) ($body['password'] ?? $body['pass'] ?? '');
     $staff = null;
     $demoLogin = false;
+    $dbAccountFound = false;
 
     // Real database login, when credentials have been configured.
     $credentialsFile = $root . '/backend/config/credentials.php';
@@ -87,6 +95,12 @@ if ($isLoginApi) {
                 ]);
                 $row = $statement->fetch();
 
+                if ($row) {
+                    // The account exists in the database, so the database alone
+                    // decides whether this login is allowed (no demo fallback).
+                    $dbAccountFound = true;
+                }
+
                 if ($row && (int) $row['is_active'] === 1 &&
                     password_verify($password, (string) $row['password_hash'])) {
                     $staff = [
@@ -102,7 +116,8 @@ if ($isLoginApi) {
     }
 
     // Local demo accounts from database/seed.sql.
-    if ($staff === null && $username !== '' && $password !== '') {
+    // Skipped when the account exists in the database (for example an inactive one).
+    if ($staff === null && !$dbAccountFound && $username !== '' && $password !== '') {
         $hash = '$2y$10$tl2J5rrrUe7I3PnTxpjXB.O7FWV6XmY1F5NICRtSsUS/8KqDBP/v.';
         $seededAccounts = [
             ['id' => 1, 'email' => 'staff1@example.com', 'number' => 'EMP001', 'name' => 'Test Staff', 'role' => 'staff', 'aliases' => ['staff1', 'test staff'], 'hash' => $hash],
@@ -150,16 +165,24 @@ if ($isLoginApi) {
     }
 
     if ($staff === null) {
+        $message = 'Invalid username or password.';
+
+        // Only reveal the demo accounts on a debug/dev setup.
+        if (APP_DEBUG) {
+            $message .= ' Demo: staff1@example.com / Password123!, admin@test.com / Admin123!, or intern@lifechoices.test / LCAttends2026!';
+        }
+
         http_response_code(401);
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid username or password. Demo: staff1@example.com / Password123!, admin@test.com / Admin123!, or intern@lifechoices.test / LCAttends2026!',
+            'message' => $message,
         ]);
         exit;
     }
 
     startSession();
     session_regenerate_id(true);
+    $_SESSION['expires_at'] = time() + SESSION_LIFETIME_SECONDS;
     $_SESSION['staff_id'] = $staff['id'];
     $_SESSION['staff_name'] = $staff['name'];
     $_SESSION['name'] = $staff['name'];
@@ -222,10 +245,22 @@ startSession();
 sendNoCacheHeaders();
 
 if (!$localPreview) {
-    $hasSession = isset($_SESSION['staff_id'], $_SESSION['role'])
-        && is_scalar($_SESSION['staff_id'])
-        && is_string($_SESSION['role'])
-        && in_array($_SESSION['role'], ['staff', 'manager', 'admin'], true);
+    // Staff ID must be a positive int, or a string of digits only.
+    $rawId = $_SESSION['staff_id'] ?? null;
+    $pageStaffId = 0;
+    if (is_int($rawId)) {
+        $pageStaffId = $rawId;
+    } elseif (is_string($rawId) && ctype_digit($rawId)) {
+        $pageStaffId = (int) $rawId;
+    }
+
+    // The session must also have an expiry time that has not passed.
+    $expiresAt = $_SESSION['expires_at'] ?? null;
+
+    $hasSession = $pageStaffId > 0
+        && in_array($_SESSION['role'] ?? null, ['staff', 'manager', 'admin'], true)
+        && is_int($expiresAt)
+        && $expiresAt >= time();
 
     if (!$hasSession) {
         redirectTo('/login.php');
