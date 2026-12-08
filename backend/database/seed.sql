@@ -16,7 +16,7 @@ INSERT INTO attendance (staff_id, clock_in, clock_out) VALUES
   (1, CURDATE() + INTERVAL 8 HOUR, NULL),
   (2, DATE_SUB(CURDATE(), INTERVAL 1 DAY) + INTERVAL 8 HOUR, DATE_SUB(CURDATE(), INTERVAL 1 DAY) + INTERVAL 16 HOUR);
 
-INSERT INTO audit_logs (record_id, changed_by, old_clock_out, new_clock_out, reason) VALUES
+INSERT INTO audit_logs (attendance_id, admin_id, old_clock_out, new_clock_out, reason_modified) VALUES
   (2, 3,
    DATE_SUB(CURDATE(), INTERVAL 2 DAY) + INTERVAL 16 HOUR,
    DATE_SUB(CURDATE(), INTERVAL 2 DAY) + INTERVAL 17 HOUR,

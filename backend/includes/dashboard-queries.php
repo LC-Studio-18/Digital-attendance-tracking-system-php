@@ -139,7 +139,7 @@ function getRecentAttendanceRecords(PDO $pdo, int $staffId): array
                 WHEN EXISTS (
                     SELECT 1
                     FROM audit_logs al
-                    WHERE al.record_id = a.record_id
+                    WHERE al.attendance_id = a.record_id
                 ) THEN TRUE
                 ELSE FALSE
             END AS is_corrected

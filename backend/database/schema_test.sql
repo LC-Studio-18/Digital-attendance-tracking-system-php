@@ -44,21 +44,21 @@ CREATE TABLE IF NOT EXISTS attendance (
 
 -- A record is "corrected" if at least one audit_logs row exists for it
 CREATE TABLE IF NOT EXISTS audit_logs (
-  audit_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  record_id      INT UNSIGNED NOT NULL,
-  changed_by     INT UNSIGNED NOT NULL,
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  attendance_id  INT UNSIGNED NOT NULL,
+  admin_id       INT UNSIGNED NOT NULL,
   old_clock_in   DATETIME NULL,
   old_clock_out  DATETIME NULL,
   new_clock_in   DATETIME NULL,
   new_clock_out  DATETIME NULL,
-  reason         VARCHAR(255) NOT NULL,
-  changed_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  reason_modified VARCHAR(800) NOT NULL,
+  modified_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_audit_attendance
-    FOREIGN KEY (record_id) REFERENCES attendance (record_id)
+    FOREIGN KEY (attendance_id) REFERENCES attendance (record_id)
     ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_audit_changed_by
-    FOREIGN KEY (changed_by) REFERENCES staff (staff_id)
+    FOREIGN KEY (admin_id) REFERENCES staff (staff_id)
     ON DELETE RESTRICT ON UPDATE CASCADE,
-  INDEX idx_audit_record     (record_id),
-  INDEX idx_audit_changed_by (changed_by)
+  INDEX idx_audit_record     (attendance_id),
+  INDEX idx_audit_changed_by (admin_id)
 ) ENGINE=InnoDB;

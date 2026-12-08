@@ -117,6 +117,7 @@ $employeeName = htmlspecialchars((string) $statement->fetchColumn(), ENT_QUOTES,
          </div>
      </dialog>
     <script src="assets/js/status-states.js" defer></script>
+    <script src="assets/js/geolocation.js" defer></script>
     <script src="assets/js/clock-in.js" defer></script>
     <script src="assets/js/pages/navigation.js"></script>
 </body>

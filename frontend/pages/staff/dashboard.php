@@ -62,6 +62,7 @@ if ($isLoginApi) {
     $staff = null;
     $demoLogin = false;
     $dbAccountFound = false;
+    $allowDemoLogin = in_array(APP_ENV, ['local', 'qa'], true);
 
     // Real database login, when credentials have been configured.
     $credentialsFile = $root . '/backend/config/credentials.php';
@@ -117,7 +118,7 @@ if ($isLoginApi) {
 
     // Local demo accounts from database/seed.sql.
     // Skipped when the account exists in the database (for example an inactive one).
-    if ($staff === null && !$dbAccountFound && $username !== '' && $password !== '') {
+    if ($allowDemoLogin && $staff === null && !$dbAccountFound && $username !== '' && $password !== '') {
         $hash = '$2y$10$tl2J5rrrUe7I3PnTxpjXB.O7FWV6XmY1F5NICRtSsUS/8KqDBP/v.';
         $seededAccounts = [
             ['id' => 1, 'email' => 'staff1@example.com', 'number' => 'EMP001', 'name' => 'Test Staff', 'role' => 'staff', 'aliases' => ['staff1', 'test staff'], 'hash' => $hash],
@@ -168,7 +169,7 @@ if ($isLoginApi) {
         $message = 'Invalid username or password.';
 
         // Only reveal the demo accounts on a debug/dev setup.
-        if (APP_DEBUG) {
+        if ($allowDemoLogin && APP_DEBUG) {
             $message .= ' Demo: staff1@example.com / Password123!, admin@test.com / Admin123!, or intern@lifechoices.test / LCAttends2026!';
         }
 
@@ -268,25 +269,6 @@ if (!$localPreview) {
 }
 
 $staffName = (string) ($_SESSION['name'] ?? $_SESSION['staff_name'] ?? 'Staff Member');
-$staffNameParts = preg_split('/\s+/', trim($staffName)) ?: [];
-$staffInitials = strtoupper(
-    substr($staffNameParts[0] ?? '', 0, 1)
-    . substr($staffNameParts[1] ?? '', 0, 1)
-);
-
-$navigationRole = (string) $_SESSION['role'];
-$navigationConfig = [
-    'role' => $navigationRole,
-    'active' => 'dashboard',
-    'profile' => [
-        'initials' => $staffInitials,
-        'name' => $staffName,
-        'access_label' => ucfirst($navigationRole) . ' Access',
-        'user_role' => ucfirst($navigationRole),
-        'organisation' => 'Life Choices Lansdowne',
-        'status' => 'Live',
-    ],
-];
 
 $pageConfig = [
     'preview'          => $localPreview,
@@ -324,9 +306,6 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
     <link rel="stylesheet" href="assets/css/pages/employee-dashboard.css">
 </head>
 <body>
-    <?php include __DIR__ . '/../../includes/header.php'; ?>
-    <?php include __DIR__ . '/../../includes/navigation.php'; ?>
-
     <div class="pf-app">
         <aside class="pf-sidebar">
             <div class="pf-sidebar__logo">
@@ -337,16 +316,16 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
             <button type="button" class="pf-sidebar__profile-btn" id="profile-btn" aria-expanded="false" aria-controls="profile-panel" aria-label="Open profile menu"></button>
 
             <nav class="pf-sidebar__nav" aria-label="Staff navigation">
-                <a href="dashboard.php" class="pf-sidebar__link pf-sidebar__link--active">
+                <a href="pages/staff/dashboard.php" class="pf-sidebar__link pf-sidebar__link--active">
                     <svg class="pf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
                     Dashboard
                 </a>
-               <a href="../admin/history.php" class="pf-sidebar__link">
+                <a href="pages/staff/attendance-log.php" class="pf-sidebar__link">
                     <svg class="pf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                     Attendance log
                 </a>
                 <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
-                    <a href="../../dashboard-admin.php" class="pf-sidebar__link">
+                    <a href="dashboard-admin.php" class="pf-sidebar__link">
                         <svg class="pf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.3c1.7.8 3 2.6 3 5.7"/></svg>
                         Onsite staff
                     </a>
@@ -363,7 +342,7 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
 
                 <div class="pf-sidebar-user" id="sidebar-user"></div>
 
-                <a href="dashboard.php?api=logout" class="pf-sidebar__logout" data-logout>
+                <a href="pages/staff/dashboard.php?api=logout" class="pf-sidebar__logout" data-logout>
                     <svg class="pf-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
                     Logout
                 </a>
@@ -411,7 +390,6 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
         </div>
     </div>
 
-    <script src="assets/js/pages/navigation.js"></script>
     <script type="application/json" id="dashboard-config"><?php echo json_encode($pageConfig, $jsonFlags); ?></script>
     <script src="assets/js/pages/employee-dashboard.js?v=3" defer></script>
 </body>

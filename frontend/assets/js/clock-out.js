@@ -189,10 +189,11 @@
     render();
 
     try {
+      const location = await SignInLocation.captureRequired();
       const data = await requestJson(CLOCK_OUT_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ request_token: token }),
+        body: JSON.stringify({ request_token: token, ...location }),
       });
 
       const record = data.record || data;
