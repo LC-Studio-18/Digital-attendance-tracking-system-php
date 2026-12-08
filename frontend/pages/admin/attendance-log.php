@@ -120,7 +120,7 @@ $formatTimestamp = static function ($value): string {
     </main>
 
     <?php include __DIR__ . '/../../includes/footer.php'; ?>
-    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/pages/navigation.js"></script>
 </body>
 
 </html>

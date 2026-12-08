@@ -80,7 +80,7 @@ $navigationConfig = [
 $hasSharedLayout = is_file(__DIR__ . '/includes/header.php')
     && is_file(__DIR__ . '/includes/navigation.php')
     && is_file(__DIR__ . '/includes/footer.php');
-$hasNavigationScript = is_file(__DIR__ . '/assets/js/navigation.js');
+$hasNavigationScript = is_file(__DIR__ . '/assets/js/pages/navigation.js');
 $hasStatusStatesScript = is_file(__DIR__ . '/assets/js/status-states.js');
 $hasStatusStatesStyles = is_file(__DIR__ . '/assets/css/status-states.css');
 
@@ -239,7 +239,7 @@ $statusEndpoint = $assetBase . '/api/clock-status';
     <script src="<?= $e($assetBase . '/assets/js/qr-scanner.js') ?>"></script>
     <script src="<?= $e($assetBase . '/assets/js/check-in.js') ?>"></script>
     <?php if ($hasNavigationScript): ?>
-    <script src="<?= $e($assetBase . '/assets/js/navigation.js') ?>"></script>
+    <script src="<?= $e($assetBase . '/assets/js/pages/navigation.js') ?>"></script>
     <?php endif; ?>
 </body>
 </html>

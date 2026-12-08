@@ -195,7 +195,7 @@ $navigationConfig = [
     <?php include __DIR__ . '/../../includes/footer.php'; ?>
 
     <!-- Load shared navigation behaviour. -->
-    <script src="assets/js/navigation.js"></script>
+    <script src="assets/js/pages/navigation.js"></script>
 
     <!-- Enhance native department fields with the shared Figma-style dropdown. -->
     <script src="assets/js/components/department-dropdown.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/components/department-dropdown.js'); ?>" defer></script>

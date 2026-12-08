@@ -47,7 +47,7 @@ try {
             s.employee_number,
             s.first_name,
             s.last_name,
-            d.department_name,
+            s.department,
             a.record_id,
             a.clock_in
 
@@ -62,9 +62,6 @@ try {
                 ORDER BY a2.clock_in DESC, a2.record_id DESC
                 LIMIT 1
             )
-
-        LEFT JOIN departments d
-            ON d.department_id = s.department_id
 
         WHERE s.is_active = 1
 
@@ -108,7 +105,7 @@ try {
             'staff_id' => (int) $staff['staff_id'],
             'name' => $staff['first_name'] . ' ' . $staff['last_name'],
             'employee_id' => $staff['employee_number'],
-            'department' => $staff['department_name'] ?? 'Unassigned',
+            'department' => $staff['department'] ?: 'Unassigned',
             'clock_in' => $clockIn->format('Y-m-d H:i:s'),
             'time_onsite' => $timeOnsite,
             'status' => 'present',

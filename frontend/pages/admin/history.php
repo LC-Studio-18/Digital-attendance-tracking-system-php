@@ -53,7 +53,7 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/component.css">
-  <link rel="stylesheet" href="assets/css/attendance-history.css">
+  <link rel="stylesheet" href="assets/css/pages/attendance-history.css">
   <link rel="stylesheet" href="assets/css/pages/corrections.css">
 </head>
 <body>
@@ -287,14 +287,11 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true" focusable="false">
     <path d="m14.7 5.3 4 4M4 20l4.5-1 10.1-10.1a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"></path>
   </svg>
-ccccccccccccccccccocccccccccccccccccccccccccccccccccccccccccccccccc</template>
-<script src="assets/js/attendance-history.js" defer></script>
-<script src="assets/js/edit-time-modal.js" defer></script>
-<script src="assets/js/export-csv.js" defer></script>
-<script src="assets/js/edit-attendance.js" defer></script>
+</template>
 <script src="assets/js/pages/attendance-history.js" defer></script>
 <!-- Keep the existing modal UI. Only load correction submission scripts after ownership is resolved. -->
 <script src="assets/js/pages/edit-time-modal.js" defer></script>
+<script src="assets/js/pages/edit-attendance.js" defer></script>
 <script src="assets/js/pages/export-feedback.js" defer></script>
 <script src="assets/js/pages/export-csv.js" defer></script>
 </body>

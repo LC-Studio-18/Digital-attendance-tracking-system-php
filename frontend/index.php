@@ -17,7 +17,10 @@ $navigationConfig = [
       'attendance' => 'pages/admin/attendance-log.php',
       'staff' => 'pages/admin/staff-directory.php',
     ]
-    : [],
+    : [
+      'dashboard' => 'pages/staff/dashboard.php',
+      'attendance' => 'pages/staff/attendance-log.php',
+    ],
 ];
 
 $roleLabel = htmlspecialchars(ucfirst($_SESSION['role']), ENT_QUOTES, 'UTF-8');

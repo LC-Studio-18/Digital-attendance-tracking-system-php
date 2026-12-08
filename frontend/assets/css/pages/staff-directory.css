@@ -309,6 +309,43 @@
     white-space: nowrap;
 }
 
+/* Keep every staff column visible beside the desktop sidebar at laptop widths. */
+@media (min-width: 769px) and (max-width: 1100px) {
+    .staff-directory__table {
+        min-width: 0;
+        table-layout: fixed;
+    }
+
+    .staff-directory__table th,
+    .staff-directory__table td {
+        padding: 10px 7px;
+        font-size: 0.74rem;
+    }
+
+    .staff-directory__table th {
+        font-size: 0.66rem;
+    }
+
+    .staff-directory__table th:nth-child(1) { width: 56px; }
+    .staff-directory__table th:nth-child(2) { width: 104px; }
+    .staff-directory__table th:nth-child(3) { width: 100px; }
+    .staff-directory__table th:nth-child(4) { width: 150px; }
+    .staff-directory__table th:nth-child(5) { width: 105px; }
+    .staff-directory__table th:nth-child(6) { width: 70px; }
+    .staff-directory__table th:nth-child(7) { width: 76px; }
+    .staff-directory__table th:nth-child(8) { width: 94px; }
+
+    .staff-directory__table td:nth-child(2),
+    .staff-directory__table td:nth-child(4) {
+        overflow-wrap: anywhere;
+    }
+
+    .staff-directory__table td:nth-child(8) button {
+        padding: 6px 8px;
+        font-size: 0.7rem;
+    }
+}
+
 /* Tablet and mobile layout adjustments. */
 @media (max-width: 768px) {
     .staff-directory__table-heading {

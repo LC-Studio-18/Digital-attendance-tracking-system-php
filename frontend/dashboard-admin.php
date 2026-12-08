@@ -58,7 +58,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/layout.css">
     <link rel="stylesheet" href="assets/css/component.css">
-    <link rel="stylesheet" href="assets/css/dashboard-admin.css">
+    <link rel="stylesheet" href="assets/css/pages/dashboard-admin.css">
 </head>
 
 <body>
@@ -71,7 +71,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
         <div class="f4-dashboard-admin__brand f4-dashboard-admin__brand--sm">
             <img
                 class="f4-dashboard-admin__brand-icon"
-                src="assets/img/lc-attends-icon.png"
+                src="assets/images/lc-attends-icon.png"
                 alt=""
             >
 
@@ -105,7 +105,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
                 Attendance log
             </a>
 
-            <a href="staff-directory.php">
+            <a href="pages/admin/staff-directory.php">
                 <svg class="f4-dashboard-admin__ic" viewBox="0 0 24 24">
                     <circle cx="9" cy="8" r="3.5"/>
                     <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>
@@ -117,7 +117,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
 
         <a
             class="f4-dashboard-admin__btn"
-            href="add-employee.php"
+            href="pages/admin/staff-directory.php#add-employee-modal"
             style="text-align:center;margin-top:30px"
         >
             + Add Employee
@@ -160,7 +160,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
 
                 <img
                     class="f4-dashboard-admin__brand-icon"
-                    src="assets/img/lc-attends-icon.png"
+                    src="assets/images/lc-attends-icon.png"
                     alt=""
                 >
 
@@ -532,7 +532,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
 
                     <img
                         class="f4-dashboard-admin__brand-icon"
-                        src="assets/img/lc-attends-icon.png"
+                        src="assets/images/lc-attends-icon.png"
                         alt=""
                     >
 
@@ -603,7 +603,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
 
         <a
             class="f4-dashboard-admin__bn-link"
-            href="staff-directory.php"
+            href="pages/admin/staff-directory.php"
             aria-label="Staff"
         >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -651,7 +651,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
             <span class="f4-dashboard-admin__live">Live</span>
         </div>
 
-        <a class="f4-dashboard-admin__btn" href="add-employee.php">
+        <a class="f4-dashboard-admin__btn" href="pages/admin/staff-directory.php#add-employee-modal">
             + Add Employee
         </a>
 

@@ -130,6 +130,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  const openModalFromHash = () => {
+    if (window.location.hash === '#add-employee-modal') {
+      openModal();
+    }
+  };
+
+  window.addEventListener('hashchange', openModalFromHash);
+  openModalFromHash();
+
   closeModalTriggers.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();

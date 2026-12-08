@@ -224,7 +224,7 @@ if ($isLogoutApi) {
 
     // A direct link lands on the login page; AJAX gets JSON.
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
-        redirectTo('/login.php');
+        redirectTo('/frontend/login.php');
     }
 
     header('Content-Type: application/json; charset=utf-8');
@@ -263,7 +263,7 @@ if (!$localPreview) {
         && $expiresAt >= time();
 
     if (!$hasSession) {
-        redirectTo('/login.php');
+        redirectTo('/frontend/login.php');
     }
 }
 
@@ -275,7 +275,7 @@ $pageConfig = [
     'staffName'        => $staffName,
     'endpoint'         => 'dashboard.php?api=dashboard' . ($localPreview ? '&preview=1' : ''),
     'logoutEndpoint'   => 'dashboard.php?api=logout',
-    'loginUrl'         => '/login.php',
+    'loginUrl'         => '../../login.php',
     'timeoutMs'        => 10000,
     'refreshIntervalMs'=> 30000,
     'refreshEvents'    => [
@@ -316,7 +316,7 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
                     <svg class="pf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
                     Dashboard
                 </a>
-                <a href="../../attendance-history.html" class="pf-sidebar__link">
+                <a href="attendance-log.php" class="pf-sidebar__link">
                     <svg class="pf-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                     Attendance log
                 </a>

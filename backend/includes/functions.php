@@ -33,6 +33,19 @@ function applicationBasePath(): string
 /** Redirects the user to the specified location. */
 function redirectTo(string $path): void
 {
+    if ($path === '/login.php') {
+        $path = '/frontend/login.php';
+    }
+
+    $documentRoot = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    if (
+        str_starts_with($path, '/frontend/') &&
+        is_string($documentRoot) &&
+        basename(str_replace('\\', '/', rtrim($documentRoot, '/\\'))) === 'frontend'
+    ) {
+        $path = substr($path, strlen('/frontend'));
+    }
+
     if (str_starts_with($path, '/') && !str_starts_with($path, '//')) {
         $basePath = applicationBasePath();
         if (
