@@ -506,9 +506,6 @@
             return { pending: true };
         }
 
-        // Location is required: throws a friendly error (shown with "Try again") if it fails.
-        const location = await window.SignInLocation.captureRequired();
-
         const response = await fetch(endpoint, {
             method: 'POST',
             credentials: 'same-origin',
@@ -516,7 +513,7 @@
                 'Accept': 'application/json',
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(Object.assign({ qrToken: qrToken, request_token: token, method: 'QR' }, location))
+            body: JSON.stringify({ qrToken: qrToken, request_token: token })
         });
 
         // The contract promises JSON. An HTML 200 from a proxy or a 404 page
