@@ -39,8 +39,6 @@ $historyEndpoint = 'includes/attendance-history-bridge.php';
 $navigationConfig = [
     'role' => $_SESSION['role'],
     'active' => 'attendance',
-<<<<<<< HEAD
-=======
     'links' => [
         'dashboard' => is_file($frontendPath . '/dashboard-admin.php') ? 'dashboard-admin.php' : 'index.php',
         'attendance' => 'pages/admin/history.php',
@@ -56,7 +54,6 @@ $navigationConfig = [
         'organisation' => 'Life Choices Lansdowne',
         'status' => 'Live',
     ],
->>>>>>> team4
 ];
 $sharedParts = $frontendPath . '/includes';
 $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
@@ -74,10 +71,7 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/component.css">
-<<<<<<< HEAD
-=======
   <link rel="stylesheet" href="assets/css/navigation.css">
->>>>>>> team4
   <link rel="stylesheet" href="assets/css/pages/attendance-history.css">
   <link rel="stylesheet" href="assets/css/pages/corrections.css">
 </head>
