@@ -117,7 +117,7 @@
     return {
       id: String(raw.record_id),
       employee: raw.employee_number,
-      name: [raw.first_name, raw.last_name].join(" ").trim() || "Unnamed employee",
+      name: `${raw.first_name} ${raw.last_name}`.trim() || "Unnamed employee",
       date: clockIn.date,
       clockIn: clockIn.time,
       clockOut: clockOut?.time ?? "",
@@ -154,14 +154,12 @@
 
   // Check the response before displaying its records and page counts.
   function adaptResponse(payload) {
-    // The nested envelope is optional and must carry the same documented record contract.
-    const envelope = Array.isArray(payload?.records) ? payload : payload?.data;
-    if (!Array.isArray(envelope?.records)) throw new Error("Missing attendance records");
-    const records = envelope.records.map(adaptRecord);
+    if (!Array.isArray(payload?.records)) throw new Error("Missing attendance records");
+    const records = payload.records.map(adaptRecord);
     if (new Set(records.map((record) => record.id)).size !== records.length) {
       throw new Error("Duplicate attendance record IDs");
     }
-    const page = envelope.pagination ?? payload.pagination;
+    const page = payload.pagination;
     const validPage = page?.per_page === perPage && Number.isSafeInteger(page.current_page) &&
       page.current_page >= 1 && Number.isSafeInteger(page.total_records) && page.total_records >= 0 &&
       page.total_pages === Math.ceil(page.total_records / perPage);
@@ -169,14 +167,14 @@
       Math.max(0, page.total_records - (page.current_page - 1) * perPage)))) {
       throw new Error("Unexpected pagination response");
     }
-    const summary = envelope.summary;
+    const summary = payload.summary;
     return {
       records,
       pagination: page,
       summary: ["onsite", "all_staff", "offsite"].every((key) =>
         Number.isSafeInteger(summary?.[key]) && summary[key] >= 0) ? summary : null,
-      activity: Array.isArray(envelope.recent_activity)
-        ? envelope.recent_activity.map(adaptActivity).filter(Boolean)
+      activity: Array.isArray(payload.recent_activity)
+        ? payload.recent_activity.map(adaptActivity).filter(Boolean)
         : null
     };
   }
@@ -544,6 +542,7 @@
         currentRecords.length ? "" : "No attendance records match these filters.");
       if (focusResults) element("recordCount").focus({ preventScroll: true });
     } catch (error) {
+      console.error("FRONTEND FETCH ERROR:", error);
       if (activeRequest !== request) return;
       const known = error instanceof HistoryError;
       const offline = !navigator.onLine && !known;
