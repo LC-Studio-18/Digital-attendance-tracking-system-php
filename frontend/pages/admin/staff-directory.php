@@ -25,13 +25,6 @@ requireAdmin();
 $navigationConfig = [
     'role' => $_SESSION['role'],
     'active' => 'staff',
-    'links' => [
-        'dashboard' => 'index.php',
-        'attendance' => 'pages/admin/attendance-log.php',
-        'staff' => 'pages/admin/staff-directory.php',
-        'add_employee' => '#add-employee-modal',
-        'logout' => 'logout.php',
-    ],
 ];
 
 ?>
@@ -84,7 +77,7 @@ $navigationConfig = [
             <div class="staff-directory__heading-text">
                 <nav class="staff-directory__breadcrumb" aria-label="Breadcrumb">
                     <ol>
-                        <li><a href="index.php">Workspace</a></li>
+                        <li><a href="dashboard-admin.php">Workspace</a></li>
                         <li class="staff-directory__breadcrumb-separator" aria-hidden="true">/</li>
                         <li aria-current="page">Staff Directory</li>
                     </ol>

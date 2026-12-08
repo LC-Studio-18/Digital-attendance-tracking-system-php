@@ -23,13 +23,33 @@ if (!in_array($role, ['admin', 'manager', 'staff'], true)) {
   return;
 }
 
-/* Items without a configured page or action are hidden. */
-$defaultLinks = [
-  'dashboard' => 'index.php',
-  'logout' => 'logout.php',
+$defaultLinksByRole = [
+  'admin' => [
+    'dashboard' => 'dashboard-admin.php',
+    'clock_in' => 'pages/clock-in.php',
+    'clock_out' => 'pages/clock-out.php',
+    'attendance' => 'pages/admin/attendance-log.php',
+    'staff' => 'pages/admin/staff-directory.php',
+    'add_employee' => 'pages/admin/staff-directory.php#add-employee-modal',
+    'logout' => 'logout.php',
+  ],
+  'manager' => [
+    'dashboard' => 'pages/staff/dashboard.php',
+    'clock_in' => 'pages/clock-in.php',
+    'clock_out' => 'pages/clock-out.php',
+    'attendance' => 'pages/staff/attendance-log.php',
+    'logout' => 'logout.php',
+  ],
+  'staff' => [
+    'dashboard' => 'pages/staff/dashboard.php',
+    'clock_in' => 'pages/clock-in.php',
+    'clock_out' => 'pages/clock-out.php',
+    'attendance' => 'pages/staff/attendance-log.php',
+    'logout' => 'logout.php',
+  ],
 ];
 
-$links = array_merge($defaultLinks, $navigationConfig['links'] ?? []);
+$links = array_merge($defaultLinksByRole[$role], $navigationConfig['links'] ?? []);
 
 $escapeNavigation = static function ($value): string {
   return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -37,6 +57,8 @@ $escapeNavigation = static function ($value): string {
 
 $navigationIcons = [
   'dashboard' => 'assets/images/DashIcon.svg',
+  'clock_in' => 'assets/images/NavIcon.svg',
+  'clock_out' => 'assets/images/NavIcon.svg',
   'attendance' => 'assets/images/NavIcon.svg',
   'staff' => 'assets/images/StaffIcon.svg',
   'logout' => 'assets/images/LogIcon.svg',
@@ -45,18 +67,22 @@ $navigationIcons = [
 $navigationItems = [
   'admin' => [
     'dashboard' => 'Dashboard',
+    'clock_in' => 'Clock In',
+    'clock_out' => 'Clock Out',
     'attendance' => 'Attendance Log',
     'staff' => 'Staff Directory',
     'add_employee' => 'Add Employee',
   ],
-  // Managers see the admin menu except Add Employee (admin only).
   'manager' => [
     'dashboard' => 'Dashboard',
+    'clock_in' => 'Clock In',
+    'clock_out' => 'Clock Out',
     'attendance' => 'Attendance Log',
-    'staff' => 'Staff Directory',
   ],
   'staff' => [
     'dashboard' => 'Dashboard',
+    'clock_in' => 'Clock In',
+    'clock_out' => 'Clock Out',
     'attendance' => 'Attendance Log',
   ],
 ];
@@ -182,7 +208,8 @@ $status = $profile['status'] ?? 'Live';
       <?php if (!empty($links['logout'])): ?>
         <a
           href="<?php echo $escapeNavigation($links['logout']); ?>"
-          class="profile-dropdown__logout">
+          class="profile-dropdown__logout"
+          data-logout>
 
           <img
             src="<?php echo $escapeNavigation($navigationIcons['logout']); ?>"
@@ -201,7 +228,7 @@ $status = $profile['status'] ?? 'Live';
   <aside class="sidebar" aria-label="Main navigation">
 
     <!-- Sidebar branding -->
-    <a href="index.php" class="sidebar__brand" aria-label="LC Attends home">
+    <a href="<?php echo $escapeNavigation($links['dashboard']); ?>" class="sidebar__brand" aria-label="LC Attends home">
 
       <img
         src="assets/images/LCLogo.svg"
@@ -307,7 +334,8 @@ $status = $profile['status'] ?? 'Live';
 
       <a
         href="<?php echo $escapeNavigation($links['logout']); ?>"
-        class="sidebar__logout">
+        class="sidebar__logout"
+        data-logout>
 
         <img
           src="<?php echo $escapeNavigation($navigationIcons['logout']); ?>"
@@ -327,9 +355,9 @@ $status = $profile['status'] ?? 'Live';
   <nav class="bottom-navigation" aria-label="Mobile navigation">
 
     <?php
-    $mobileItems = $role === 'staff'
-      ? ['dashboard', 'attendance']
-      : ['dashboard', 'attendance', 'staff'];
+    $mobileItems = $role === 'admin'
+      ? ['dashboard', 'clock_in', 'clock_out', 'attendance', 'staff']
+      : ['dashboard', 'clock_in', 'clock_out', 'attendance'];
     ?>
 
     <?php foreach ($mobileItems as $key): ?>

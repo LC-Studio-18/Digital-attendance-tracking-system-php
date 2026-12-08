@@ -32,10 +32,6 @@ $historyEndpoint = '../backend/api/admin/attendance-history.php';
 $navigationConfig = [
     'role' => $_SESSION['role'],
     'active' => 'attendance',
-    'links' => [
-        'attendance' => 'pages/admin/history.php',
-        'dashboard' => is_file($frontendPath . '/dashboard-admin.php') ? 'dashboard-admin.php' : 'index.php',
-    ],
 ];
 $sharedParts = $frontendPath . '/includes';
 $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');

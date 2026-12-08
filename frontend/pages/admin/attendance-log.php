@@ -13,12 +13,6 @@ requireAdmin();
 $navigationConfig = [
     'role' => $_SESSION['role'],
     'active' => 'attendance',
-    'links' => [
-        'dashboard' => 'index.php',
-        'attendance' => 'pages/admin/attendance-log.php',
-        'staff' => 'pages/admin/staff-directory.php',
-        'logout' => 'logout.php',
-    ],
 ];
 
 $attendanceRows = [];

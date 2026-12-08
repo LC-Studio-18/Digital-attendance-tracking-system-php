@@ -6,6 +6,14 @@ require_once __DIR__ . '/../../backend/includes/functions.php';
 
 requireLogin();
 
+$navigationConfig = [
+    'role' => $_SESSION['role'],
+    'active' => 'clock_in',
+];
+$dashboardUrl = $_SESSION['role'] === 'admin'
+    ? 'dashboard-admin.php'
+    : 'pages/staff/dashboard.php';
+
 // requireLogin() has loaded the database connection.
 $statement = getDatabaseConnection()->prepare('SELECT first_name FROM staff WHERE staff_id = :staff_id');
 $statement->execute([':staff_id' => $_SESSION['staff_id']]);
@@ -26,7 +34,9 @@ $employeeName = htmlspecialchars((string) $statement->fetchColumn(), ENT_QUOTES,
 </head>
 <body>
     <?php include __DIR__ . '/../includes/header.php'; ?>
+    <?php include __DIR__ . '/../includes/navigation.php'; ?>
 
+    <div class="page-content">
     <main class="clock-page">
         <!-- Used by both the "Checking Status" and "Clocked In" screens -->
          <div id="split-view" class="split-view">
@@ -55,7 +65,7 @@ $employeeName = htmlspecialchars((string) $statement->fetchColumn(), ENT_QUOTES,
                 <p id="sync-notice" role="status" hidden></p>
              </section>
  
-             <a id="dashboard-link" class="dashboard-link" href="index.php" hidden>View Dashboard</a>
+             <a id="dashboard-link" class="dashboard-link" href="<?php echo htmlspecialchars($dashboardUrl, ENT_QUOTES, 'UTF-8'); ?>" hidden>View Dashboard</a>
          </div>
  
          <div id="clock-view" hidden>
@@ -89,6 +99,7 @@ $employeeName = htmlspecialchars((string) $statement->fetchColumn(), ENT_QUOTES,
         </section>
     </div>
     </main>
+    </div>
     <dialog id="clock-dialog" class="clock-dialog" aria-labelledby="confirm-title">
          <div id="confirm-step">
              <svg class="calendar-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="32" rx="3"/><path d="M6 19h36M16 5v9M32 5v9"/></svg>
@@ -107,5 +118,6 @@ $employeeName = htmlspecialchars((string) $statement->fetchColumn(), ENT_QUOTES,
      </dialog>
     <script src="assets/js/status-states.js" defer></script>
     <script src="assets/js/clock-in.js" defer></script>
+    <script src="assets/js/pages/navigation.js"></script>
 </body>
 </html>

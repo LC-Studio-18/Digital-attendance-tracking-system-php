@@ -52,8 +52,7 @@
 }
 
 .f4-dashboard-admin {
-    display: grid;
-    grid-template-columns: 230px 1fr;
+    display: block;
     min-height: 100vh;
     margin: 0;
     font-family: Poppins, system-ui, sans-serif;
@@ -978,7 +977,7 @@
 
     .f4-dashboard-admin__main {
         display: block;
-        width: 100%;
+        width: auto;
         min-width: 0;
         padding: 16px 20px 90px;
     }

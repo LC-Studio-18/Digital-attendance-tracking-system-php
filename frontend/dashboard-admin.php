@@ -34,6 +34,19 @@ $secondInitial = $remainingName !== ''
 
 $initials = strtoupper($firstInitial . $secondInitial);
 
+$navigationConfig = [
+    'role' => 'admin',
+    'active' => 'dashboard',
+    'profile' => [
+        'initials' => $initials,
+        'name' => $adminDisplayName,
+        'access_label' => 'Admin Access',
+        'user_role' => 'Admin',
+        'organisation' => 'Life Choices Lansdowne',
+        'status' => 'Live',
+    ],
+];
+
 // Existing backend API endpoint.
 $dataUrl = '../backend/api/staff-onsite.php';
 ?>
@@ -63,127 +76,13 @@ $dataUrl = '../backend/api/staff-onsite.php';
 
 <body>
 
+<?php include __DIR__ . '/includes/header.php'; ?>
+<?php include __DIR__ . '/includes/navigation.php'; ?>
+
 <div class="f4-dashboard-admin">
 
-    <!-- SIDEBAR -->
-    <aside class="f4-dashboard-admin__side">
-
-        <div class="f4-dashboard-admin__brand f4-dashboard-admin__brand--sm">
-            <img
-                class="f4-dashboard-admin__brand-icon"
-                src="assets/images/lc-attends-icon.png"
-                alt=""
-            >
-
-            <span class="f4-dashboard-admin__brand-text">
-                <span class="f4-dashboard-admin__brand-lc">LC</span>
-                <span class="f4-dashboard-admin__brand-attends">Attends</span>
-            </span>
-        </div>
-
-        <nav class="f4-dashboard-admin__nav" aria-label="Main">
-
-            <a
-                class="f4-dashboard-admin__link--active"
-                href="dashboard-admin.php"
-                aria-current="page"
-            >
-                <svg class="f4-dashboard-admin__ic" viewBox="0 0 24 24">
-                    <rect x="3" y="3" width="7" height="7" rx="1"/>
-                    <rect x="14" y="3" width="7" height="7" rx="1"/>
-                    <rect x="3" y="14" width="7" height="7" rx="1"/>
-                    <rect x="14" y="14" width="7" height="7" rx="1"/>
-                </svg>
-                Dashboard
-            </a>
-
-            <a href="pages/admin/history.php">
-                <svg class="f4-dashboard-admin__ic" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="M12 7v5l3 2"/>
-                </svg>
-                Attendance log
-            </a>
-
-            <a href="pages/admin/staff-directory.php">
-                <svg class="f4-dashboard-admin__ic" viewBox="0 0 24 24">
-                    <circle cx="9" cy="8" r="3.5"/>
-                    <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>
-                </svg>
-                Staff Directory
-            </a>
-
-        </nav>
-
-        <a
-            class="f4-dashboard-admin__btn"
-            href="pages/admin/staff-directory.php#add-employee-modal"
-            style="text-align:center;margin-top:30px"
-        >
-            + Add Employee
-        </a>
-
-        <div class="f4-dashboard-admin__access">
-            <b>Admin Access</b><br>
-            <strong>Admin</strong><br>
-            Life Choices Lansdowne<br>
-            <span class="f4-dashboard-admin__live">Live</span>
-        </div>
-
-        <div class="f4-dashboard-admin__me">
-            <span class="f4-dashboard-admin__av">
-                <?= $initials ?>
-            </span>
-
-            <span>
-                <?= $adminName ?><br>
-                <small style="color:#9fb3b8">Admin</small>
-            </span>
-        </div>
-
-        <a class="f4-dashboard-admin__logout" href="logout.php">
-            <svg class="f4-dashboard-admin__ic" viewBox="0 0 24 24">
-                <path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9"/>
-            </svg>
-            Logout
-        </a>
-
-    </aside>
-
-
     <!-- MAIN DASHBOARD -->
-    <main class="f4-dashboard-admin__main">
-
-        <header class="f4-dashboard-admin__mhead">
-
-            <div class="f4-dashboard-admin__brand">
-
-                <img
-                    class="f4-dashboard-admin__brand-icon"
-                    src="assets/images/lc-attends-icon.png"
-                    alt=""
-                >
-
-                <span class="f4-dashboard-admin__brand-text">
-                    <span class="f4-dashboard-admin__brand-lc">LC</span>
-                    <span class="f4-dashboard-admin__brand-attends">Attends</span>
-                </span>
-
-            </div>
-
-            <button
-                type="button"
-                class="f4-dashboard-admin__av f4-dashboard-admin__profile-btn"
-                id="f4-dashboard-admin-profile-btn"
-                aria-label="Open profile"
-                aria-expanded="false"
-                aria-controls="f4-dashboard-admin-profile"
-            >
-                <?= $initials ?>
-            </button>
-
-        </header>
-
+    <main class="f4-dashboard-admin__main page-content">
 
         <!-- TOP BAR -->
         <div class="f4-dashboard-admin__top">
@@ -224,11 +123,11 @@ $dataUrl = '../backend/api/staff-onsite.php';
             </p>
 
             <div>
-                <a class="f4-dashboard-admin__btn" href="pages/admin/history.php">
+                <a class="f4-dashboard-admin__btn" href="pages/admin/attendance-log.php">
                     View Staff<span class="f4-dashboard-admin__hide-m"> Attendance</span>
                 </a>
 
-                <a class="f4-dashboard-admin__btn" href="pages/admin/history.php">
+                <a class="f4-dashboard-admin__btn" href="pages/admin/attendance-log.php">
                     Attendance<span class="f4-dashboard-admin__hide-m"> Log</span>
                 </a>
             </div>
@@ -573,113 +472,6 @@ $dataUrl = '../backend/api/staff-onsite.php';
     </main>
 
 
-    <!-- MOBILE NAVIGATION -->
-    <nav class="f4-dashboard-admin__bn" aria-label="Main mobile">
-
-        <a
-            class="f4-dashboard-admin__bn-link f4-dashboard-admin__link--active"
-            href="dashboard-admin.php"
-            aria-label="Dashboard"
-            aria-current="page"
-        >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" rx="1"/>
-                <rect x="14" y="3" width="7" height="7" rx="1"/>
-                <rect x="3" y="14" width="7" height="7" rx="1"/>
-                <rect x="14" y="14" width="7" height="7" rx="1"/>
-            </svg>
-        </a>
-
-        <a
-            class="f4-dashboard-admin__bn-link"
-            href="pages/admin/history.php"
-            aria-label="Attendance"
-        >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/>
-                <path d="M12 7v5l3 2"/>
-            </svg>
-        </a>
-
-        <a
-            class="f4-dashboard-admin__bn-link"
-            href="pages/admin/staff-directory.php"
-            aria-label="Staff"
-        >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="9" cy="8" r="3.5"/>
-                <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>
-                <circle cx="17" cy="7" r="3"/>
-                <path d="M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>
-            </svg>
-        </a>
-
-    </nav>
-
-
-    <!-- PROFILE BACKDROP -->
-    <div
-        class="f4-dashboard-admin__backdrop"
-        id="f4-dashboard-admin-profile-backdrop"
-        hidden
-    ></div>
-
-
-    <!-- PROFILE POPUP -->
-    <div
-        class="f4-dashboard-admin__profile"
-        id="f4-dashboard-admin-profile"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Profile details"
-        hidden
-    >
-
-        <button
-            type="button"
-            class="f4-dashboard-admin__profile-close"
-            id="f4-dashboard-admin-profile-close"
-            aria-label="Close profile"
-        >
-            &times;
-        </button>
-
-        <div class="f4-dashboard-admin__access">
-            <b>Admin Access</b><br>
-            <strong>Admin</strong><br>
-            Life Choices Lansdowne<br>
-            <span class="f4-dashboard-admin__live">Live</span>
-        </div>
-
-        <a class="f4-dashboard-admin__btn" href="pages/admin/staff-directory.php#add-employee-modal">
-            + Add Employee
-        </a>
-
-        <div class="f4-dashboard-admin__me">
-
-            <span class="f4-dashboard-admin__av">
-                <?= $initials ?>
-            </span>
-
-            <span>
-                <?= $adminName ?><br>
-                <small style="color:#9fb3b8">Admin</small>
-            </span>
-
-        </div>
-
-        <a class="f4-dashboard-admin__logout" href="logout.php">
-
-            <svg class="f4-dashboard-admin__ic" viewBox="0 0 24 24">
-                <path d="M9 4H5a1 1 0 00-1 1v14a1 1 0 001 1h4M16 8l4 4-4 4M20 12H9"/>
-            </svg>
-
-            Logout
-
-        </a>
-
-    </div>
-
 </div>
 
 
@@ -692,6 +484,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
 </script>
 
 <!-- Existing dashboard JavaScript handles the API request and dashboard UI. -->
+<script src="assets/js/pages/navigation.js"></script>
 <script src="assets/js/pages/dashboard-admin.js"></script>
 
 </body>

@@ -14,11 +14,6 @@ $staffId = (int) $_SESSION['staff_id'];
 $navigationConfig = [
     'role' => $_SESSION['role'],
     'active' => 'attendance',
-    'links' => [
-        'dashboard' => 'pages/staff/dashboard.php',
-        'attendance' => 'pages/staff/attendance-log.php',
-        'logout' => 'logout.php',
-    ],
 ];
 
 $attendanceRows = [];

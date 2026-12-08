@@ -52,9 +52,10 @@ $assetBase = rtrim(BASE_URL, '/');
 $role = isset($_SESSION['role']) && is_string($_SESSION['role']) ? $_SESSION['role'] : '';
 $name = isset($_SESSION['name']) && is_string($_SESSION['name']) ? trim($_SESSION['name']) : '';
 
-// The shared navigation knows the roles 'admin' and 'employee'. Team 1 login
-// can also record 'staff'/'manager', so map every non-admin role to employee.
-$navigationRole = $role === '' ? '' : ($role === 'admin' ? 'admin' : 'employee');
+// Render navigation only for roles supported by the shared layout.
+$navigationRole = in_array($role, ['admin', 'manager', 'staff'], true)
+    ? $role
+    : '';
 
 $initials = '';
 if ($name !== '') {
@@ -64,11 +65,7 @@ if ($name !== '') {
 
 $navigationConfig = [
     'role' => $navigationRole,
-    'active' => 'dashboard',
-    'links' => [
-        'dashboard' => 'index.php',
-        'logout' => 'api/logout',
-    ],
+    'active' => 'checkin',
     'profile' => [
         'initials' => $initials,
         'name' => $name,
