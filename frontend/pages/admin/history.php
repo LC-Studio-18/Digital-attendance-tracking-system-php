@@ -25,6 +25,13 @@ if (!function_exists('requireAdmin')) {
 // Ask Team 1's guard to check the user before showing attendance.
 requireAdmin();
 
+$navigationName = trim((string) ($_SESSION['name'] ?? '')) ?: 'Admin';
+$navigationNameParts = preg_split('/\s+/', $navigationName) ?: [];
+$navigationInitials = strtoupper(
+    mb_substr($navigationNameParts[0] ?? 'A', 0, 1)
+    . (count($navigationNameParts) > 1 ? mb_substr(end($navigationNameParts), 0, 1) : '')
+);
+
 // Attendance history is always loaded from the attendance history API.
 $historyEndpoint = '../backend/api/admin/attendance-history.php';
 
@@ -33,8 +40,19 @@ $navigationConfig = [
     'role' => $_SESSION['role'],
     'active' => 'attendance',
     'links' => [
-        'attendance' => 'pages/admin/history.php',
         'dashboard' => is_file($frontendPath . '/dashboard-admin.php') ? 'dashboard-admin.php' : 'index.php',
+        'attendance' => 'pages/admin/history.php',
+        'staff' => 'pages/admin/staff-directory.php',
+        'add_employee' => 'pages/admin/staff-directory.php#add-employee-modal',
+        'logout' => 'logout.php',
+    ],
+    'profile' => [
+        'initials' => $navigationInitials,
+        'name' => $navigationName,
+        'access_label' => 'Admin Access',
+        'user_role' => 'Admin',
+        'organisation' => 'Life Choices Lansdowne',
+        'status' => 'Live',
     ],
 ];
 $sharedParts = $frontendPath . '/includes';
@@ -53,7 +71,8 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/component.css">
-  <link rel="stylesheet" href="assets/css/attendance-history.css">
+  <link rel="stylesheet" href="assets/css/navigation.css">
+  <link rel="stylesheet" href="assets/css/pages/attendance-history.css">
   <link rel="stylesheet" href="assets/css/pages/corrections.css">
 </head>
 <body>

@@ -32,12 +32,12 @@ $roleLabel = htmlspecialchars(ucfirst($_SESSION['role']), ENT_QUOTES, 'UTF-8');
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap">
-  <link rel="stylesheet" href="assets/css/variables.css">
-  <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/layout.css">
-  <link rel="stylesheet" href="assets/css/component.css">
-  <link rel="stylesheet" href="assets/css/status-card.css">
-  <link rel="stylesheet" href="assets/css/status-badge.css">
+  <link rel="stylesheet" href="./assets/css/variables.css">
+  <link rel="stylesheet" href="./assets/css/base.css">
+  <link rel="stylesheet" href="./assets/css/layout.css">
+  <link rel="stylesheet" href="./assets/css/component.css">
+  <link rel="stylesheet" href="./assets/css/status-card.css">
+  <link rel="stylesheet" href="./assets/css/status-badge.css">
   <script src="assets/js/status-api.js" defer></script>
   <script src="assets/js/status-states.js" defer></script>
   <script src="assets/js/status-badge.js" defer></script>

@@ -19,7 +19,7 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
   <link rel="stylesheet" href="./assets/css/base.css" />
   <link rel="stylesheet" href="./assets/css/layout.css" />
   <link rel="stylesheet" href="./assets/css/component.css" />
-  <link rel="stylesheet" href="./assets/css/login.css" />
+  <link rel="stylesheet" href="./assets/css/pages/login.css" />
 </head>
 <body class="login-page">
   <header class="login-topbar">
@@ -144,6 +144,6 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
     <span class="login-footer-text">&copy; 2026 LC ATTENDS</span>
   </footer>
 
-  <script type="module" src="./assets/js/login.js"></script>
+  <script type="module" src="./assets/js/pages/login.js"></script>
 </body>
 </html>
