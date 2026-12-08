@@ -7,6 +7,7 @@ require_once __DIR__ . '/../models/AttendanceModel.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/error-handler.php';
 require_once __DIR__ . '/../includes/IdempotencyService.php';
+require_once __DIR__ . '/../includes/location-payload.php';
 
 // Clock-in only accepts POST requests.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -31,7 +32,8 @@ $requestToken = is_array($input) && isset($input['request_token'])
     && is_string($input['request_token'])
         ? $input['request_token']
         : null;
-
+// Validate the location fields (422 on bad data). Standard sign-in is 'MANUAL'.
+$location = parseLocationPayload($input, 'MANUAL');
 // Connect to the database.
 $pdo = getDatabaseConnection();
 
@@ -118,6 +120,11 @@ if (
         'You already have an active clock-in session.',
         'ALREADY_CLOCKED_IN'
     );
+}
+
+// Save the location on a brand-new clock-in (not on a replay).
+if (($result['ok'] ?? false) === true && ($result['replayed'] ?? false) === false) {
+    saveAttendanceLocation($pdo, (int) ($result['record']['record_id'] ?? 0), $location, 'in', 'MANUAL');
 }
 
 // Return the standard API response.
