@@ -1,4 +1,4 @@
-USE attendance_db;
+-- Requires 002_qr_clock_in.sql to have been applied first (adds method, qr_code_id).
 
 ALTER TABLE attendance
   ADD COLUMN latitude                      DECIMAL(10, 8) NULL AFTER method,

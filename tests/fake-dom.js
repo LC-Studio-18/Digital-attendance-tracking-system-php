@@ -298,7 +298,8 @@ function createControllerHarness(options = {}) {
         fetchImpl = null,
         statusEndpoint = '',
         statusApi = false,
-        dashboard = false
+        dashboard = false,
+        location = 'captured'      // NEW: 'captured', or 'denied' | 'unavailable' | 'timeout'
     } = options;
 
     const bySelector = new Map();
@@ -445,8 +446,24 @@ function createControllerHarness(options = {}) {
     if (scannerAvailable) {
         sandbox.QrScanner = StubScanner;
     }
-
+    sandbox.SignInLocation = {
+        captureRequired: async function () {
+            if (location !== 'captured') {
+                const error = new Error('Location unavailable');
+                error.userMessage = 'Location unavailable';
+                error.code = 'LOCATION_' + location.toUpperCase();
+                throw error;
+            }
+            return {
+                latitude: -33.9249,
+                longitude: 18.4241,
+                location_accuracy_m: 10,
+                location_status: 'captured'
+            };
+        }
+    };
     sandbox.window = sandbox;
+
     vm.createContext(sandbox);
     vm.runInContext(CONTROLLER_SOURCE, sandbox);
 
