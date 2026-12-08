@@ -187,10 +187,7 @@ $navigationConfig = [
     <!-- Reuse the shared application footer. -->
     <?php include __DIR__ . '/../../includes/footer.php'; ?>
 
-<<<<<<< HEAD
     <!-- Load shared navigation behaviour. -->
-=======
->>>>>>> team4
     <script src="assets/js/pages/navigation.js"></script>
 
     <!-- Enhance native department fields with the shared Figma-style dropdown. -->

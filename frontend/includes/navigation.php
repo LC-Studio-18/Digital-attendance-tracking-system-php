@@ -42,8 +42,6 @@ $defaultLinksByRole = [
   ],
   'staff' => [
     'dashboard' => 'pages/staff/dashboard.php',
-    'clock_in' => 'pages/clock-in.php',
-    'clock_out' => 'pages/clock-out.php',
     'attendance' => 'pages/staff/attendance-log.php',
     'logout' => 'logout.php',
   ],
@@ -81,8 +79,6 @@ $navigationItems = [
   ],
   'staff' => [
     'dashboard' => 'Dashboard',
-    'clock_in' => 'Clock In',
-    'clock_out' => 'Clock Out',
     'attendance' => 'Attendance Log',
   ],
 ];

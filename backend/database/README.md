@@ -147,13 +147,13 @@ A check constraint makes sure `clock_out` is never earlier than `clock_in`.
 
 | Column | Type | Notes |
 |---|---|---|
-| `audit_id` | INT UNSIGNED | Primary key, auto increment |
-| `record_id` | INT UNSIGNED | Foreign key to `attendance` |
-| `changed_by` | INT UNSIGNED | Foreign key to `staff` (who made the correction) |
+| `id` | INT UNSIGNED | Primary key, auto increment |
+| `attendance_id` | INT UNSIGNED | Foreign key to `attendance` |
+| `admin_id` | INT UNSIGNED | Foreign key to `staff` (who made the correction) |
 | `old_clock_in`, `old_clock_out` | DATETIME | Values before the correction |
 | `new_clock_in`, `new_clock_out` | DATETIME | Values after the correction |
-| `reason` | VARCHAR(255) | Required |
-| `changed_at` | DATETIME | Default current time |
+| `reason_modified` | VARCHAR(800) | Required |
+| `modified_at` | DATETIME | Default current time |
 
 A record counts as corrected when at least one `audit_logs` row exists for it.
 
@@ -166,8 +166,8 @@ staff 1 ---< attendance 1 ---< audit_logs >--- 1 staff (changed_by)
 | Foreign key | Behaviour |
 |---|---|
 | `attendance.staff_id` to `staff.staff_id` | Cannot delete a staff member who has records |
-| `audit_logs.record_id` to `attendance.record_id` | Deleting a record deletes its audit rows |
-| `audit_logs.changed_by` to `staff.staff_id` | Cannot delete a staff member who made corrections |
+| `audit_logs.attendance_id` to `attendance.record_id` | Deleting a record deletes its audit rows |
+| `audit_logs.admin_id` to `staff.staff_id` | Cannot delete a staff member who made corrections |
 
 ### Indexes
 
@@ -175,8 +175,8 @@ staff 1 ---< attendance 1 ---< audit_logs >--- 1 staff (changed_by)
 |---|---|
 | `attendance (staff_id, clock_in)` | Recent records, today and weekly hours |
 | `attendance (staff_id, clock_out)` | Finding the open shift (`clock_out IS NULL`) |
-| `audit_logs (record_id)` | Corrected-entry lookup |
-| `audit_logs (changed_by)` | Who made corrections |
+| `audit_logs (attendance_id)` | Corrected-entry lookup |
+| `audit_logs (admin_id)` | Who made corrections |
 | UNIQUE `staff.employee_number`, `staff.email` | Login lookup and duplicate prevention |
 
 ## Security
@@ -238,7 +238,7 @@ SELECT EXISTS (SELECT 1 FROM attendance
 
 -- Last 10 records with the corrected flag
 SELECT r.record_id, r.clock_in, r.clock_out,
-       EXISTS (SELECT 1 FROM audit_logs a WHERE a.record_id = r.record_id) AS is_corrected
+       EXISTS (SELECT 1 FROM audit_logs a WHERE a.attendance_id = r.record_id) AS is_corrected
 FROM attendance r
 WHERE r.staff_id = :staff_id
 ORDER BY r.clock_in DESC

@@ -34,19 +34,6 @@ $secondInitial = $remainingName !== ''
 
 $initials = strtoupper($firstInitial . $secondInitial);
 
-$navigationConfig = [
-    'role' => 'admin',
-    'active' => 'dashboard',
-    'profile' => [
-        'initials' => $initials,
-        'name' => $adminDisplayName,
-        'access_label' => 'Admin Access',
-        'user_role' => 'Admin',
-        'organisation' => 'Life Choices Lansdowne',
-        'status' => 'Live',
-    ],
-];
-
 // Existing backend API endpoint.
 $dataUrl = '../backend/api/staff-onsite.php';
 
@@ -91,27 +78,17 @@ $navigationConfig = [
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/layout.css">
     <link rel="stylesheet" href="assets/css/component.css">
-<<<<<<< HEAD
-=======
     <link rel="stylesheet" href="assets/css/navigation.css">
->>>>>>> team4
     <link rel="stylesheet" href="assets/css/pages/dashboard-admin.css">
 </head>
 
 <body>
 
-<<<<<<< HEAD
-<?php include __DIR__ . '/includes/header.php'; ?>
-=======
->>>>>>> team4
 <?php include __DIR__ . '/includes/navigation.php'; ?>
 
 <div class="f4-dashboard-admin">
 
     <!-- MAIN DASHBOARD -->
-<<<<<<< HEAD
-    <main class="f4-dashboard-admin__main page-content">
-=======
     <main class="f4-dashboard-admin__main">
 
         <header class="f4-dashboard-admin__mhead">
@@ -120,7 +97,7 @@ $navigationConfig = [
 
                 <img
                     class="f4-dashboard-admin__brand-icon"
-                    src="assets/img/lc-attends-icon.png"
+                    src="assets/images/lc-attends-icon.png"
                     alt=""
                 >
 
@@ -132,8 +109,6 @@ $navigationConfig = [
             </div>
 
         </header>
-
->>>>>>> team4
 
         <!-- TOP BAR -->
         <div class="f4-dashboard-admin__top">
@@ -525,7 +500,6 @@ $navigationConfig = [
 </script>
 
 <!-- Existing dashboard JavaScript handles the API request and dashboard UI. -->
-<script src="assets/js/pages/navigation.js"></script>
 <script src="assets/js/pages/dashboard-admin.js"></script>
 <script src="assets/js/pages/navigation.js" defer></script>
 
