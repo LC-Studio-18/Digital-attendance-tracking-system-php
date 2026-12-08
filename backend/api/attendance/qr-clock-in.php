@@ -23,6 +23,7 @@ require_once __DIR__ . '/../../includes/error-handler.php';
 require_once __DIR__ . '/../../includes/IdempotencyService.php';
 require_once __DIR__ . '/../../models/AttendanceModel.php';
 require_once __DIR__ . '/../../services/qr-clock-in-service.php';
+require_once __DIR__ . '/../../includes/location-payload.php';
 
 // The front controller may already have a session; startSession() is a no-op
 // when one is active, so this also works when the file is hit directly.
@@ -65,6 +66,11 @@ if (is_array($decoded) && isset($decoded['request_token']) && is_string($decoded
 } elseif (isset($_POST['request_token']) && is_string($_POST['request_token'])) {
     $requestToken = $_POST['request_token'];
 }
+
+// Validate the location fields (422 on bad data). Skipped when not logged in so
+// the existing 401 still wins. QR sign-in is tagged 'QR'.
+$location = $getCurrentUserId() === null ? null : parseLocationPayload($decoded, 'QR');
+
 
 // The shared services all need the same PDO handle, so create it once and pass
 // it into the closures below rather than opening extra connections.
@@ -137,6 +143,12 @@ $result = processQrClockIn(
     $createAttendance,
     $bindRequestToken
 );
+
+// Tag the new row as 'QR' and save its location (fresh 201 only, never a replay).
+if ($location !== null && (int) ($result['status'] ?? 0) === 201) {
+    saveAttendanceLocation($pdo, (int) ($result['body']['data']['record']['record_id'] ?? 0), $location, 'in', 'QR');
+}
+
 
 // A replay/invalid/mismatch result is already shaped for the S2-13B helper,
 // which maps it to 200/400/403 without exposing internals. The helper exits.
