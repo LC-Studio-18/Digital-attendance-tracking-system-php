@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // API endpoint owned by the S2-19d backend task.
-    const STAFF_LIST_API = '../backend/api/admin/staff-list.php';
+    const STAFF_LIST_API = '/api/create_staff.php?list=1';
 
     // Keep mock data disabled. The page must show an error if the API
     // is not available instead of silently displaying fake staff records.

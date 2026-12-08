@@ -5,7 +5,7 @@ declare(strict_types=1);
 /**
  * S2-09B clock-out tests (model + HTTP endpoint). Run from the project root:
  *   TEST_DB_USER=root TEST_DB_PASS=yourpass php tests/clock_out_test.php
- * Optional: TEST_DB_HOST (default 127.0.0.1), TEST_DB_PORT (default 3306),
+ * Optional: TEST_DB_HOST (default 127.0.0.1), TEST_DB_PORT (default 3307),
  * TEST_HTTP_PORT (default 8765).
  *
  * Builds a throwaway database "attendance_test" (it is DROPPED first) and runs the
@@ -21,7 +21,7 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/../backend/models/AttendanceModel.php';
 
 $dbHost = getenv('TEST_DB_HOST') ?: '127.0.0.1';
-$dbPort = (int) (getenv('TEST_DB_PORT') ?: 3306);
+$dbPort = (int) (getenv('TEST_DB_PORT') ?: 3307);
 $dbUser = getenv('TEST_DB_USER') ?: 'root';
 $dbPass = getenv('TEST_DB_PASS') ?: '';
 $httpPort = (int) (getenv('TEST_HTTP_PORT') ?: 8765);
@@ -29,7 +29,8 @@ $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH
 
 $pdo = new PDO("mysql:host=$dbHost;port=$dbPort;charset=utf8mb4", $dbUser, $dbPass, $options);
 $pdo->exec('DROP DATABASE IF EXISTS attendance_test');
-foreach (['schema.sql', 's2-09b_add_duration_seconds.sql', 's2-09b_add_clock_out_request_token.sql', 's2-10b_one_open_session_per_user.sql'] as $file) {    $pdo->exec(str_replace('attendance_db', 'attendance_test', file_get_contents(__DIR__ . '/../database/' . $file)));
+foreach (['schema.sql', 's2-09b_add_duration_seconds.sql', 's2-09b_add_clock_out_request_token.sql', 's2-10b_one_open_session_per_user.sql'] as $file) {
+    $pdo->exec(str_replace('attendance_db', 'attendance_test', file_get_contents(__DIR__ . '/../backend/database/' . $file)));
 }
 // exec() on several statements leaves results pending; reconnect before querying.
 $pdo = new PDO("mysql:host=$dbHost;port=$dbPort;dbname=attendance_test;charset=utf8mb4", $dbUser, $dbPass, $options);
@@ -99,7 +100,7 @@ foreach (['backend/api', 'backend/controllers', 'backend/models', 'backend/inclu
 foreach (['api/clock-out.php', 'controllers/clock-out.php', 'models/AttendanceModel.php', 'includes/error-handler.php', 'includes/functions.php', 'includes/session.php', 'config/config.php', 'config/database.php'] as $file) {
     copy(__DIR__ . "/../backend/$file", "$root/backend/$file");
 }
-file_put_contents("$root/config/credentials.php", '<?php return ' . var_export([
+file_put_contents("$root/backend/config/credentials.php", '<?php return ' . var_export([
     'host' => $dbHost, 'port' => $dbPort, 'database' => 'attendance_test',
     'username' => $dbUser, 'password' => $dbPass,
 ], true) . ';');

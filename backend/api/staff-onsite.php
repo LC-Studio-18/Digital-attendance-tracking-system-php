@@ -2,24 +2,17 @@
 
 declare(strict_types=1);
 
-session_start();
-
 header('Content-Type: application/json; charset=utf-8');
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/error-handler.php';
+require_once __DIR__ . '/../includes/session.php';
 
-// Only admins may access this API.
-if (
-    empty($_SESSION['staff_id']) ||
-    empty($_SESSION['role']) ||
-    $_SESSION['role'] !== 'admin'
-) {
-    http_response_code(401);
+sendNoCacheHeaders();
+requireAdminApi();
 
-    echo json_encode([
-        'success' => false,
-        'message' => 'Authentication required.'
-    ]);
-
-    exit;
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+    header('Allow: GET');
+    sendJsonError(405, 'Method not allowed.', 'METHOD_NOT_ALLOWED');
 }
 
 // Connect to the database.

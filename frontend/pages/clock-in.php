@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../backend/includes/functions.php';
 
 requireLogin();
+$csrfToken = generateCsrfToken();
 
 $navigationConfig = [
     'role' => $_SESSION['role'],
@@ -18,12 +19,27 @@ $dashboardUrl = $_SESSION['role'] === 'admin'
 $statement = getDatabaseConnection()->prepare('SELECT first_name FROM staff WHERE staff_id = :staff_id');
 $statement->execute([':staff_id' => $_SESSION['staff_id']]);
 $employeeName = htmlspecialchars((string) $statement->fetchColumn(), ENT_QUOTES, 'UTF-8');
+$profileName = trim((string) ($_SESSION['name'] ?? $employeeName));
+$profileParts = preg_split('/\s+/', $profileName) ?: [];
+$profileInitials = strtoupper(
+    substr($profileParts[0] ?? '', 0, 1)
+    . substr($profileParts[count($profileParts) - 1] ?? '', 0, 1)
+);
+$navigationConfig['profile'] = [
+    'initials' => $profileInitials,
+    'name' => $profileName,
+    'access_label' => ucfirst((string) $_SESSION['role']) . ' Access',
+    'user_role' => ucfirst((string) $_SESSION['role']),
+    'organisation' => 'Life Choices Lansdowne',
+    'status' => 'Live',
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
     <title>LC Attends | Clock in</title>
     <base href="../">
     <link rel="stylesheet" href="assets/css/variables.css">

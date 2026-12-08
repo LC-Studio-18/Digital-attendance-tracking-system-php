@@ -2,40 +2,26 @@
 
 declare(strict_types=1);
 
-header('Content-Type: application/json; charset=utf-8');
-
 // Load the database, session and attendance history service.
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/session.php';
+require_once __DIR__ . '/../../includes/functions.php';
+require_once __DIR__ . '/../../includes/error-handler.php';
 require_once __DIR__ . '/../../services/attendanceHistoryService.php';
+
+header('Content-Type: application/json; charset=utf-8');
+sendNoCacheHeaders();
 
 // Start the existing application session.
 startSession();
 
 // Check whether the user is logged in.
-if (
-    !isset($_SESSION['staff_id'], $_SESSION['role']) ||
-    !is_scalar($_SESSION['staff_id']) ||
-    !is_string($_SESSION['role'])
-) {
-    http_response_code(401);
-    echo json_encode(['error' => 'Authentication required.']);
-    exit;
-}
-
-// Only administrators may view attendance history.
-if ($_SESSION['role'] !== 'admin') {
-    http_response_code(403);
-    echo json_encode(['error' => 'Access denied.']);
-    exit;
-}
+requireAdminApi();
 
 // Only allow GET requests.
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     header('Allow: GET');
-    http_response_code(405);
-    echo json_encode(['error' => 'Method not allowed.']);
-    exit;
+    sendJsonError(405, 'Method not allowed.', 'METHOD_NOT_ALLOWED');
 }
 
 try {
@@ -54,26 +40,34 @@ try {
     );
 
     if ($page === false) {
-        http_response_code(400);
-        echo json_encode(['error' => 'Page must be a positive integer.']);
-        exit;
+        sendJsonError(400, 'Page must be a positive integer.', 'INVALID_PAGE');
     }
 
     $result = getAttendanceHistory($pdo, $filters, $page);
 
     // Include the five most recent attendance activity events.
     $result['recent_activity'] = getRecentAttendanceActivity($pdo);
+    $onsite = (int) $pdo->query(
+        "SELECT COUNT(DISTINCT s.staff_id)
+         FROM staff s
+         INNER JOIN attendance a ON a.staff_id = s.staff_id
+         WHERE s.is_active = 1 AND a.clock_out IS NULL"
+    )->fetchColumn();
+    $allStaff = (int) $pdo->query(
+        'SELECT COUNT(*) FROM staff WHERE is_active = 1'
+    )->fetchColumn();
+    $result['summary'] = [
+        'onsite' => $onsite,
+        'all_staff' => $allStaff,
+        'offsite' => max(0, $allStaff - $onsite),
+    ];
 
-    http_response_code(200);
-    echo json_encode($result);
+    sendJsonSuccess(200, 'Attendance history retrieved successfully.', 'ATTENDANCE_HISTORY_SUCCESS', $result);
 
 } catch (InvalidArgumentException $exception) {
-    http_response_code(400);
-    echo json_encode(['error' => $exception->getMessage()]);
+    sendJsonError(400, $exception->getMessage(), 'INVALID_FILTER');
 
 } catch (Throwable $exception) {
-    error_log($exception->getMessage());
-
-    http_response_code(500);
-    echo json_encode(['error' => 'An unexpected server error occurred.']);
+    error_log('Attendance history failed: ' . $exception->getMessage());
+    sendJsonError(500, 'An unexpected server error occurred.', 'INTERNAL_SERVER_ERROR');
 }

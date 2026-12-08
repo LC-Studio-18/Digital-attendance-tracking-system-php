@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS attendance (
   staff_id    INT UNSIGNED NOT NULL,
   clock_in    DATETIME     NOT NULL,
   clock_out   DATETIME     NULL,
+  request_token VARCHAR(64) NULL,
+  duration_seconds INT UNSIGNED NULL,
+  clock_out_request_token VARCHAR(64) NULL,
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_attendance_staff

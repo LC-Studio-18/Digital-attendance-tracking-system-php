@@ -16,9 +16,8 @@
       const value = (page.get(pageName) || "").trim();
       if (value) query.set(apiName, value);
     }
-    // The export file sits one folder up from the history API (no /admin/).
-    const path = root.dataset.endpoint.replace(/admin\/attendance-history\.php.*$/, "export-attendance-csv.php");
-    const url = new URL(path, document.baseURI);
+    const url = new URL(root.dataset.endpoint, document.baseURI);
+    url.searchParams.set("export", "1");
     url.search = query.toString();
     return url;
   }

@@ -125,6 +125,13 @@
     // after a successful response, so a slow or lost reply cannot create a
     // second attendance record.
     let requestToken = null;
+    let csrfToken = null;
+
+    async function getCsrfToken() {
+        if (csrfToken) return csrfToken;
+        csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || null;
+        return csrfToken;
+    }
 
     if (!status || !video || !placeholder || !cameraButton || !stopButton || !manualButton ||
         !fallback || !fallbackMessage || !form || !codeInput || !submitButton || !result ||
@@ -506,12 +513,14 @@
             return { pending: true };
         }
 
+        const csrf = await getCsrfToken();
         const response = await fetch(endpoint, {
             method: 'POST',
             credentials: 'same-origin',
             headers: {
                 'Accept': 'application/json',
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf
             },
             body: JSON.stringify({ qrToken: qrToken, request_token: token })
         });

@@ -87,6 +87,12 @@ try {
         sendJsonResponse(400, false, 'Email already exists.');
     }
 
+    $existingNumber = $pdo->prepare('SELECT staff_id FROM staff WHERE employee_number = :employee_number LIMIT 1');
+    $existingNumber->execute([':employee_number' => $employeeNumber]);
+    if ($existingNumber->fetch(PDO::FETCH_ASSOC)) {
+        sendJsonResponse(400, false, 'Employee number already exists.');
+    }
+
     $temporaryPassword = generateTemporaryPassword();
     if (!validatePassword($temporaryPassword)) {
         throw new RuntimeException('Generated temporary password does not meet password requirements.');

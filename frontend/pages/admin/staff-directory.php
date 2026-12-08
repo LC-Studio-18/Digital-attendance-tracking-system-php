@@ -21,10 +21,28 @@ sendNoCacheHeaders();
 // Only authenticated administrators may access this page.
 requireAdmin();
 
+$profileName = trim((string) ($_SESSION['name'] ?? ''));
+if ($profileName === '') {
+    $profileName = 'Admin';
+}
+$profileParts = preg_split('/\s+/', $profileName) ?: [];
+$profileInitials = strtoupper(
+    substr($profileParts[0] ?? '', 0, 1)
+    . substr($profileParts[count($profileParts) - 1] ?? '', 0, 1)
+);
+
 // Configure the shared navigation for the Staff Directory page.
 $navigationConfig = [
     'role' => $_SESSION['role'],
     'active' => 'staff',
+    'profile' => [
+        'initials' => $profileInitials,
+        'name' => $profileName,
+        'access_label' => 'Admin Access',
+        'user_role' => 'Admin',
+        'organisation' => 'Life Choices Lansdowne',
+        'status' => 'Live',
+    ],
 ];
 
 ?>

@@ -4,6 +4,16 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/config.php';
 
+if (!function_exists('log_error_entry')) {
+    function log_error_entry(string $message, ?string $file = null, ?int $line = null): void
+    {
+        $location = $file !== null
+            ? $message . ' in ' . $file . ($line !== null ? ':' . $line : '')
+            : $message;
+        writeApplicationErrorLog($location);
+    }
+}
+
 /**
  * Sends a standard JSON API response and ends the current request.
  *
@@ -46,6 +56,8 @@ if (!function_exists('sendJsonResponse')) {
         }
 
         http_response_code($httpStatus);
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
         header('Content-Type: application/json; charset=utf-8');
 
         $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -359,11 +371,9 @@ if (!function_exists('sendIdempotencyResponse')) {
 }
 
 set_exception_handler(function (Throwable $exception): void {
-    log_error_entry(
-        'Uncaught ' . get_class($exception) . ': ' . $exception->getMessage(),
-        $exception->getFile(),
-        $exception->getLine()
-    );
+    $logMessage = 'Uncaught ' . get_class($exception) . ': ' . $exception->getMessage()
+        . ' in ' . $exception->getFile() . ':' . $exception->getLine();
+    log_error_entry($logMessage, $exception->getFile(), $exception->getLine());
 
     if (!headers_sent()) {
         http_response_code(500);
@@ -371,11 +381,11 @@ set_exception_handler(function (Throwable $exception): void {
 
     // TODO: Plug in shared alert email helper here for critical exceptions if required by team
 
-    if (defined('APP_DEBUG') && APP_DEBUG) {
-        $logMessage .= PHP_EOL . $exception->getTraceAsString();
-    }
-
-    error_log($logMessage);
+    writeApplicationErrorLog(
+        $logMessage . ((defined('APP_DEBUG') && APP_DEBUG)
+            ? PHP_EOL . $exception->getTraceAsString()
+            : '')
+    );
 
     // Debug mode affects internal logging only; API responses stay generic.
     sendJsonError(500, 'An unexpected error occurred. Please try again later.', 'INTERNAL_SERVER_ERROR');
@@ -389,14 +399,17 @@ register_shutdown_function(function (): void {
 
     $fatalTypes = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR];
     if (in_array($lastError['type'], $fatalTypes, true)) {
+        $fatalLogMessage = "Fatal Error ({$lastError['type']}): {$lastError['message']}";
         log_error_entry(
-            "Fatal Error ({$lastError['type']}): {$lastError['message']}",
+            $fatalLogMessage,
             $lastError['file'],
             $lastError['line']
         );
-    }
-    writeApplicationErrorLog($logMessage);
+        writeApplicationErrorLog($fatalLogMessage);
 
-    // Debug mode affects internal logging only; API responses stay generic.
-    sendJsonError(500, 'An unexpected error occurred. Please try again later.', 'INTERNAL_SERVER_ERROR');
+        // Debug mode affects internal logging only; API responses stay generic.
+        if (!headers_sent()) {
+            sendJsonError(500, 'An unexpected error occurred. Please try again later.', 'INTERNAL_SERVER_ERROR');
+        }
+    }
 });

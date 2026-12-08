@@ -4,5 +4,7 @@
 USE attendance_db;
 
 ALTER TABLE attendance
+  ADD COLUMN request_token VARCHAR(64) NULL AFTER clock_out,
+  ADD CONSTRAINT uq_attendance_request_token UNIQUE (request_token),
   ADD COLUMN clock_out_request_token VARCHAR(64) NULL AFTER duration_seconds,
   ADD CONSTRAINT uq_attendance_clock_out_request_token UNIQUE (clock_out_request_token);

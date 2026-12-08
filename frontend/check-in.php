@@ -39,6 +39,8 @@ if (is_file($sessionFile)) {
     } elseif (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
+    require_once __DIR__ . '/../backend/includes/functions.php';
+    $csrfToken = generateCsrfToken();
 } elseif (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -81,8 +83,8 @@ $hasNavigationScript = is_file(__DIR__ . '/assets/js/pages/navigation.js');
 $hasStatusStatesScript = is_file(__DIR__ . '/assets/js/status-states.js');
 $hasStatusStatesStyles = is_file(__DIR__ . '/assets/css/status-states.css');
 
-$checkInEndpoint = $assetBase . '/api/qr-clock-in';
-$statusEndpoint = $assetBase . '/api/clock-status';
+$checkInEndpoint = $assetBase . '/clock-in-submit.php';
+$statusEndpoint = $assetBase . '/clock-in-status.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -90,6 +92,7 @@ $statusEndpoint = $assetBase . '/api/clock-status';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0f172a">
+    <meta name="csrf-token" content="<?= $e($csrfToken) ?>">
     <title><?= $e(APP_NAME . ' | QR check-in') ?></title>
 
     <!-- Shared layout styles first, then the check-in page styles so the

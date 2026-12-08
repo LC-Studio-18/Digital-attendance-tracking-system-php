@@ -5,6 +5,13 @@
   const LOGIN_PAGE = "login.php";
   const TIME_ZONE = "Africa/Johannesburg";
   const REQUEST_TIMEOUT = 15000;
+  let csrfToken = null;
+
+  async function getCsrfToken() {
+    if (csrfToken) return csrfToken;
+    csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || null;
+    return csrfToken;
+  }
 
   const byId = (id) => document.getElementById(id);
   const button = byId("clock-out-button");
@@ -189,9 +196,10 @@
     render();
 
     try {
+      const csrf = await getCsrfToken();
       const data = await requestJson(CLOCK_OUT_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrf },
         body: JSON.stringify({ request_token: token }),
       });
 

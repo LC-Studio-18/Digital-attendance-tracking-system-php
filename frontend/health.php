@@ -6,6 +6,11 @@ header('Content-Type: text/plain; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
+if (($_GET['onsite'] ?? '') === '1') {
+    require_once __DIR__ . '/../backend/api/staff-onsite.php';
+    exit;
+}
+
 require_once __DIR__ . '/../backend/config/database.php';
 
 try {

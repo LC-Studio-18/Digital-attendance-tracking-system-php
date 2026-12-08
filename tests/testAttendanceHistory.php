@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../services/attendanceHistoryService.php';
+require_once __DIR__ . '/../backend/services/attendanceHistoryService.php';
 
 // Test 1: No filters should return an empty WHERE clause.
 $result = buildAttendanceHistoryFilters([]);

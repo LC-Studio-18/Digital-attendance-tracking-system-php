@@ -30,6 +30,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 
 // Shared login check (S2-05 / S2-06): starts the session and returns 401 if not logged in.
 requireLogin();
+
+if (!validateCsrfToken()) {
+    sendJsonError(403, 'Invalid or missing CSRF token.', 'CSRF_INVALID');
+}
 $staffId = (int) $_SESSION['staff_id'];
 
 // request_token arrives in the JSON body (S2-13B). Same rules as IdempotencyService.

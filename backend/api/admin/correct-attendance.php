@@ -8,9 +8,11 @@ require_once __DIR__ . '/../../includes/audit-logger.php';
 require_once __DIR__ . '/../../includes/attendance-functions.php';
 
 header('Content-Type: application/json; charset=utf-8');
+sendNoCacheHeaders();
 
 // Only POST requests are allowed.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: POST');
     http_response_code(405);
     echo json_encode([
         'status' => 'error',
@@ -21,6 +23,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 // Existing authentication handles 401 and 403 responses.
 requireAdmin();
+
+if (!validateCsrfToken()) {
+    sendCorrectionResponse(403, [
+        'status' => 'error',
+        'code' => 'CSRF_INVALID',
+        'message' => 'Invalid or missing CSRF token.'
+    ]);
+}
 
 function sendCorrectionResponse(int $statusCode, array $response): void
 {

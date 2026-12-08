@@ -1,7 +1,10 @@
 <?php
 require_once __DIR__ . '/../backend/includes/session.php';
+require_once __DIR__ . '/../backend/includes/functions.php';
 
 startSession();
+sendNoCacheHeaders();
+$csrfToken = generateCsrfToken();
 
 $loginError = isset($_SESSION['login_error']) ? (string) $_SESSION['login_error'] : '';
 $oldEmail = isset($_SESSION['old_email']) ? (string) $_SESSION['old_email'] : '';
@@ -66,6 +69,7 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
       </div>
 
       <form id="loginForm" action="./login-submit.php" method="post" novalidate>
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
         <div class="login-field">
           <label for="email" class="login-label--email">Email address</label>
           <div class="login-input-wrap">

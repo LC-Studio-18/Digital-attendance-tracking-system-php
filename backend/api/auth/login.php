@@ -7,9 +7,14 @@ require_once __DIR__ . '/../../includes/Staff.php';
 require_once __DIR__ . '/../../includes/login-controller.php';
 require_once __DIR__ . '/../../includes/session.php';
 require_once __DIR__ . '/../../includes/functions.php';
+require_once __DIR__ . '/../../includes/error-handler.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    redirectTo('/frontend/login.php');
+    sendJsonError(405, 'Use POST to log in.', 'METHOD_NOT_ALLOWED');
+}
+
+if (!validateCsrfToken()) {
+    sendJsonError(403, 'Invalid or missing CSRF token.', 'CSRF_INVALID');
 }
 
 try {

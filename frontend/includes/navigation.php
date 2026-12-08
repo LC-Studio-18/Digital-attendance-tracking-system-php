@@ -42,6 +42,8 @@ $defaultLinksByRole = [
   ],
   'staff' => [
     'dashboard' => 'pages/staff/dashboard.php',
+    'clock_in' => 'pages/clock-in.php',
+    'clock_out' => 'pages/clock-out.php',
     'attendance' => 'pages/staff/attendance-log.php',
     'logout' => 'logout.php',
   ],
@@ -79,6 +81,8 @@ $navigationItems = [
   ],
   'staff' => [
     'dashboard' => 'Dashboard',
+    'clock_in' => 'Clock In',
+    'clock_out' => 'Clock Out',
     'attendance' => 'Attendance Log',
   ],
 ];
@@ -103,8 +107,15 @@ $placeholderNames = [
   'staff' => 'Staff Name',
 ];
 
-$initials = $profile['initials'] ?? $placeholderInitials[$role];
-$name = $profile['name'] ?? $placeholderNames[$role];
+$sessionName = trim((string) ($_SESSION['name'] ?? $_SESSION['staff_name'] ?? ''));
+$derivedParts = preg_split('/\s+/', $sessionName) ?: [];
+$derivedInitials = strtoupper(
+  substr($derivedParts[0] ?? '', 0, 1)
+  . substr($derivedParts[count($derivedParts) - 1] ?? '', 0, 1)
+);
+
+$initials = $profile['initials'] ?? ($derivedInitials !== '' ? $derivedInitials : $placeholderInitials[$role]);
+$name = $profile['name'] ?? ($sessionName !== '' ? $sessionName : $placeholderNames[$role]);
 $accessLabel = $profile['access_label'] ?? (ucfirst($role) . ' Access');
 $userRole = $profile['user_role'] ?? ucfirst($role);
 $organisation = $profile['organisation'] ?? 'Location';

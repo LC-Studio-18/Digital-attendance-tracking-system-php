@@ -259,7 +259,7 @@ function assertGenericDatabaseError(string $label, string $url, string $sessionI
     }
 }
 
-$credentialsPath = __DIR__ . '/../config/credentials.php';
+$credentialsPath = __DIR__ . '/../backend/config/credentials.php';
 if (!is_file($credentialsPath)) {
     reportBlocked('Attendance query scenarios', 'config/credentials.php is missing.');
     reportBlocked('Endpoint scenarios', 'the test database connection is not configured.');

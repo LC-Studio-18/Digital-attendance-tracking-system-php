@@ -23,13 +23,29 @@ require_once __DIR__ . '/../../includes/error-handler.php';
 require_once __DIR__ . '/../../includes/IdempotencyService.php';
 require_once __DIR__ . '/../../models/AttendanceModel.php';
 require_once __DIR__ . '/../../services/qr-clock-in-service.php';
+require_once __DIR__ . '/../../includes/functions.php';
 
 // The front controller may already have a session; startSession() is a no-op
 // when one is active, so this also works when the file is hit directly.
 startSession();
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    header('Allow: POST');
     sendJsonError(405, 'Only POST requests are allowed.', 'METHOD_NOT_ALLOWED');
+}
+
+requireLogin(static function (string $reason): void {
+    sendJsonError(
+        $reason === 'forbidden' ? 403 : 401,
+        $reason === 'forbidden'
+            ? 'Your account is not permitted to access this resource.'
+            : 'You must be logged in to access this resource.',
+        $reason === 'forbidden' ? 'FORBIDDEN' : 'UNAUTHENTICATED'
+    );
+});
+
+if (!validateCsrfToken()) {
+    sendJsonError(403, 'Invalid or missing CSRF token.', 'CSRF_INVALID');
 }
 
 // S2-06: the session is the only source of identity. Client-supplied ids are

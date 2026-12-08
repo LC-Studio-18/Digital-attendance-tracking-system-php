@@ -154,6 +154,9 @@
 
   // Check the response before displaying its records and page counts.
   function adaptResponse(payload) {
+    if (payload?.data && typeof payload.data === "object") {
+      payload = payload.data;
+    }
     if (!Array.isArray(payload?.records)) throw new Error("Missing attendance records");
     const records = payload.records.map(adaptRecord);
     if (new Set(records.map((record) => record.id)).size !== records.length) {

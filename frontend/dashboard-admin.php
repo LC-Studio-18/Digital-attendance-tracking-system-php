@@ -3,16 +3,8 @@
 // S2-16b - Live onsite dashboard page (admin).
 // Dashboard data is retrieved through the backend onsite staff API.
 
-session_start();
-
-// Admin-only access.
-if (
-    empty($_SESSION['role']) ||
-    $_SESSION['role'] !== 'admin'
-) {
-    header('Location: login.php');
-    exit;
-}
+require_once __DIR__ . '/../backend/includes/functions.php';
+requireAdmin();
 
 // Admin details.
 $adminDisplayName = trim((string) ($_SESSION['name'] ?? ''));
@@ -35,7 +27,7 @@ $secondInitial = $remainingName !== ''
 $initials = strtoupper($firstInitial . $secondInitial);
 
 // Existing backend API endpoint.
-$dataUrl = '../backend/api/staff-onsite.php';
+$dataUrl = 'health.php?onsite=1';
 
 $navigationConfig = [
     'role' => $_SESSION['role'],

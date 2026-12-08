@@ -10,6 +10,7 @@ require_once __DIR__ . '/../includes/IdempotencyService.php';
 
 // Clock-in only accepts POST requests.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Allow: POST');
     sendJsonError(
         405,
         'Only POST requests are allowed.',
@@ -19,6 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 // Verify that the employee is authenticated.
 requireLogin();
+
+if (!validateCsrfToken()) {
+    sendJsonError(403, 'Invalid or missing CSRF token.', 'CSRF_INVALID');
+}
 
 // Get the authenticated employee's ID from the session.
 $staffId = (int) $_SESSION['staff_id'];

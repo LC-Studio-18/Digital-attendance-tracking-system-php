@@ -28,6 +28,26 @@ try {
     // Allow this endpoint to handle database connection failures.
     $pdo = getDatabaseConnection(true);
 
+    $search = trim((string) ($_GET['search'] ?? $_GET['q'] ?? ''));
+    $department = trim((string) ($_GET['department'] ?? ''));
+    $conditions = [];
+    $params = [];
+    if ($search !== '') {
+        $conditions[] = "(employee_number LIKE :search
+            OR first_name LIKE :search_first
+            OR last_name LIKE :search_last
+            OR email LIKE :search_email)";
+        $params[':search'] = '%' . $search . '%';
+        $params[':search_first'] = '%' . $search . '%';
+        $params[':search_last'] = '%' . $search . '%';
+        $params[':search_email'] = '%' . $search . '%';
+    }
+    if ($department !== '') {
+        $conditions[] = 'department = :department';
+        $params[':department'] = $department;
+    }
+    $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+
     $sql = '
         SELECT
             staff_id AS id,
@@ -42,6 +62,7 @@ try {
                 ELSE "Inactive"
             END AS status
         FROM staff
+        ' . $where . '
         ORDER BY
             is_active DESC,
             last_name ASC,
@@ -50,7 +71,7 @@ try {
     ';
 
     $statement = $pdo->prepare($sql);
-    $statement->execute();
+    $statement->execute($params);
 
     $staffMembers = $statement->fetchAll(PDO::FETCH_ASSOC);
 

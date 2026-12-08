@@ -98,6 +98,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error('The attendance correction service is not configured for this site.');
                 }
 
+                const csrfResponse = await fetch('../backend/api/auth/csrf-token.php', {
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store'
+                });
+                const csrfBody = await csrfResponse.json();
+                const csrfToken = csrfBody?.data?.csrf_token || csrfBody?.csrf_token;
+                if (!csrfToken) throw new Error('Unable to prepare a secure request.');
+
                 const response = await fetch(url, {
                     method: 'POST',
                     credentials: 'same-origin',
@@ -105,7 +114,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     cache: 'no-store',
                     headers: {
                         Accept: 'application/json',
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
                     },
                     body: JSON.stringify(payload)
                 });
