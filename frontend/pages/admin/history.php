@@ -26,7 +26,7 @@ if (!function_exists('requireAdmin')) {
 requireAdmin();
 
 // Attendance history is always loaded from the attendance history API.
-$historyEndpoint = '../backend/api/admin/attendance-history.php';
+$historyEndpoint = 'includes/attendance-history-bridge.php';
 
 // Tell the shared navigation which page is active.
 $navigationConfig = [
@@ -277,25 +277,18 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
     </footer>
   </form>
 </dialog>
-<?php if (is_file($frontendPath . '/assets/js/pages/navigation.js')): ?>
-  <script src="assets/js/pages/navigation.js" defer></script>
-<?php endif; ?>
-<?php if ($hasSharedStatus): ?>
-  <script src="assets/js/status-states.js" defer></script>
-<?php endif; ?>
 <template id="historyPencil">
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true" focusable="false">
     <path d="m14.7 5.3 4 4M4 20l4.5-1 10.1-10.1a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"></path>
   </svg>
-ccccccccccccccccccocccccccccccccccccccccccccccccccccccccccccccccccc</template>
-<script src="assets/js/attendance-history.js" defer></script>
-<script src="assets/js/edit-time-modal.js" defer></script>
-<script src="assets/js/export-csv.js" defer></script>
-<script src="assets/js/edit-attendance.js" defer></script>
+</template>
+<!-- Clean, single set of scripts -->
 <script src="assets/js/pages/attendance-history.js" defer></script>
-<!-- Keep the existing modal UI. Only load correction submission scripts after ownership is resolved. -->
 <script src="assets/js/pages/edit-time-modal.js" defer></script>
-<script src="assets/js/pages/export-feedback.js" defer></script>
+<script src="assets/js/pages/edit-attendance.js" defer></script>
 <script src="assets/js/pages/export-csv.js" defer></script>
+<script src="assets/js/pages/export-feedback.js" defer></script>
+<script src="assets/js/pages/navigation.js" defer></script>
+
 </body>
 </html>
