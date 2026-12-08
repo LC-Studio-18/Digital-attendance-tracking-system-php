@@ -104,7 +104,13 @@ document.addEventListener('DOMContentLoaded', () => {
       submitBtn.textContent = 'Signing in...';
     }
 
+<<<<<<< HEAD
     fetch('./pages/staff/dashboard.php?api=login', {
+=======
+    // Relative path: resolves against login.php, so it works whether the
+    // site root is the project folder (/frontend/...) or the frontend folder.
+    fetch('pages/staff/dashboard.php?api=login', {
+>>>>>>> team4
       method: 'POST',
       headers: {
         'Accept': 'application/json',
@@ -135,8 +141,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // onsite dashboard and everyone else to the employee dashboard.
         const role = payload && payload.staff ? payload.staff.role : '';
         const destination = role === 'admin'
+<<<<<<< HEAD
           ? './dashboard-admin.php'
           : './pages/staff/dashboard.php';
+=======
+          ? 'dashboard-admin.php'
+          : 'pages/staff/dashboard.php';
+>>>>>>> team4
         window.location.assign(destination);
       })
       .catch((error) => {

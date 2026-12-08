@@ -49,6 +49,26 @@ $navigationConfig = [
 
 // Existing backend API endpoint.
 $dataUrl = '../backend/api/staff-onsite.php';
+
+$navigationConfig = [
+    'role' => $_SESSION['role'],
+    'active' => 'dashboard',
+    'links' => [
+        'dashboard' => 'dashboard-admin.php',
+        'attendance' => 'pages/admin/history.php',
+        'staff' => 'pages/admin/staff-directory.php',
+        'add_employee' => 'pages/admin/staff-directory.php#add-employee-modal',
+        'logout' => 'logout.php',
+    ],
+    'profile' => [
+        'initials' => $initials,
+        'name' => $adminDisplayName,
+        'access_label' => 'Admin Access',
+        'user_role' => 'Admin',
+        'organisation' => 'Life Choices Lansdowne',
+        'status' => 'Live',
+    ],
+];
 ?>
 
 <!DOCTYPE html>
@@ -71,34 +91,55 @@ $dataUrl = '../backend/api/staff-onsite.php';
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/layout.css">
     <link rel="stylesheet" href="assets/css/component.css">
+<<<<<<< HEAD
+=======
+    <link rel="stylesheet" href="assets/css/navigation.css">
+>>>>>>> team4
     <link rel="stylesheet" href="assets/css/pages/dashboard-admin.css">
 </head>
 
 <body>
 
+<<<<<<< HEAD
 <?php include __DIR__ . '/includes/header.php'; ?>
+=======
+>>>>>>> team4
 <?php include __DIR__ . '/includes/navigation.php'; ?>
 
 <div class="f4-dashboard-admin">
 
     <!-- MAIN DASHBOARD -->
+<<<<<<< HEAD
     <main class="f4-dashboard-admin__main page-content">
+=======
+    <main class="f4-dashboard-admin__main">
+
+        <header class="f4-dashboard-admin__mhead">
+
+            <div class="f4-dashboard-admin__brand">
+
+                <img
+                    class="f4-dashboard-admin__brand-icon"
+                    src="assets/img/lc-attends-icon.png"
+                    alt=""
+                >
+
+                <span class="f4-dashboard-admin__brand-text">
+                    <span class="f4-dashboard-admin__brand-lc">LC</span>
+                    <span class="f4-dashboard-admin__brand-attends">Attends</span>
+                </span>
+
+            </div>
+
+        </header>
+
+>>>>>>> team4
 
         <!-- TOP BAR -->
         <div class="f4-dashboard-admin__top">
 
             <span class="f4-dashboard-admin__crumb">
                 Workspace / Overview
-            </span>
-
-            <button class="f4-dashboard-admin__bell" aria-label="Notifications">
-                <svg class="f4-dashboard-admin__ic" viewBox="0 0 24 24" style="width:22px;height:22px">
-                    <path d="M6 17V11a6 6 0 0112 0v6l2 2H4l2-2zM10 21h4"/>
-                </svg>
-            </button>
-
-            <span class="f4-dashboard-admin__av" title="<?= $adminName ?>">
-                <?= $initials ?>
             </span>
 
         </div>
@@ -486,6 +527,7 @@ $dataUrl = '../backend/api/staff-onsite.php';
 <!-- Existing dashboard JavaScript handles the API request and dashboard UI. -->
 <script src="assets/js/pages/navigation.js"></script>
 <script src="assets/js/pages/dashboard-admin.js"></script>
+<script src="assets/js/pages/navigation.js" defer></script>
 
 </body>
 </html>
