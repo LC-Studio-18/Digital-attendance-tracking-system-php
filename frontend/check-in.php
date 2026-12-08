@@ -234,7 +234,6 @@ $statusEndpoint = $assetBase . '/api/clock-status';
     <script src="<?= $e($assetBase . '/assets/js/status-states.js') ?>"></script>
     <?php endif; ?>
     <script src="<?= $e($assetBase . '/assets/js/qr-scanner.js') ?>"></script>
-    <script src="<?= $e($assetBase . '/assets/js/geolocation.js') ?>"></script>
     <script src="<?= $e($assetBase . '/assets/js/check-in.js') ?>"></script>
     <?php if ($hasNavigationScript): ?>
     <script src="<?= $e($assetBase . '/assets/js/pages/navigation.js') ?>"></script>
