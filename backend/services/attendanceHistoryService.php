@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-echo password_hash('Password123!', PASSWORD_DEFAULT);
 /**
  * Builds reusable SQL filters for searching attendance history by date
  * and employee. The same filters can be used by the history endpoint
