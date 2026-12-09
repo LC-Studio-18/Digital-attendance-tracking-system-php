@@ -514,6 +514,9 @@
         }
 
         const csrf = await getCsrfToken();
+        // Location is required: throws a friendly error (shown with "Try again") if it fails.
+        const location = await window.SignInLocation.captureRequired();
+
         const response = await fetch(endpoint, {
             method: 'POST',
             credentials: 'same-origin',
@@ -522,7 +525,7 @@
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': csrf
             },
-            body: JSON.stringify({ qrToken: qrToken, request_token: token })
+            body: JSON.stringify(Object.assign({ qrToken: qrToken, request_token: token, method: 'QR' }, location))
         });
 
         // The contract promises JSON. An HTML 200 from a proxy or a 404 page

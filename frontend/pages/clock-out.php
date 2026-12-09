@@ -142,6 +142,7 @@ $navigationConfig['profile'] = [
          </div>
      </dialog>
     <script src="assets/js/status-states.js" defer></script>
+    <script src="assets/js/geolocation.js" defer></script>
     <script src="assets/js/clock-out.js" defer></script>
     <script src="assets/js/pages/navigation.js"></script>
 </body>

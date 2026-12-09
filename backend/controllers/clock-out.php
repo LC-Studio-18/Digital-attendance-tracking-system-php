@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/error-handler.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../models/AttendanceModel.php';
-
+require_once __DIR__ . '/../includes/location-payload.php';
 /**
  * Answers a request whose token has already closed a session, then exits.
  * The owner gets the original result again; anyone else is rejected.
@@ -44,6 +44,9 @@ if ($token === '' || strlen($token) > 64) {
     sendJsonError(400, 'A valid request token is required.', 'INVALID_REQUEST_TOKEN');
 }
 
+// Validate the location fields (422 on bad data).
+$location = parseLocationPayload($body);
+
 $model = new AttendanceModel(getDatabaseConnection());
 
 // A retry of a clock-out that was already saved.
@@ -74,5 +77,9 @@ if ($record === null) {
     // No open session: never clocked in, or already clocked out.
     sendJsonError(409, 'You have no active clock-in session to clock out of.', 'NO_ACTIVE_SESSION');
 }
+
+// Save the check-out location on the record that was just closed.
+saveAttendanceLocation(getDatabaseConnection(), (int) $record['record_id'], $location, 'out');
+
 
 sendJsonSuccess(200, 'Clock-out recorded.', 'CLOCK_OUT_RECORDED', ['record' => $record]);

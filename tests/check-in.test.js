@@ -62,6 +62,8 @@ test('a configured endpoint receives a JSON POST with the QR token', async () =>
     const sentBody = JSON.parse(harness.fetchCalls[0].init.body);
     assert.equal(sentBody.qrToken, 'STAFF-42');
     assert.equal(sentBody.request_token, 'request-token-1');
+    assert.equal(sentBody.location_status, 'captured');
+    assert.equal(sentBody.latitude, -33.9249);
     assert.equal(harness.elements.confirmation.hidden, false);
     assert.match(harness.elements.confirmationTitle.textContent, /clocked in/i);
     assert.match(harness.elements.confirmationDetail.textContent, /2026-11-27 08:00:00/);
@@ -137,6 +139,26 @@ test('a backend error message is shown instead of a fake success', async () => {
     assert.equal(harness.elements.submitButton.disabled, false);
     assert.equal(harness.dispatchedEvents.length, 0);
 });
+
+
+test('a backend error message is shown instead of a fake success', async () => {
+    const harness = createControllerHarness({
+        endpoint: '/api/check-in.php',
+        fetchImpl: async () => ({
+            ok: false,
+            json: async () => ({ message: 'This code was already used.' })
+        })
+    });
+    harness.elements.codeInput.value = 'STAFF-42';
+
+    await harness.elements.form.emit('submit');
+
+    assert.equal(harness.elements.result.dataset.state, 'error');
+    assert.match(harness.elements.result.textContent, /already used/);
+    assert.equal(harness.elements.submitButton.disabled, false);
+    assert.equal(harness.dispatchedEvents.length, 0);
+});
+
 
 test('QR-specific error codes map to friendly messages', async () => {
     const cases = [

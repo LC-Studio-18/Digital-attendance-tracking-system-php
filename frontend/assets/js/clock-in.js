@@ -203,11 +203,13 @@
     render();
 
     try {
+            // Location is required: throws a friendly error (shown with "Try again") if it fails.
+      const location = await SignInLocation.captureRequired();
       const csrf = await getCsrfToken();
       const data = await requestJson(CLOCK_IN_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF-TOKEN": csrf },
-        body: JSON.stringify({ request_token: token }),
+        body: JSON.stringify({ request_token: token, method: "MANUAL", ...location }),
       });
       const record = data.record || data;
 
