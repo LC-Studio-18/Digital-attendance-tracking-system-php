@@ -46,16 +46,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // TASK 2: SESSION CHECK
 // =====================================================================
 
-startSession();
+// requireLogin() starts the session, enforces the session expiry and re-checks
+// in the database that the account still exists and is active. Every failure
+// keeps this endpoint's documented 401 "Not authenticated" response.
+requireLogin(static function (string $reason): void {
+    respond(401, ['error' => 'Not authenticated']);
+});
 
 // SECURITY: staff_id comes ONLY from the session, never from URL or body.
-$staffId = $_SESSION['staff_id'] ?? null;
-
-// Valid = an int, or a string of digits only. Anything else = not logged in.
-if (!is_int($staffId) && !(is_string($staffId) && ctype_digit($staffId))) {
-    respond(401, ['error' => 'Not authenticated']);
-}
-$staffId = (int) $staffId;
+// requireLogin() has already confirmed it is a positive integer or digit string.
+$staffId = (int) $_SESSION['staff_id'];
 
 try {
     $pdo = getDatabaseConnection();

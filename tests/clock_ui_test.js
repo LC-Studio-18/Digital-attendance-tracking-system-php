@@ -32,6 +32,7 @@ function load(script, server) {
   const document = {
     visibilityState: "visible",
     getElementById: byId,
+    querySelector: () => ({ content: "test-csrf" }),
     querySelectorAll: () => [],
     addEventListener(type, fn) { documentListeners[type] = fn; },
   };

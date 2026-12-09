@@ -105,11 +105,28 @@
     const time = formatTime(now);
 
     document.querySelectorAll(".js-greeting").forEach((element) => {
-      element.textContent = greeting;
+      setText(element, greeting);
     });
-    byId("date-line").textContent = `${date} • ${time}`;
-    byId("card-time").textContent = time;
-    byId("card-date").textContent = date;
+    setText(byId("date-line"), `${date} • ${time}`);
+    setText(byId("card-time"), time);
+    setText(byId("card-date"), date);
+  }
+
+  // Only touch the DOM when the text really changed, so the per-second tick doesn't repaint everything.
+  const lastText = new WeakMap();
+  function setText(element, text) {
+    if (lastText.get(element) === text) return;
+    lastText.set(element, text);
+    element.textContent = text;
+  }
+
+  // Tell a dashboard open in another tab to refresh (it listens for this key).
+  function notifyDashboard() {
+    try {
+      localStorage.setItem("attendance:clock-updated", String(Date.now()));
+    } catch {
+      // Storage can be blocked. The dashboard still refreshes on its own timer.
+    }
   }
 
   // userMessage is the text Team 6's error card displays.
@@ -196,6 +213,7 @@
 
       state.clockedInAt = parseServerTime(record.clock_in);
       state.view = "clockedIn";
+      notifyDashboard();
     } catch (error) {
       // The shift may already be open, e.g. the first reply was lost.
       if (!(await loadStatus().catch(() => false))) {

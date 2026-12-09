@@ -7,29 +7,12 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../services/attendanceHistoryService.php';
 require_once __DIR__ . '/../includes/session.php';
 
-startSession();
-
-// Check whether the user is logged in.
-if (
-    !isset($_SESSION['staff_id'], $_SESSION['role']) ||
-    !is_scalar($_SESSION['staff_id']) ||
-    !is_string($_SESSION['role'])
-) {
-    header('Content-Type: application/json; charset=utf-8');
-    http_response_code(401);
-
-    echo json_encode(['error' => 'Authentication required.']);
-    exit;
-}
-
-// Only administrators may export attendance records.
-if ($_SESSION['role'] !== 'admin') {
-    header('Content-Type: application/json; charset=utf-8');
-    http_response_code(403);
-
-    echo json_encode(['error' => 'Access denied.']);
-    exit;
-}
+// Only active administrators may export attendance records. requireAdminApi()
+// enforces the session expiry and re-checks the role and active status in the
+// database, so a deactivated or demoted admin loses access immediately instead
+// of keeping it until their session cookie expires. It answers with JSON 401
+// or 403 for API requests.
+requireAdminApi();
 
 // Only allow GET requests.
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
