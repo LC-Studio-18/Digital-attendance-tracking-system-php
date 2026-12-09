@@ -97,7 +97,7 @@ $root = sys_get_temp_dir() . '/s2-09b-' . bin2hex(random_bytes(4));
 foreach (['backend/api', 'backend/controllers', 'backend/models', 'backend/includes', 'backend/config', 'config'] as $dir) {
     mkdir("$root/$dir", 0700, true);
 }
-foreach (['api/clock-out.php', 'controllers/clock-out.php', 'models/AttendanceModel.php', 'includes/error-handler.php', 'includes/functions.php', 'includes/session.php', 'config/config.php', 'config/database.php'] as $file) {
+foreach (['api/clock-out.php', 'controllers/clock-out.php', 'models/AttendanceModel.php', 'includes/alert.php', 'includes/error-handler.php', 'includes/functions.php', 'includes/location-payload.php', 'includes/session.php', 'config/config.php', 'config/database.php'] as $file) {
     copy(__DIR__ . "/../backend/$file", "$root/backend/$file");
 }
 file_put_contents("$root/backend/config/credentials.php", '<?php return ' . var_export([
@@ -105,7 +105,7 @@ file_put_contents("$root/backend/config/credentials.php", '<?php return ' . var_
     'username' => $dbUser, 'password' => $dbPass,
 ], true) . ';');
 // Test-only login helper. It exists only in the temporary copy.
-file_put_contents("$root/backend/test-login.php", '<?php require __DIR__ . "/includes/session.php"; startAuthenticatedSession(["staff_id" => (int) $_GET["id"], "role" => "staff"]);');
+file_put_contents("$root/backend/test-login.php", '<?php require __DIR__ . "/includes/session.php"; startAuthenticatedSession(["staff_id" => (int) $_GET["id"], "role" => "staff"]); $_SESSION["csrf_token"] = "clock-out-test-csrf";');
 
 $server = proc_open(
     [PHP_BINARY, '-S', "127.0.0.1:$httpPort", '-t', "$root/backend"],
@@ -124,7 +124,7 @@ for ($i = 0; $i < 50; $i++) {
 function request(string $method, string $path, ?string $cookie = null, ?string $body = null): array
 {
     global $httpPort;
-    $headers = "Content-Type: application/json\r\n" . ($cookie ? "Cookie: $cookie\r\n" : '');
+    $headers = "Content-Type: application/json\r\nX-CSRF-TOKEN: clock-out-test-csrf\r\n" . ($cookie ? "Cookie: $cookie\r\n" : '');
     $context = stream_context_create(['http' => ['method' => $method, 'header' => $headers, 'content' => $body ?? '', 'ignore_errors' => true]]);
     $raw = file_get_contents("http://127.0.0.1:$httpPort$path", false, $context);
     preg_match('#\s(\d{3})#', $http_response_header[0], $m);

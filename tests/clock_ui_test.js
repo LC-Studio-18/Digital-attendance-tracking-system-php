@@ -40,6 +40,14 @@ function load(script, server) {
     location: { replace: (url) => page.redirects.push(url) },
     addEventListener() {},
     navigator: { onLine: true },
+    SignInLocation: {
+      captureRequired: async () => ({
+        latitude: -33.9249,
+        longitude: 18.4241,
+        location_accuracy_m: 10,
+        location_status: "captured",
+      }),
+    },
     crypto: globalThis.crypto,
     setTimeout, clearTimeout,
   };
@@ -55,6 +63,7 @@ function load(script, server) {
   };
   const context = vm.createContext({
     window, document, fetch, AbortController, Intl, Date, console, clearTimeout,
+    SignInLocation: window.SignInLocation,
     setInterval: () => 0,
     // Long timers (redirects, request timeouts) are recorded, not waited for.
     setTimeout: (fn, ms) => (ms >= 3000 ? page.timers.push({ fn, ms }) : setTimeout(fn, ms)),
