@@ -39,19 +39,40 @@
 
   function pad(n) { n = String(n); return n.length < 2 ? '0' + n : n; }
 
+  function parseDate(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    var text = value.trim();
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(text)) {
+      text = text.replace(' ', 'T') + '+02:00';
+    }
+    var date = new Date(text);
+    return isNaN(date.getTime()) ? null : date;
+  }
+
   // "08:30", "8:30:15" or an ISO timestamp -> "08:30" in SAST.
   function formatSince(value) {
     if (typeof value !== 'string' || !value.trim()) return null;
     var text = value.trim();
     var m = /^(\d{1,2}):(\d{2})(:\d{2})?$/.exec(text);
     if (m) return pad(m[1]) + ':' + m[2];
-    var d = new Date(text);
-    if (isNaN(d.getTime())) return null;
+    var d = parseDate(text);
+    if (!d) return null;
     return new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Africa/Johannesburg',
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23'
+    }).format(d);
+  }
+
+  function formatDate(value) {
+    var d = parseDate(value);
+    if (!d) return null;
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Johannesburg',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
     }).format(d);
   }
 
@@ -91,9 +112,15 @@
           if (mySeq !== seq) return; // superseded by a newer request
           var status = parseStatus(json);
           if (!status) throw new Error('Unusable status data');
+          var data = json[CONTRACT.dataField];
+          var timestamp = data[CONTRACT.timestampField];
+          if (!timestamp && status === 'IN' && data.attendance) {
+            timestamp = data.attendance.clock_in;
+          }
           emit({
             status: status,
-            since: formatSince(json[CONTRACT.dataField][CONTRACT.timestampField])
+            since: formatSince(timestamp),
+            date: formatDate(timestamp)
           });
         })
         .catch(function (err) {
@@ -134,6 +161,7 @@
     getStore: getStore,
     parseStatus: parseStatus,
     formatSince: formatSince,
+    formatDate: formatDate,
     CLOCK_SUCCESS_EVENT: CLOCK_SUCCESS_EVENT,
     configure: function (opts) { Object.assign(options, opts || {}); }
   };

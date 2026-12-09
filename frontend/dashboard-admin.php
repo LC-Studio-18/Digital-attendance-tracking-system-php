@@ -333,8 +333,8 @@ $navigationConfig = [
         </div>
 
 
-        <!-- EARLY ARRIVALS AND GOOGLE SHEETS -->
-        <div class="f4-dashboard-admin__grid2" style="margin-top:16px">
+        <!-- EARLY ARRIVALS -->
+        <div class="f4-dashboard-admin__grid2 f4-dashboard-admin__grid2--single" style="margin-top:16px">
 
             <section
                 class="f4-dashboard-admin__card f4-dashboard-admin__early"
@@ -385,54 +385,6 @@ $navigationConfig = [
                 >
                     No early arrivals recorded this week.
                 </div>
-
-            </section>
-
-
-            <!-- GOOGLE SHEETS -->
-            <section
-                class="f4-dashboard-admin__card f4-dashboard-admin__sheets"
-                aria-labelledby="f4-dashboard-admin-h-sheets"
-            >
-
-                <div style="display:flex;justify-content:space-between;align-items:center">
-
-                    <h3 id="f4-dashboard-admin-h-sheets">
-                        Google Sheets
-                    </h3>
-
-                    <span
-                        class="f4-dashboard-admin__tag"
-                        id="f4-dashboard-admin-sh-status"
-                    >
-                        Not connected
-                    </span>
-
-                </div>
-
-                <small id="f4-dashboard-admin-sh-sync">
-                    Not synced yet
-                </small>
-
-                <p>
-                    <strong style="color:var(--ink)">
-                        Your attendance, backed up.
-                    </strong>
-                </p>
-
-                <p>
-                    Connect your organisation's spreadsheet to enable automatic backups.
-                </p>
-
-                <a
-                    class="f4-dashboard-admin__btn"
-                    id="f4-dashboard-admin-sh-open"
-                    href="#"
-                    target="_blank"
-                    rel="noopener"
-                >
-                    Open Spreadsheet ↗
-                </a>
 
             </section>
 

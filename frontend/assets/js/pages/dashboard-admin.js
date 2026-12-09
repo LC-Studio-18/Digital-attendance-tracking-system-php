@@ -8,9 +8,9 @@ const $ = id => document.getElementById('f4-dashboard-admin-' + id);
 let data = null, lastOk = null, tab = 'all', busy = false;
 
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const hhmm = iso => iso ? new Date(iso).toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit',hour12:false}) : '——';
+const hhmm = iso => iso ? new Date(iso).toLocaleTimeString('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit',hour12:false}) : '——';
 const initials = n => n.split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase();
-const isPrevDay = iso => iso && new Date(iso).toDateString() !== new Date().toDateString();
+const isPrevDay = iso => iso && new Date(iso).toLocaleDateString('en-ZA',{timeZone:'Africa/Johannesburg'}) !== new Date().toLocaleDateString('en-ZA',{timeZone:'Africa/Johannesburg'});
 const onsite = s => s.status === 'present' && s.clock_in && !s.clock_out;
 function ago(iso){ const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
   return m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m/60) + 'h ago' : Math.floor(m/1440) + 'd ago'; }
@@ -74,7 +74,7 @@ function renderRows(){
   if (!list.length){ setState('empty', tab === 'all' ? NO_RECORDS_MESSAGE : NO_RECORDS_MESSAGE.replace('.', ' for ' + LABEL[tab] + '.')); return; }
   setState(null);
   list.forEach(s => {
-    const prev = s.previous_day === true;
+    const prev = s.previous_day === true || s.is_previous_day === true;
     const tr = h('tr', prev ? 'f4-dashboard-admin__row--previous-day' : '');
 
     const m = h('td');
@@ -102,16 +102,16 @@ function renderRows(){
 
 
 function renderStats() {
-  const staff = data.staff;
+  const summary = data.summary || {};
 
   $('lead').textContent =
     'Live attendance data. ' + data.total_count +
     ' staff currently onsite.';
 
-  $('s-on').textContent = data.total_count;
-  $('s-off').textContent = '0';
-  $('s-nci').textContent = '0';
-  $('s-late').textContent = '0';
+  $('s-on').textContent = summary.onsite ?? data.total_count;
+  $('s-off').textContent = summary.offsite ?? 0;
+  $('s-nci').textContent = summary.not_checked_in ?? 0;
+  $('s-late').textContent = summary.late ?? 0;
 }
 
 
@@ -219,13 +219,6 @@ function renderEarly() {
   });
 }
 
-function renderSheets(){
-  const s = data.sheets || {};
-  $('sh-status').textContent = s.connected ? '◉ Connected' : 'Not connected';
-  $('sh-sync').textContent = s.last_synced ? 'Last Synced ' + (isPrevDay(s.last_synced) ? 'on ' + new Date(s.last_synced).toLocaleDateString('en-ZA',{day:'numeric',month:'short'}) : 'today') + ' at ' + hhmm(s.last_synced) : 'Not synced yet';
-  $('sh-open').href = s.url || '#';
-}
-
 function banner(msg, retry){
   const b = $('banner'); b.replaceChildren(); b.hidden = !msg; if (!msg) return;
   b.append(h('span',null,msg));
@@ -248,7 +241,6 @@ function render(){
   renderFeed();
   renderCharts();
   renderEarly();
-  renderSheets();
 
   const stamp = lastOk.toLocaleTimeString('en-ZA',{
     hour:'2-digit',
@@ -303,22 +295,21 @@ async function load(manual) {
       throw new Error(result.message || 'Unexpected API response');
     }
 
-    // Convert Elijah's API response into the dashboard format.
     const staff = result.data.map((person, index) => ({
       ...person,
-      id: index,
-      status: 'present',
-      clock_out: null
+      id: person.staff_id ?? index,
+      status: person.status || 'present',
+      clock_out: person.clock_out ?? null
     }));
 
     data = {
       staff,
       total_count: result.total_count ?? staff.length,
-      summary: {},
-      activity: [],
-      week: [],
-      early: { rows: [] },
-      sheets: {}
+      summary: result.summary || {},
+      activity: result.activity || [],
+      week: result.week || [],
+      departments: result.departments || [],
+      early: result.early || { rows: [] },
     };
 
     lastOk = new Date();

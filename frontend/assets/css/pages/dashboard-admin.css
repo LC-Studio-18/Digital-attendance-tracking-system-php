@@ -15,10 +15,9 @@
    9. Loading, empty and error states
    10. Charts
    11. Early arrivals report
-   12. Google Sheets card
-   13. Footer
-   14. Utilities
-   15. Responsive (900px, 480px)
+   12. Footer
+   13. Utilities
+   14. Responsive (900px, 480px)
    ========================================================================== */
 
 
@@ -95,6 +94,10 @@
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 16px;
+}
+
+.f4-dashboard-admin__grid2--single {
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .f4-dashboard-admin__ic {
@@ -795,63 +798,7 @@
 }
 
 
-/* 12. Google Sheets card */
-.f4-dashboard-admin__sheets.f4-dashboard-admin__card {
-    display: flex;
-    flex-direction: column;
-    padding: 22px 22px 40px;
-}
-
-.f4-dashboard-admin__sheets .f4-dashboard-admin__tag.f4-dashboard-admin__tag--ok {
-    background: var(--f4-da-lime);
-    font-weight: 600;
-}
-
-.f4-dashboard-admin__sheets h3 {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 500;
-}
-
-.f4-dashboard-admin__sheets small {
-    display: block;
-    margin: 6px 0 0 12px;
-    color: var(--f4-da-muted);
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.f4-dashboard-admin__sheets p {
-    max-width: 78%;
-    margin: 0;
-    color: var(--f4-da-ink);
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.4;
-}
-
-.f4-dashboard-admin__sheets p:first-of-type {
-    margin-top: 28px;
-    font-weight: 600;
-}
-
-.f4-dashboard-admin__sheets p:last-of-type {
-    margin-top: 32px;
-}
-
-.f4-dashboard-admin__sheets .f4-dashboard-admin__btn {
-    align-self: flex-start;
-    width: 48%;
-    min-width: 190px;
-    margin-top: 90px;
-    padding: 16px 22px;
-    border-radius: 10px;
-    text-align: left;
-    font-size: 13px;
-}
-
-
-/* 13. Footer */
+/* 12. Footer */
 .f4-dashboard-admin footer {
     position: relative;
     display: grid;
@@ -921,7 +868,7 @@
 }
 
 
-/* 14. Utilities */
+/* 13. Utilities */
 .f4-dashboard-admin__bn {
     display: none;
 }
@@ -1191,9 +1138,6 @@
         position: static;
     }
 
-    .f4-dashboard-admin__sheets .f4-dashboard-admin__btn {
-        margin-top: 48px;
-    }
 }
 
 

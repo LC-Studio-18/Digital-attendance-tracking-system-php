@@ -103,7 +103,7 @@ $navigationConfig['profile'] = [
             </div>
 
             <aside class="status-panel" aria-label="Current attendance status">
-                <?php render_status_badge(); ?>
+                <?php render_status_badge(['card' => true]); ?>
             </aside>
         </section>
 

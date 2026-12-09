@@ -11,6 +11,22 @@
     OUT: 'OUT',
     unavailable: 'Status unavailable'
   };
+  var CARD_VALUES = {
+    loading: '...',
+    IN: 'IN',
+    OUT: 'OUT',
+    unavailable: '--'
+  };
+  var CARD_COPY = {
+    loading: 'Checking status',
+    IN: 'Clocked In',
+    OUT: 'Clocked Out',
+    unavailable: 'Status unavailable'
+  };
+  var CARD_ICONS = {
+    IN: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    OUT: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg>'
+  };
 
   // Announced to screen readers only when the confirmed status changes.
   var ANNOUNCE = {
@@ -53,6 +69,11 @@
     var feedbackEl = wrap ? wrap.querySelector('.status-badge__feedback') : null;
     var detailTextEl = detailEl ? detailEl.querySelector('.status-badge__detail-text') : null;
     var sinceEl = detailEl ? detailEl.querySelector('.status-badge__since') : null;
+    var isCard = el.getAttribute('data-card') === 'true';
+    var statusCopyEl = isCard ? el.querySelector('[data-status-copy]') : null;
+    var timeLabelEl = isCard ? el.querySelector('[data-status-time-label]') : null;
+    var timeValueEl = isCard ? el.querySelector('[data-status-time]') : null;
+    var dateEl = isCard ? el.querySelector('[data-status-date]') : null;
     var lastResolved = null;
 
     function renderFeedback(state, onRetry) {
@@ -83,10 +104,19 @@
       detailEl.hidden = false;
     }
 
-    function apply(status) {
+    function apply(status, state) {
       el.setAttribute('data-state', status);
-      labelEl.textContent = LABELS[status];
-      iconEl.innerHTML = ICONS[status];
+      labelEl.textContent = isCard ? CARD_VALUES[status] : LABELS[status];
+      iconEl.innerHTML = isCard && CARD_ICONS[status] ? CARD_ICONS[status] : ICONS[status];
+      if (isCard) {
+        el.classList.remove('pf-status-card--loading', 'pf-status-card--in', 'pf-status-card--out', 'pf-status-card--unavailable');
+        el.classList.add('pf-status-card--' + status.toLowerCase());
+        statusCopyEl.textContent = CARD_COPY[status];
+        timeLabelEl.textContent = 'Clocked In At';
+        timeValueEl.textContent = state && state.since ? state.since : '--:--';
+        dateEl.textContent = state && state.date ? state.date : '';
+        dateEl.hidden = !(state && state.date);
+      }
     }
 
     function announce(status) {
@@ -109,7 +139,7 @@
     apply('loading');
     var store = global.StatusApi.getStore(endpoint);
     store.subscribe(function (state) {
-      apply(state.status);
+      apply(state.status, state);
       showDetail(state.status, state.since);
       renderFeedback(state, function () { store.refresh(); });
       if (state.status === 'loading') {

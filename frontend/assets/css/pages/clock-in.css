@@ -35,26 +35,27 @@
 .date-line { font-size: 13px; letter-spacing: 0.15em; font-variant-numeric: tabular-nums; }
 
 .status-panel {
-  width: 280px;
+  width: min(100%, 440px);
   margin-left: 24px;
-  padding: 40px 28px;
-  border-radius: 8px;
-  background: var(--color-ink);
-  color: #ffffff;
-  text-align: center;
+  padding: 0;
 }
 
-.clock-page .status-badge {
-  display: inline-block;
-  margin-bottom: 20px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--color-lime);
-  color: var(--color-ink);
-  font-weight: 700;
+.status-badge-wrap--card {
+  display: block;
+  width: 100%;
 }
 
-.clock-page .status-title { margin-bottom: 10px; font-weight: 700; }
+.clock-page .pf-status-card {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.clock-page .pf-status-card--loading,
+.clock-page .pf-status-card--unavailable {
+  background: var(--color-out-bg);
+  color: var(--color-text);
+}
 
 .clock-action {
   display: flex;
@@ -255,10 +256,24 @@
     text-align: center;
   }
 
-  .status-panel { justify-self: center; width: 100%; max-width: 280px; margin: 0; }
+  .status-panel { justify-self: center; width: 100%; max-width: 440px; margin: 0; }
   .clock-action { margin-top: 32px; }
   .desktop-break { display: none; }
   .success-panel::before { display: none; }
   .clock-dialog { padding: 24px 16px; }
   .dialog-actions button { width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .clock-page .pf-status-card {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .clock-page .pf-status-card__time {
+    grid-column: 1 / -1;
+    padding: 12px 0 0;
+    border-top: 1px solid rgba(11, 29, 38, 0.3);
+    border-left: 0;
+  }
 }
