@@ -123,10 +123,19 @@ if (!is_string($reason) || trim($reason) === '') {
 
 $reason = trim($reason);
 
-if (mb_strlen($reason, 'UTF-8') > 255) {
+if ((function_exists('mb_strlen') ? mb_strlen($reason, 'UTF-8') : strlen($reason)) > 255) {
     sendCorrectionResponse(400, [
         'status' => 'error',
         'message' => 'The reason cannot exceed 255 characters.'
+    ]);
+}
+
+// Reject corrections dated in the future.
+$now = date('Y-m-d H:i:s');
+if ($newClockIn > $now || ($newClockOut !== null && $newClockOut > $now)) {
+    sendCorrectionResponse(400, [
+        'status' => 'error',
+        'message' => 'Corrections cannot be dated in the future.'
     ]);
 }
 

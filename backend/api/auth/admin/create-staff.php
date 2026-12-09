@@ -35,10 +35,11 @@ if (!is_array($data) || array_is_list($data)) {
     sendJsonResponse(400, false, 'A JSON object is required.');
 }
 
+require __DIR__ . '/../../../../frontend/includes/department-options.php';
 $requiredFields = ['first_name', 'last_name', 'email', 'department'];
 foreach ($requiredFields as $field) {
     if (!isset($data[$field]) || !is_string($data[$field]) || trim($data[$field]) === '') {
-        sendJsonResponse(400, false, 'All required staff fields must be provided.');
+        sendJsonResponse(400, false, 'The ' . $field . ' field is required.');
     }
 }
 
@@ -73,6 +74,7 @@ if (
     strlen($email) > 100 ||
     strlen($department) > 100 ||
     !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+    !in_array($department, $departmentOptions, true) ||
     !in_array($role, ['staff'], true)
 ) {
     sendJsonResponse(400, false, 'One or more staff fields are invalid.');
