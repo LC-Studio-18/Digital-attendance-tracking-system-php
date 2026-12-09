@@ -32,7 +32,7 @@
 .greeting { font-size: 22px; letter-spacing: 0.04em; }
 .welcome-copy h1 { margin: 4px 0; font-size: 32px; letter-spacing: 0.04em; }
 .welcome-copy h1 span, .hero-welcome span { color: #2f6b75; }
-.date-line { font-size: 13px; letter-spacing: 0.15em; }
+.date-line { font-size: 13px; letter-spacing: 0.15em; font-variant-numeric: tabular-nums; }
 
 .status-panel {
   width: 280px;
@@ -124,7 +124,7 @@
 }
 
 .time-card svg { width: 64px; height: 64px; fill: none; stroke: #000000; stroke-width: 2; }
-.time-card-time { font-size: 34px; letter-spacing: 0.05em; }
+.time-card-time { font-size: 34px; letter-spacing: 0.05em; font-variant-numeric: tabular-nums; }
 .time-card-date { font-size: 13px; letter-spacing: 0.04em; }
 
 /* Page-level layout for Team 6's components (their styles are not changed). */

@@ -4,7 +4,17 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../backend/includes/functions.php';
 
+require_once __DIR__ . '/../../backend/models/AttendanceModel.php';
+
 requireLogin();
+
+// Nothing to clock out of: go to clock-in before any HTML is sent, so the page never flashes and bounces.
+// (clock-out.js still checks the status as a fallback.)
+if ((new AttendanceModel(getDatabaseConnection()))->getActiveSession((int) $_SESSION['staff_id']) === null) {
+    header('Location: clock-in.php');
+    exit;
+}
+
 $csrfToken = generateCsrfToken();
 
 $navigationConfig = [

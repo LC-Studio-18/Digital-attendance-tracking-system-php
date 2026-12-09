@@ -5,6 +5,14 @@
   const LOADING_DELAY = 300;
   // After 5s, add a "slow connection" note (the request keeps running).
   const SLOW_DELAY = 5000;
+  // A retry always shows the spinner for at least this long, so an instant failure still looks like "it tried".
+  const MIN_RETRY_FEEDBACK = 600;
+
+  function wait(ms) {
+    return new Promise(function (resolve) {
+      window.setTimeout(resolve, Math.max(0, ms));
+    });
+  }
 
   // Unique ID for one user action. Reused on retry so the server can spot duplicates.
   function makeToken() {
@@ -142,17 +150,24 @@
         errorText: (err && err.userMessage) || options.errorText,
         retryLabel: options.retryLabel,
         onRetry: function () {
-          attempt(activeToken);
+          attempt(activeToken, true);
         }
       });
     }
 
-    async function attempt(activeToken) {
+    async function attempt(activeToken, isRetry) {
       // Ignore extra triggers while a request is already running.
       if (busy) return;
 
       // Offline: show the message and send nothing.
       if (global.navigator && global.navigator.onLine === false) {
+        if (isRetry) {
+          // Show that the click registered before repeating the offline message.
+          busy = true;
+          showLoading(false);
+          await wait(MIN_RETRY_FEEDBACK);
+          busy = false;
+        }
         showRetryable('offline', activeToken);
         return;
       }
@@ -162,10 +177,17 @@
       let spinnerShown = false;
       clearTimers();
 
-      loadingTimer = global.setTimeout(function () {
+      const startedAt = Date.now();
+      if (isRetry) {
+        // A retry follows a visible error, so answer the click straight away.
         spinnerShown = true;
-        showLoading(isSlow);
-      }, LOADING_DELAY);
+        showLoading(false);
+      } else {
+        loadingTimer = global.setTimeout(function () {
+          spinnerShown = true;
+          showLoading(isSlow);
+        }, LOADING_DELAY);
+      }
 
       slowTimer = global.setTimeout(function () {
         isSlow = true;
@@ -186,6 +208,10 @@
         });
       } catch (err) {
         clearTimers();
+        if (isRetry) {
+          // Keep the spinner up long enough to be seen, even if the retry fails instantly.
+          await wait(MIN_RETRY_FEEDBACK - (Date.now() - startedAt));
+        }
         busy = false;
         // Token is kept on failure, so "Try again" reuses it.
         const offline = global.navigator && global.navigator.onLine === false;
@@ -204,7 +230,7 @@
       retry: function () {
         if (busy) return;
         if (!token) token = makeToken();
-        return attempt(token);
+        return attempt(token, true);
       },
       getToken: function () {
         return token;
