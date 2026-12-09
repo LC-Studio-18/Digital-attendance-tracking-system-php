@@ -254,7 +254,7 @@ $token = trim((string)($_GET['token'] ?? ''));
         Enter the new password for your account.
       </p>
 
-      <form id="resetPasswordForm" action="../../../backend/api/auth/reset-password.php" method="POST" novalidate>
+      <form id="resetPasswordForm" action="../../api/reset-password.php" method="POST" novalidate>
         <input type="hidden" name="token" id="resetToken" value="<?= htmlspecialchars($token, ENT_QUOTES, 'UTF-8') ?>">
 
         <div class="form-group">

@@ -9,7 +9,7 @@ header('X-Content-Type-Options: nosniff');
 $pageTitle = 'Something Went Wrong';
 $heading = 'Something went wrong. Please try again.';
 $message = 'We ran into an unexpected problem and could not complete your request safely. Your data has not been exposed or duplicated.';
-$homeHref = '../../frontend/index.php';
+$homeHref = '../index.php';
 $homeLabel = 'Back to Home';
 ?>
 <!DOCTYPE html>

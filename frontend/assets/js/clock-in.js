@@ -127,6 +127,9 @@
     } catch {
       // Storage can be blocked. The dashboard still refreshes on its own timer.
     }
+    if (window.StatusBadge && typeof window.StatusBadge.notifyClockSuccess === "function") {
+      window.StatusBadge.notifyClockSuccess("clock-in");
+    }
   }
 
   // userMessage is the text Team 6's error card displays.

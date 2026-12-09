@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../backend/includes/functions.php';
+require_once __DIR__ . '/../partials/status-badge.php';
 
 requireLogin();
 $csrfToken = generateCsrfToken();
@@ -46,7 +47,9 @@ $navigationConfig['profile'] = [
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/layout.css">
     <link rel="stylesheet" href="assets/css/component.css">
+    <link rel="stylesheet" href="assets/css/navigation.css">
     <link rel="stylesheet" href="assets/css/pages/clock-in.css">
+    <link rel="stylesheet" href="assets/css/status-badge.css">
 </head>
 <body>
     <?php include __DIR__ . '/../includes/header.php'; ?>
@@ -99,12 +102,14 @@ $navigationConfig['profile'] = [
                 </div>
             </div>
 
-            <!-- Status card: owned by another team -->
+            <aside class="status-panel" aria-label="Current attendance status">
+                <?php render_status_badge(); ?>
+            </aside>
         </section>
 
         <section class="clock-action" aria-label="Clock-in control">
             <button id="clock-in-button" class="clock-in-button" type="button">
-                <span class="play-icon" aria-hidden="true"></span>
+                <img class="clock-action-icon" src="assets/images/ClockIn.svg" alt="" aria-hidden="true">
                 <span>Clock In</span>
             </button>
             <p class="location-note">
@@ -132,7 +137,9 @@ $navigationConfig['profile'] = [
              <button type="button" id="close-button" class="button-cancel">Close</button>
          </div>
      </dialog>
+     <script src="assets/js/status-api.js" defer></script>
     <script src="assets/js/status-states.js" defer></script>
+     <script src="assets/js/status-badge.js" defer></script>
     <script src="assets/js/geolocation.js" defer></script>
     <script src="assets/js/clock-in.js" defer></script>
     <script src="assets/js/pages/navigation.js"></script>

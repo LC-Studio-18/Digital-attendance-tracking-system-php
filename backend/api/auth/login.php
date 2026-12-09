@@ -44,7 +44,10 @@ try {
             $user['first_name'] . ' ' . $user['last_name']
         );
 
-        redirectTo('/frontend/index.php');
+        $dashboard = $user['role'] === 'admin'
+            ? '/frontend/dashboard-admin.php'
+            : '/frontend/pages/staff/dashboard.php';
+        redirectTo($dashboard);
     }
 
     $pdo->prepare('INSERT INTO login_attempts (ip, email) VALUES (:ip, :email)')->execute([':ip' => $ip, ':email' => $email]);

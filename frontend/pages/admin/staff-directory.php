@@ -69,6 +69,7 @@ $navigationConfig = [
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/layout.css?v=<?php echo filemtime(__DIR__ . '/../../assets/css/layout.css'); ?>">
     <link rel="stylesheet" href="assets/css/component.css">
+    <link rel="stylesheet" href="assets/css/navigation.css">
 
     <!-- Load the styles dedicated to the Staff Directory page. -->
     <link rel="stylesheet" href="assets/css/pages/staff-directory.css?v=<?php echo filemtime(__DIR__ . '/../../assets/css/pages/staff-directory.css'); ?>">

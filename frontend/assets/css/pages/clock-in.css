@@ -84,10 +84,10 @@
 
 .clock-in-button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-.play-icon {
-  border-style: solid;
-  border-width: 11px 0 11px 18px;
-  border-color: transparent transparent transparent #000000;
+.clock-action-icon {
+  width: 28px;
+  height: 28px;
+  filter: brightness(0);
 }
 
 .location-note { color: #5f6368; font-size: 14px; letter-spacing: 0.05em; line-height: 1.5; }
@@ -258,7 +258,6 @@
   .status-panel { justify-self: center; width: 100%; max-width: 280px; margin: 0; }
   .clock-action { margin-top: 32px; }
   .desktop-break { display: none; }
-  body { padding-bottom: 0; } /* component.css reserves room for a nav bar this page lacks */
   .success-panel::before { display: none; }
   .clock-dialog { padding: 24px 16px; }
   .dialog-actions button { width: 100%; }

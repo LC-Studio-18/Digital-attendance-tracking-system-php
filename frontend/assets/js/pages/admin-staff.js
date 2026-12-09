@@ -36,21 +36,9 @@ document.addEventListener('DOMContentLoaded', () => {
     department: { inputId: 'department', errorId: 'department-error' }
   };
 
-  // --- Subdirectory-safe base path & S2-19b endpoint resolution ---
-  function getAppBasePath() {
-    const path = window.location.pathname || '/';
-    const frontendIdx = path.indexOf('/frontend/');
-    if (frontendIdx !== -1) {
-      return path.slice(0, frontendIdx);
-    }
-    const parts = path.split('/').filter(Boolean);
-    return parts.length > 1 ? `/${parts[0]}` : '';
-  }
-
+  // Resolve API wrappers against the page's frontend base URL.
   function resolveApiUrl(relativePath) {
-    const cleanRel = relativePath.replace(/^\/+/, '');
-    const base = getAppBasePath();
-    return `${base}/${cleanRel}`.replace(/\/{2,}/g, '/');
+    return new URL(relativePath, document.baseURI);
   }
 
   async function fetchCsrfToken(forceRefresh = false) {
@@ -74,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return cachedCsrfToken;
     }
 
-    const res = await fetch(resolveApiUrl('backend/api/auth/csrf-token.php'), {
+    const res = await fetch(resolveApiUrl('api/csrf-token.php'), {
       method: 'GET',
       credentials: 'same-origin',
       headers: { Accept: 'application/json' }
@@ -454,7 +442,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const csrfToken = await fetchCsrfToken();
-    const response = await fetch(resolveApiUrl('frontend/api/create_staff.php'), {
+    const response = await fetch(resolveApiUrl('api/create_staff.php'), {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
@@ -523,7 +511,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const csrfToken = await fetchCsrfToken();
-    const response = await fetch(resolveApiUrl('frontend/api/deactivate_staff.php'), {
+    const response = await fetch(resolveApiUrl('api/deactivate_staff.php'), {
       method: 'POST',
       credentials: 'same-origin',
       headers: {

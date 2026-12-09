@@ -9,7 +9,7 @@ header('X-Content-Type-Options: nosniff');
 $pageTitle = 'Page Not Found';
 $heading = 'We could not find that page.';
 $message = 'The page you tried to visit may have moved or no longer exists. You can head back to the home page and continue safely.';
-$homeHref = '../../frontend/index.php';
+$homeHref = '../index.php';
 $homeLabel = 'Back to Home';
 ?>
 <!DOCTYPE html>

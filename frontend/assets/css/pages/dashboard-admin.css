@@ -59,8 +59,9 @@
     font-size: 14px;
     background: var(--f4-da-bg);
     color: var(--f4-da-ink);
-    width: 100%;
-    max-width: 100%;
+    width: calc(100% - 153px);
+    max-width: calc(100% - 153px);
+    margin-left: 153px;
 }
 
 .f4-dashboard-admin a {
@@ -939,7 +940,9 @@
 
     .f4-dashboard-admin {
         display: block;
-        width: 100%;
+        width: calc(100% - 153px);
+        max-width: calc(100% - 153px);
+        margin-left: 153px;
         min-height: 100vh;
     }
 
@@ -1125,6 +1128,14 @@
 
     .f4-dashboard-admin__fr::before {
         display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .f4-dashboard-admin {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
     }
 }
 

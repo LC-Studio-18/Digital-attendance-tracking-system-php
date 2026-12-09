@@ -80,6 +80,7 @@ $hasSharedLayout = is_file(__DIR__ . '/includes/header.php')
     && is_file(__DIR__ . '/includes/navigation.php')
     && is_file(__DIR__ . '/includes/footer.php');
 $hasNavigationScript = is_file(__DIR__ . '/assets/js/pages/navigation.js');
+$hasNavigationStyles = is_file(__DIR__ . '/assets/css/navigation.css');
 $hasStatusStatesScript = is_file(__DIR__ . '/assets/js/status-states.js');
 $hasStatusStatesStyles = is_file(__DIR__ . '/assets/css/status-states.css');
 
@@ -101,6 +102,9 @@ $statusEndpoint = $assetBase . '/clock-in-status.php';
     <link rel="stylesheet" href="<?= $e($assetBase . '/assets/css/base.css') ?>">
     <link rel="stylesheet" href="<?= $e($assetBase . '/assets/css/layout.css') ?>">
     <link rel="stylesheet" href="<?= $e($assetBase . '/assets/css/component.css') ?>">
+    <?php if ($hasNavigationStyles): ?>
+    <link rel="stylesheet" href="<?= $e($assetBase . '/assets/css/navigation.css') ?>">
+    <?php endif; ?>
     <?php if ($hasStatusStatesStyles): ?>
     <link rel="stylesheet" href="<?= $e($assetBase . '/assets/css/status-states.css') ?>">
     <?php endif; ?>

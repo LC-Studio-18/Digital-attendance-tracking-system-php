@@ -17,15 +17,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // just returns the person to the form, which issues a fresh one; nothing is
 // sent and nothing about the account is revealed.
 if (!validateCsrfToken()) {
-    header('Location: /frontend/pages/auth/forgot-password.php');
-    exit;
+    redirectTo('/frontend/pages/auth/forgot-password.php');
 }
 
 $genericMessage = 'If an active account matches that email address, reset instructions will be sent.';
 $redirectWithGenericMessage = static function () use ($genericMessage): void {
     $_SESSION['password_reset_request_message'] = $genericMessage;
-    header('Location: /frontend/pages/auth/forgot-password.php');
-    exit;
+    redirectTo('/frontend/pages/auth/forgot-password.php');
 };
 
 $email = $_POST['email'] ?? '';

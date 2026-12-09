@@ -293,7 +293,7 @@ unset($_SESSION['password_reset_request_message']);
           Enter your registered email address and we'll send you instructions to reset your password.
         </p>
 
-        <form id="forgotPasswordForm" action="../../../backend/forgot-password.php" method="post" novalidate>
+        <form id="forgotPasswordForm" action="../../api/forgot-password.php" method="post" novalidate>
           <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
           <label for="recoveryEmail" class="recovery-label">Email address</label>
           <input

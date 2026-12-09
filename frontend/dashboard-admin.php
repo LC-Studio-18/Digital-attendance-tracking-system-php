@@ -140,11 +140,11 @@ $navigationConfig = [
             </p>
 
             <div>
-                <a class="f4-dashboard-admin__btn" href="pages/admin/attendance-log.php">
+                <a class="f4-dashboard-admin__btn" href="pages/admin/history.php">
                     View Staff<span class="f4-dashboard-admin__hide-m"> Attendance</span>
                 </a>
 
-                <a class="f4-dashboard-admin__btn" href="pages/admin/attendance-log.php">
+                <a class="f4-dashboard-admin__btn" href="pages/admin/history.php">
                     Attendance<span class="f4-dashboard-admin__hide-m"> Log</span>
                 </a>
             </div>

@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error('The attendance correction service is not configured for this site.');
                 }
 
-                const csrfResponse = await fetch('../backend/api/auth/csrf-token.php', {
+                const csrfResponse = await fetch(new URL('api/csrf-token.php', document.baseURI), {
                     credentials: 'same-origin',
                     headers: { Accept: 'application/json' },
                     cache: 'no-store'

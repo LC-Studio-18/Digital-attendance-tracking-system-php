@@ -1,5 +1,5 @@
 // S2-16b Live Onsite Dashboard: fetch, 30s refresh, loading/empty/error states.
-const DATA_URL = window.F4_ONSITE_URL || '../backend/api/staff-onsite.php';
+const DATA_URL = window.F4_ONSITE_URL || 'health.php?onsite=1';
 const REFRESH_MS = 30000, TIMEOUT_MS = 10000;
 const COLORS = ['#b4e61d','#2f6b6b','#ff6fd8','#ffb347','#6c8cff','#8e44ad'];
 const LABEL = {present:'Present',absent:'Absent',not_checked_in:'Not Checked In',away:'Away'};

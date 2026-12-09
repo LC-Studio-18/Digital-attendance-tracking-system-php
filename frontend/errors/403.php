@@ -9,7 +9,7 @@ header('X-Content-Type-Options: nosniff');
 $pageTitle = 'Access Not Allowed';
 $heading = 'You do not have permission to view this page.';
 $message = 'Please return to the home page or check with an administrator if you believe you should have access.';
-$homeHref = '../../frontend/index.php';
+$homeHref = '../index.php';
 $homeLabel = 'Back to Home';
 ?>
 <!DOCTYPE html>
