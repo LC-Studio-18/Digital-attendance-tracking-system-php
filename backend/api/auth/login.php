@@ -19,11 +19,20 @@ if (!validateCsrfToken()) {
 
 try {
     $pdo = getDatabaseConnection();
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    $email = strtolower(trim((string) ($_POST['email'] ?? '')));
+    $count = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE attempted_at > (NOW() - INTERVAL 15 MINUTE) AND (ip = :ip OR email = :email)');
+    $count->execute([':ip' => $ip, ':email' => $email]);
+    if ((int) $count->fetchColumn() >= 5) {
+        setLoginError('Too many attempts. Try again in 15 minutes.');
+        redirectTo('/frontend/login.php');
+    }
     $staffModel = new Staff($pdo);
     $login = new LoginController($staffModel);
     $result = $login->handleLogin($_POST);
 
     if ($result['success']) {
+        $pdo->prepare('DELETE FROM login_attempts WHERE email = :email')->execute([':email' => $email]);
         $user = $result['user'];
 
         startAuthenticatedSession([
@@ -38,6 +47,7 @@ try {
         redirectTo('/frontend/index.php');
     }
 
+    $pdo->prepare('INSERT INTO login_attempts (ip, email) VALUES (:ip, :email)')->execute([':ip' => $ip, ':email' => $email]);
     setLoginError($result['error']);
     $_SESSION['old_email'] = is_string($_POST['email'] ?? null)
         ? trim($_POST['email'])

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit('CLI only.'); }
 $projectRoot = dirname(__DIR__, 2);
 $backendDir  = dirname(__DIR__);
 $configFile  = $backendDir . '/config/config.php';

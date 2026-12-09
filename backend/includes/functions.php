@@ -5,6 +5,8 @@ if (!defined('AUTH_REQUIRE_EXPIRY')) {
     define('AUTH_REQUIRE_EXPIRY', false);
 }
 
+require_once __DIR__ . '/../../includes/session.php';
+
 /** Returns the URL path where this app is mounted. */
 function applicationBasePath(): string
 {
