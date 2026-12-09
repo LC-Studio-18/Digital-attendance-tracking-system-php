@@ -13,6 +13,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit('Invalid request.');
 }
 
+// Reject forged cross-site submissions, as login does. A missing or stale token
+// just returns the person to the form, which issues a fresh one; nothing is
+// sent and nothing about the account is revealed.
+if (!validateCsrfToken()) {
+    header('Location: /frontend/pages/auth/forgot-password.php');
+    exit;
+}
+
 $genericMessage = 'If an active account matches that email address, reset instructions will be sent.';
 $redirectWithGenericMessage = static function () use ($genericMessage): void {
     $_SESSION['password_reset_request_message'] = $genericMessage;
@@ -72,6 +80,22 @@ try {
     $staff = $staffQuery->fetch();
 
     if (!$staff) {
+        $redirectWithGenericMessage();
+    }
+
+    // Throttle per account so the form cannot be used to flood someone's inbox:
+    // at most one reset email every 2 minutes and five per hour. Over the limit
+    // the person still sees the same generic message, so nothing is revealed.
+    $recentRequests = $pdo->prepare(
+        'SELECT COUNT(*) AS in_last_hour, '
+        . 'COALESCE(SUM(created_at > (NOW() - INTERVAL 2 MINUTE)), 0) AS in_last_two_minutes '
+        . 'FROM password_reset_tokens '
+        . 'WHERE staff_id = :staff_id AND created_at > (NOW() - INTERVAL 1 HOUR)'
+    );
+    $recentRequests->execute([':staff_id' => $staff['staff_id']]);
+    $recentCounts = $recentRequests->fetch();
+
+    if ((int) $recentCounts['in_last_hour'] >= 5 || (int) $recentCounts['in_last_two_minutes'] > 0) {
         $redirectWithGenericMessage();
     }
 

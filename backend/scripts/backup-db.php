@@ -15,7 +15,9 @@ if (is_file($databaseCfg)) {
 }
 
 $credentials = [];
-$credentialsFile = $projectRoot . '/config/credentials.php';
+// credentials.php lives in backend/config/ (see credentials.example.php). The
+// project root has no config/ folder, so the old path never loaded anything.
+$credentialsFile = $backendDir . '/config/credentials.php';
 if (is_file($credentialsFile)) {
     $loaded = require $credentialsFile;
     if (is_array($loaded)) {

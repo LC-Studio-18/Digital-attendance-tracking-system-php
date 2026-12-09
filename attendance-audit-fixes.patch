@@ -1,0 +1,297 @@
+
+---
+ backend/api/export-attendance-csv.php | 29 ++++++---------------------
+ 1 file changed, 6 insertions(+), 23 deletions(-)
+
+diff --git a/backend/api/export-attendance-csv.php b/backend/api/export-attendance-csv.php
+index 0e4a343..7cbf2eb 100644
+--- a/backend/api/export-attendance-csv.php
++++ b/backend/api/export-attendance-csv.php
+@@ -7,29 +7,12 @@ require_once __DIR__ . '/../config/database.php';
+ require_once __DIR__ . '/../services/attendanceHistoryService.php';
+ require_once __DIR__ . '/../includes/session.php';
+ 
+-startSession();
+-
+-// Check whether the user is logged in.
+-if (
+-    !isset($_SESSION['staff_id'], $_SESSION['role']) ||
+-    !is_scalar($_SESSION['staff_id']) ||
+-    !is_string($_SESSION['role'])
+-) {
+-    header('Content-Type: application/json; charset=utf-8');
+-    http_response_code(401);
+-
+-    echo json_encode(['error' => 'Authentication required.']);
+-    exit;
+-}
+-
+-// Only administrators may export attendance records.
+-if ($_SESSION['role'] !== 'admin') {
+-    header('Content-Type: application/json; charset=utf-8');
+-    http_response_code(403);
+-
+-    echo json_encode(['error' => 'Access denied.']);
+-    exit;
+-}
++// Only active administrators may export attendance records. requireAdminApi()
++// enforces the session expiry and re-checks the role and active status in the
++// database, so a deactivated or demoted admin loses access immediately instead
++// of keeping it until their session cookie expires. It answers with JSON 401
++// or 403 for API requests.
++requireAdminApi();
+ 
+ // Only allow GET requests.
+ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+-- 
+2.43.0
+
+
+From 4e2341c10f1f67d8144fdc32a2525f6ab4e6baf0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 11:44:47 +0200
+Subject: [PATCH 2/6] Backup script: load credentials from
+ backend/config/credentials.php
+
+backup-db.php looked for $projectRoot/config/credentials.php, a path that
+does not exist; the real file is backend/config/credentials.php. The script
+silently ignored the app's database settings and fell back to its defaults
+(127.0.0.1, user 'root', empty password) unless DB_* env vars happened to be
+set, so scheduled backups failed or ran as the wrong account.
+---
+ backend/scripts/backup-db.php | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/backend/scripts/backup-db.php b/backend/scripts/backup-db.php
+index 828e339..7cc5639 100644
+--- a/backend/scripts/backup-db.php
++++ b/backend/scripts/backup-db.php
+@@ -15,7 +15,9 @@ if (is_file($databaseCfg)) {
+ }
+ 
+ $credentials = [];
+-$credentialsFile = $projectRoot . '/config/credentials.php';
++// credentials.php lives in backend/config/ (see credentials.example.php). The
++// project root has no config/ folder, so the old path never loaded anything.
++$credentialsFile = $backendDir . '/config/credentials.php';
+ if (is_file($credentialsFile)) {
+     $loaded = require $credentialsFile;
+     if (is_array($loaded)) {
+-- 
+2.43.0
+
+
+From 81f158feea055243d2864b0941e5c3df26963ff1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 11:44:47 +0200
+Subject: [PATCH 3/6] Dashboard API: use requireLogin() instead of a bare
+ session check
+
+GET /api/dashboard only checked that $_SESSION['staff_id'] looked numeric. It
+ignored expires_at and never confirmed the account was still active, so a
+deactivated user kept receiving dashboard data for the rest of their session.
+
+requireLogin() enforces expiry and the DB-backed active check. The callback
+keeps the documented 401 {"error":"Not authenticated"} contract for both
+unauthenticated and deactivated accounts.
+---
+ backend/api/dashboard.php | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/backend/api/dashboard.php b/backend/api/dashboard.php
+index ec1eb7a..622156e 100644
+--- a/backend/api/dashboard.php
++++ b/backend/api/dashboard.php
+@@ -46,16 +46,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+ // TASK 2: SESSION CHECK
+ // =====================================================================
+ 
+-startSession();
++// requireLogin() starts the session, enforces the session expiry and re-checks
++// in the database that the account still exists and is active. Every failure
++// keeps this endpoint's documented 401 "Not authenticated" response.
++requireLogin(static function (string $reason): void {
++    respond(401, ['error' => 'Not authenticated']);
++});
+ 
+ // SECURITY: staff_id comes ONLY from the session, never from URL or body.
+-$staffId = $_SESSION['staff_id'] ?? null;
+-
+-// Valid = an int, or a string of digits only. Anything else = not logged in.
+-if (!is_int($staffId) && !(is_string($staffId) && ctype_digit($staffId))) {
+-    respond(401, ['error' => 'Not authenticated']);
+-}
+-$staffId = (int) $staffId;
++// requireLogin() has already confirmed it is a positive integer or digit string.
++$staffId = (int) $_SESSION['staff_id'];
+ 
+ try {
+     $pdo = getDatabaseConnection();
+-- 
+2.43.0
+
+
+From 08d659357b5485ca283ed9c193cd875a352f1906 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 11:45:22 +0200
+Subject: [PATCH 4/6] Password reset request: add CSRF check and per-account
+ throttle
+
+backend/forgot-password.php accepted any cross-site POST and had no rate
+limit, so anyone could repeatedly trigger reset emails to a victim's inbox
+(each also inserting a new valid token row).
+
+- Validate the CSRF token like the login endpoint does; the form now embeds
+  one and sends no-cache headers so a stale token is not served. On failure
+  the user is simply returned to the form.
+- Allow at most one reset email per account every 2 minutes and five per
+  hour, using the existing password_reset_tokens.created_at column (no schema
+  change). Over the limit the generic response is unchanged, so account
+  existence is still not revealed.
+---
+ backend/forgot-password.php             | 24 ++++++++++++++++++++++++
+ frontend/pages/auth/forgot-password.php |  4 ++++
+ 2 files changed, 28 insertions(+)
+
+diff --git a/backend/forgot-password.php b/backend/forgot-password.php
+index b2e28df..abcf686 100644
+--- a/backend/forgot-password.php
++++ b/backend/forgot-password.php
+@@ -13,6 +13,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+     exit('Invalid request.');
+ }
+ 
++// Reject forged cross-site submissions, as login does. A missing or stale token
++// just returns the person to the form, which issues a fresh one; nothing is
++// sent and nothing about the account is revealed.
++if (!validateCsrfToken()) {
++    header('Location: /frontend/pages/auth/forgot-password.php');
++    exit;
++}
++
+ $genericMessage = 'If an active account matches that email address, reset instructions will be sent.';
+ $redirectWithGenericMessage = static function () use ($genericMessage): void {
+     $_SESSION['password_reset_request_message'] = $genericMessage;
+@@ -75,6 +83,22 @@ try {
+         $redirectWithGenericMessage();
+     }
+ 
++    // Throttle per account so the form cannot be used to flood someone's inbox:
++    // at most one reset email every 2 minutes and five per hour. Over the limit
++    // the person still sees the same generic message, so nothing is revealed.
++    $recentRequests = $pdo->prepare(
++        'SELECT COUNT(*) AS in_last_hour, '
++        . 'COALESCE(SUM(created_at > (NOW() - INTERVAL 2 MINUTE)), 0) AS in_last_two_minutes '
++        . 'FROM password_reset_tokens '
++        . 'WHERE staff_id = :staff_id AND created_at > (NOW() - INTERVAL 1 HOUR)'
++    );
++    $recentRequests->execute([':staff_id' => $staff['staff_id']]);
++    $recentCounts = $recentRequests->fetch();
++
++    if ((int) $recentCounts['in_last_hour'] >= 5 || (int) $recentCounts['in_last_two_minutes'] > 0) {
++        $redirectWithGenericMessage();
++    }
++
+     $token = bin2hex(random_bytes(32));
+     $tokenHash = hash('sha256', $token);
+     $resetUrl = $baseUrl . '/frontend/pages/auth/reset-password.php#token=' . rawurlencode($token);
+diff --git a/frontend/pages/auth/forgot-password.php b/frontend/pages/auth/forgot-password.php
+index c09c7d7..46f2051 100644
+--- a/frontend/pages/auth/forgot-password.php
++++ b/frontend/pages/auth/forgot-password.php
+@@ -2,6 +2,9 @@
+ require_once __DIR__ . '/../../../backend/includes/session.php';
+ 
+ startSession();
++// Never cache this page: a cached copy would carry a stale CSRF token.
++sendNoCacheHeaders();
++$csrfToken = generateCsrfToken();
+ $requestMessage = $_SESSION['password_reset_request_message'] ?? '';
+ unset($_SESSION['password_reset_request_message']);
+ ?>
+@@ -291,6 +294,7 @@ unset($_SESSION['password_reset_request_message']);
+         </p>
+ 
+         <form id="forgotPasswordForm" action="../../../backend/forgot-password.php" method="post" novalidate>
++          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+           <label for="recoveryEmail" class="recovery-label">Email address</label>
+           <input
+             type="email"
+-- 
+2.43.0
+
+
+From 3a5c2ce3b80a352954767ceaac8537b24b995511 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 11:46:00 +0200
+Subject: [PATCH 5/6] htaccess: block internal folders when the app is served
+ from a sub-folder
+
+The RedirectMatch rule was anchored to '^/', so it only worked when the
+project directory is the web root. Under XAMPP/Laragon the app is normally
+served from htdocs/<project>/, where nothing matched and tests/, docs/,
+backend/database/ (schema + SQL scripts) and backend/includes/ were reachable
+from the browser. backups/ and logs/ were unaffected (own .htaccess).
+
+Match the folder names at any depth instead, and also deny backend/docs,
+backend/models, backend/services and frontend/tests. Verified against
+sample URLs for root and sub-folder mounts; no regression on API, page or
+asset URLs (nothing in the frontend requests the newly blocked folders).
+---
+ .htaccess | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/.htaccess b/.htaccess
+index ceda371..fe77bfd 100644
+--- a/.htaccess
++++ b/.htaccess
+@@ -1,7 +1,11 @@
+ Header always set X-Frame-Options "DENY"
+ Header always set X-Content-Type-Options "nosniff"
+ Header always set Referrer-Policy "same-origin"
+-RedirectMatch 403 ^/(tests|docs|database|backend/(tests|database|scripts|backups|logs|config|includes))(/|$)
++# Not anchored to "^/" on purpose: the app can be served from a sub-folder
++# (e.g. XAMPP's htdocs/<project>/), where an anchored pattern matched nothing
++# and left tests, docs and backend internals reachable from the browser.
++RedirectMatch 403 "(^|/)(tests|docs|database)(/|$)"
++RedirectMatch 403 "(^|/)backend/(scripts|backups|logs|config|includes|models|services)(/|$)"
+ <FilesMatch "^(composer\.(json|lock)|\.env.*|README\.md)$">
+   Require all denied
+ </FilesMatch>
+-- 
+2.43.0
+
+
+From fd5d37e190425df3ad9ffa2ee9f30690d29bc2c3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 11:46:00 +0200
+Subject: [PATCH 6/6] create_app_user.sql: use the CHANGE_ME placeholder the
+ docs describe
+
+The header and backend/database/README.md both tell the reader to replace
+CHANGE_ME with a private password, but the script actually contained the
+literal password 'password123'. Running it as shipped created a database
+account with a trivially guessable password, and nothing prompted the
+reader to change it. Nothing else in the repo references the old value.
+---
+ backend/database/create_app_user.sql | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/backend/database/create_app_user.sql b/backend/database/create_app_user.sql
+index 602a730..b7f7f99 100644
+--- a/backend/database/create_app_user.sql
++++ b/backend/database/create_app_user.sql
+@@ -2,8 +2,8 @@
+ -- Replace CHANGE_ME with a strong private password BEFORE running,
+ -- and put the same password in backend/config/credentials.php.
+ -- Do not commit a real password to this file.
+-CREATE USER IF NOT EXISTS 'attendance_app'@'localhost'  IDENTIFIED BY 'password123';
+-CREATE USER IF NOT EXISTS 'attendance_app'@'127.0.0.1' IDENTIFIED BY 'password123';
++CREATE USER IF NOT EXISTS 'attendance_app'@'localhost'  IDENTIFIED BY 'CHANGE_ME';
++CREATE USER IF NOT EXISTS 'attendance_app'@'127.0.0.1' IDENTIFIED BY 'CHANGE_ME';
+ GRANT SELECT, INSERT, UPDATE ON attendance_db.* TO 'attendance_app'@'localhost';
+ GRANT SELECT, INSERT, UPDATE ON attendance_db.* TO 'attendance_app'@'127.0.0.1';
+ FLUSH PRIVILEGES;
+-- 
+2.43.0
+

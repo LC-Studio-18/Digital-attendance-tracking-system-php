@@ -1,7 +1,11 @@
 Header always set X-Frame-Options "DENY"
 Header always set X-Content-Type-Options "nosniff"
 Header always set Referrer-Policy "same-origin"
-RedirectMatch 403 ^/(tests|docs|database|backend/(tests|database|scripts|backups|logs|config|includes))(/|$)
+# Not anchored to "^/" on purpose: the app can be served from a sub-folder
+# (e.g. XAMPP's htdocs/<project>/), where an anchored pattern matched nothing
+# and left tests, docs and backend internals reachable from the browser.
+RedirectMatch 403 "(^|/)(tests|docs|database)(/|$)"
+RedirectMatch 403 "(^|/)backend/(scripts|backups|logs|config|includes|models|services)(/|$)"
 <FilesMatch "^(composer\.(json|lock)|\.env.*|README\.md)$">
   Require all denied
 </FilesMatch>

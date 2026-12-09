@@ -2,6 +2,9 @@
 require_once __DIR__ . '/../../../backend/includes/session.php';
 
 startSession();
+// Never cache this page: a cached copy would carry a stale CSRF token.
+sendNoCacheHeaders();
+$csrfToken = generateCsrfToken();
 $requestMessage = $_SESSION['password_reset_request_message'] ?? '';
 unset($_SESSION['password_reset_request_message']);
 ?>
@@ -291,6 +294,7 @@ unset($_SESSION['password_reset_request_message']);
         </p>
 
         <form id="forgotPasswordForm" action="../../../backend/forgot-password.php" method="post" novalidate>
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
           <label for="recoveryEmail" class="recovery-label">Email address</label>
           <input
             type="email"
