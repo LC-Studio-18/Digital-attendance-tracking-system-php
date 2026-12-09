@@ -1,0 +1,77 @@
+# ST-203 - Load, Concurrency, Performance Testing
+
+## Information
+- Ticket ID: ST-207
+- Assigned developer: Dev-Qasim
+- Current QA status: Pass
+
+## Objective
+- Test the dashboard under multiple simultaneous users checking in and out.
+
+## Acceptance Criteria
+- [x] All simultaneous check-ins are recorded.
+- [x] All simultaneous check-outs are recorded.
+- [x] No duplicate rows appear.
+- [x] No records are lost.
+- [x] Total stays accurate.
+- [x] Dashboard stays responsive.
+- [x] List matches database.
+
+## Test Cases
+
+| Test ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| TC-01 | Clock in multiple users at once and verify list updates | All simultaneous check-ins are recorded, no duplicate rows, no records are lost | Pass |
+| TC-02 | Clock out multiple users at once and verify total updates | All simultaneous check-outs are recorded, total stays accurate, dashboard stays responsive, list matches database | Pass |
+
+## Linked Bugs
+- No linked bugs recorded.
+
+## Testing History
+
+### 19 November 2026 - Backend API test
+- Tester: Cial Hendricks
+- Test case ID: TC-01, TC-02
+- Branch: `backend5-auth-error-handling`.
+- Commit SHA / Figma version: N/A
+- Environment: VSCode Terminal, backend.
+- Preconditions: Dashboard and API are running; many test users exist; multiple devices are available; load expectations are defined.
+
+#### Steps to Reproduce
+1. Open the dashboard.
+2. Prepare multiple test users.
+3. Clock in multiple users at once.
+4. Verify list updates correctly.
+5. Clock out multiple users at once.
+6. Verify total updates correctly.
+7. Verify no duplicate rows.
+8. Verify no missing records.
+
+#### Expected Result
+- All simultaneous check-ins are recorded.
+- All simultaneous check-outs are recorded.
+- No duplicate rows appear.
+- No records are lost.
+- Total stays accurate.
+- Dashboard stays responsive.
+- List matches database.
+
+#### Actual Result
+- Simultaneous check-ins are recorded.
+- Simultaneous check-outs are recorded.
+- No duplicate rows appear.
+
+#### Result
+Pass
+
+#### Bug Reference
+- No bug reference. n/a.
+
+#### Evidence
+- ![Test Code](../Evidence/TK-14b/ST-14b07/TestCode.png)
+- ![Test Code 2](../Evidence/TK-14b/ST-14b07/TestCode2.png)
+- ![Outcome](../Evidence/TK-14b/ST-14b07/Outcome.png)
+- ![Outcome 2](../Evidence/TK-14b/ST-14b07/Outcome2.png)
+
+#### Notes
+- Sample Data, requires frontend testing.

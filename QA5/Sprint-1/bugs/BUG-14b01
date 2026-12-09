@@ -1,0 +1,54 @@
+# [Ticket ID] / [Bug ID] - [Bug Title]
+
+## Bug Information
+- Ticket ID: TK-14b
+- Linked subtask: ST-14b01
+- Linked test case: [Test ID]
+- Date reported: 2026/11/19
+- Reported by: Dev-Cial
+- Assigned developer: Dev-Qasim
+- Severity: Low
+- Status: Closed
+
+## Environment
+- Branch: backend5-auth-error-handling
+- Commit SHA / Figma version: N/A
+- Browser: N/A
+- Operating system: VSCode
+- Device: N/A
+
+## Preconditions
+- Firebase is configured
+- Test accounts exist
+- Tokens can be generated
+- Expected rules are defined
+
+## Steps to Reproduce
+1. Terminal 1, cd backend                                                      
+2. In terminal run "npm run dev"                      
+3. Open new terminal and cd into backend     
+4. In terminal run "node runTest.js
+
+## Expected Result
+- Only active members are shown
+- Inactive staff are excluded
+- Request with no token is rejected
+-Request with valid admin token succeeds
+
+## Actual Result
+- Active and inactive members are shown
+- Request with non-admin token is rejected and shown
+- Request with valid admin token succeeds and shown
+
+## Evidence
+- [Screenshot or sanitised log, or None recorded]
+
+## Fix and Retest History
+- Date fixed: 2026/11/19
+- Fix commit / Figma version: N/A
+- Retest date: 2026/11/19
+- Retest result: Passed
+- Notes: Sample Data, requires frontend
+
+## Resolution
+Bug fixed.

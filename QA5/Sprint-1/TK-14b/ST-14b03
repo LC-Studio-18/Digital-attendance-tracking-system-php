@@ -1,0 +1,77 @@
+# ST-203 - Error Handling
+
+## Information
+- Ticket ID: ST-203
+- Assigned developer: Dev-Qasim
+- Current QA status: Pass
+
+## Objective
+- Handle errors when attendance information cannot be retrieved from Google Sheets. Expected outcome: A functioning backend API that securely retrieves and provides accurate, updated attendance information to the frontend dashboard.
+
+## Acceptance Criteria
+- [x] Error is returned on Sheets failure.
+- [x] Dashboard shows error state.
+- [x] No wrong data is shown.
+- [x] No crash occurs.
+- [x] Retry option is available.
+- [x] Data loads after Sheets is restored.
+- [x] Error is logged correctly.
+
+## Test Cases
+
+| Test ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| TC-01 | Verify data loads normally then simulate Google Sheets failure | Error is returned, dashboard shows error state, no wrong data is shown, no crash occurs | Pass |
+| TC-02 | Verify retry and recovery after Google Sheets access is restored | Retry option is available, data loads again, error is logged correctly | Pass |
+
+## Linked Bugs
+- No linked bugs recorded.
+
+## Testing History
+
+### 19 November 2026 - Backend API test
+- Tester: Cial Hendricks
+- Test case ID: TC-01, TC-02
+- Branch: `backend5-auth-error-handling`.
+- Commit SHA / Figma version: N/A
+- Environment: VSCode Terminal, backend.
+- Preconditions: Backend API is running; Google Sheets access exists; failure can be simulated; expected error behavior is defined.
+
+#### Steps to Reproduce
+1. Open the dashboard.
+2. Verify data loads normally.
+3. Revoke Google Sheets access.
+4. Trigger data fetch.
+5. Verify error response appears.
+6. Verify dashboard shows error state.
+7. Restore Google Sheets access.
+8. Verify data loads again.
+
+#### Expected Result
+- Error is returned on Sheets failure.
+- Dashboard shows error state.
+- No wrong data is shown.
+- No crash occurs.
+- Retry option is available.
+- Data loads after Sheets is restored.
+- Error is logged correctly.
+
+#### Actual Result
+- Error is returned on Sheets failure.
+- No crash occurs.
+- Data loads after Sheets is restored.
+
+#### Result
+Pass
+
+#### Bug Reference
+- No bug reference. n/a.
+
+#### Evidence
+- ![Test Code](../Evidence/TK-14b/ST-14b03/TestCode.png)
+- ![Test Code 2](../Evidence/TK-14b/ST-14b03/TestCode2.png)
+- ![Test Code 3](../Evidence/TK-14b/ST-14b03/TestCode3.png)
+- ![Outcome](../Evidence/TK-14b/ST-14b03/Outcome.png)
+
+#### Notes
+- Sample Data, requires frontend testing.

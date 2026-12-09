@@ -1,0 +1,86 @@
+# ST-201 - Secure the Endpoint
+
+## Information
+- Ticket ID: ST-201
+- Assigned developer: Dev-Qasim
+- Current QA status: Pass
+
+## Objective
+- Secure the endpoint. Require a valid Firebase token and the admin role, and exclude deactivated staff.
+
+## Acceptance Criteria
+- [x] Request with no token is rejected.
+- [x] Request with invalid token is rejected.
+- [x] Request with expired token is rejected.
+- [x] Request with non-admin token is rejected.
+- [x] Request with valid admin token succeeds.
+- [x] Deactivated staff are excluded.
+- [x] No attendance data leaks on failure.
+
+## Test Cases
+
+| Test ID | Scenario | Expected Result | Status |
+|---|---|---|---|
+| TC-01 | 	
+Send request with no token, invalid token, and expired token | Request is rejected, no attendance data is returned | Pass |
+| TC-02 | 	
+Send request with valid non-admin token and valid admin token | Non-admin token is rejected, admin token succeeds | Pass |
+
+## Linked Bugs
+- [BUG-201](../bugs/BUG-14b01) - Active and Inactive members are being shown (Severity: Low; Status: Closed).
+
+## Testing History
+
+### 19 November 2026 - Backend API test
+- Tester: Cial Hendricks
+- Test case ID: TC-01, TC-02
+- Branch: `backend5-auth-error-handling`.
+- Commit SHA / Figma version: N/A
+- Environment: VSCode Terminal, backend.
+- Preconditions: Firebase is configured; test accounts exist; tokens can be generated; expected rules are defined.
+
+#### Steps to Reproduce
+1. Terminal 1, cd backend.
+2. In terminal run "npm run dev".
+3. Open new terminal and cd backend.
+4. In terminal run "node runTest.js".
+5. Send request with no token.
+6. Send request with invalid token.
+7. Send request with expired token.
+8. Send request with valid non-admin token.
+9. Send request with valid admin token.
+10. Verify deactivated staff are excluded.
+11. Verify response code.
+
+#### Expected Result
+- Request with no token is rejected.
+- Request with invalid token is rejected.
+- Request with expired token is rejected.
+- Request with valid non-admin token is rejected.
+- Request with valid admin token succeeds.
+- Deactivated staff are excluded.
+- No attendance data leaks on failure.
+
+#### Actual Result
+- Request with no token is rejected.
+- Request with invalid token is rejected.
+- Request with expired token is rejected.
+- Request with valid non-admin token is rejected.
+- Request with valid admin token succeeds.
+- Inactive members are excluded.
+- No attendance data leaks on failure.
+- Initial bug observation: Active and Inactive members were shown.
+
+#### Result
+Pass
+
+#### Bug Reference
+- ![BUG-14b01](../bugs/BUG-14b01)
+
+#### Evidence
+- ![Test Code](../Evidence/TK-14b/ST14b01/TestCode.png)
+- ![Outcome](../Evidence/TK-14b/ST14b01/Outcome.png)
+- ![Outcome 2](../Evidence/TK-14b/ST14b01/Outcome2.png)
+
+#### Notes
+- Sample Data, requires frontend testing.
