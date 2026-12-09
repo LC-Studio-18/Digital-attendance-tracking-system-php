@@ -5,7 +5,7 @@ const COLORS = ['#b4e61d','#2f6b6b','#ff6fd8','#ffb347','#6c8cff','#8e44ad'];
 const LABEL = {present:'Present',absent:'Absent',not_checked_in:'Not Checked In',away:'Away'};
 const NO_RECORDS_MESSAGE = 'No records yet.';
 const $ = id => document.getElementById('f4-dashboard-admin-' + id);
-let data = null, lastOk = null, tab = 'all', busy = false;
+let data = null, lastOk = null, tab = 'all', busy = false, refreshAfterCurrent = false;
 
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const hhmm = iso => iso ? new Date(iso).toLocaleTimeString('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit',hour12:false}) : '——';
@@ -260,6 +260,14 @@ function render(){
   }
 }
 
+function refreshAfterCorrection() {
+  if (busy) {
+    refreshAfterCurrent = true;
+    return;
+  }
+  load(false);
+}
+
 
 async function load(manual) {
   if (busy) return;
@@ -348,6 +356,10 @@ async function load(manual) {
 
   } finally {
     busy = false;
+    if (refreshAfterCurrent) {
+      refreshAfterCurrent = false;
+      load(false);
+    }
   }
 }
 
@@ -362,6 +374,15 @@ setInterval(() => {
     header();
     load();
 }, REFRESH_MS);
+
+if (typeof BroadcastChannel === 'function') {
+  const activityChannel = new BroadcastChannel('lc-attendance-activity');
+  activityChannel.addEventListener('message', event => {
+    if (event.data?.type === 'attendance-corrected') {
+      refreshAfterCorrection();
+    }
+  });
+}
 
 (function () {
     var btn = document.getElementById('f4-dashboard-admin-profile-btn');

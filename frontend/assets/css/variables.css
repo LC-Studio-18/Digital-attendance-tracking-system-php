@@ -5,7 +5,8 @@
  */
 :root {
   --color-lime: #b6f23a;      /* IN status card, buttons */
-  --color-navy: #0b1d26;      /* sidebar, header, dark buttons */
+  --color-navy: #0b1d26;      /* dark buttons and text */
+  --color-brand-banner: #0b1a22;
   --color-teal: #386a73;      /* footer, chart, accents */
   --color-bg: #f4f7f9;        /* page background */
   --color-card: #ffffff;      /* card background */

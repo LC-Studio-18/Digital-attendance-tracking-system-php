@@ -56,7 +56,7 @@ main {
   width: 153px;
   padding: 18px 10px 12px;
   overflow-y: auto;
-  background: #0e181f;
+  background: var(--color-brand-banner);
   color: #f4f7f9;
 }
 
@@ -278,7 +278,7 @@ main {
   z-index: 1100;
   width: 100%;
   height: var(--header-height-desktop);
-  background-color: var(--color-ink);
+  background-color: var(--color-brand-banner);
 }
 
 .site-header__container {
@@ -311,6 +311,39 @@ main {
   display: block;
   width: 139px;
   height: auto;
+}
+
+.login-topbar {
+  background-color: var(--color-brand-banner);
+}
+
+.login-page .login-topbar {
+  max-width: none;
+  flex: 0 0 100%;
+}
+
+.login-topbar-brand,
+.recovery-topbar__brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.login-topbar-brand .site-header__logo,
+.recovery-topbar__brand .site-header__logo {
+  width: 42px;
+  height: 32px;
+}
+
+.login-topbar-brand .site-header__wordmark,
+.recovery-topbar__brand .site-header__wordmark {
+  width: 84px;
+}
+
+.recovery-topbar {
+  background-color: var(--color-brand-banner);
 }
 
 /* Desktop pages with a sidebar show the brand there instead */

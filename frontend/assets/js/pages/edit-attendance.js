@@ -43,6 +43,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return value.length === 5 ? value + ':00' : value;
     }
 
+    function notifyDashboardOfCorrection() {
+        if (typeof BroadcastChannel !== 'function') return;
+        const channel = new BroadcastChannel('lc-attendance-activity');
+        channel.postMessage({ type: 'attendance-corrected' });
+        channel.close();
+    }
+
     function addDays(value, days) {
         const [year, month, day] = value.split('-').map(Number);
         const date = new Date(Date.UTC(year, month - 1, day + days));
@@ -132,6 +139,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         ? result.message
                         : 'Attendance could not be corrected.');
                 }
+
+                notifyDashboardOfCorrection();
 
                 if (typeof window.EditTime?.applySuccessfulCorrection !== 'function') {
                     throw new Error('Correction saved, but the attendance page could not refresh. Reload the page.');

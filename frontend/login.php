@@ -26,9 +26,10 @@ unset($_SESSION['login_error'], $_SESSION['old_email']);
 </head>
 <body class="login-page">
   <header class="login-topbar">
-    <span class="login-topbar-brand">
-      <span class="login-topbar-lc">LC</span> Attends
-    </span>
+    <a class="login-topbar-brand" href="./login.php" aria-label="LC Attends home">
+      <img src="./assets/images/LCLogo.svg" alt="" class="site-header__logo">
+      <img src="./assets/images/LCAttends.svg" alt="LC Attends" class="site-header__wordmark">
+    </a>
     <span class="login-topbar-portal">
       <span class="login-dot" aria-hidden="true"></span>
       Staff Attendance Portal

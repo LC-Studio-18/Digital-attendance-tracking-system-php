@@ -355,3 +355,16 @@ function validateCsrfToken(): bool
 
     return hash_equals($sessionToken, $submittedToken);
 }
+
+function isListArray(array $value): bool
+{
+    $expectedKey = 0;
+    foreach ($value as $key => $_) {
+        if ($key !== $expectedKey) {
+            return false;
+        }
+        $expectedKey++;
+    }
+
+    return true;
+}

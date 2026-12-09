@@ -167,6 +167,7 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
 </head>
 <body>
     <div class="pf-app">
+        <?php include __DIR__ . '/../../includes/header.php'; ?>
         <?php include __DIR__ . '/../../includes/navigation.php'; ?>
 
         <div class="pf-main">

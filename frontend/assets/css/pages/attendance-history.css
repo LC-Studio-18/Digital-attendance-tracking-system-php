@@ -7,6 +7,7 @@ body{margin:0;background:#fff;font-family:Inter,Arial,sans-serif;color:var(--ink
 .crumbs{margin:0;font-size:15px;color:#444}
 .sub{margin:16px 0 0;font-size:11px;color:#444}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 274px;gap:22px;margin-top:6px}
+.main{min-width:0}
 .head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px}
 h1{margin:0 6px 0 0;font-size:30px;font-weight:700;line-height:1.1}
 .pills{display:flex;gap:10px;flex-wrap:wrap}
@@ -50,12 +51,17 @@ select.box{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .log{border:1.5px solid var(--ink);border-radius:18px;min-width:0}
 /* Keep wide tables scrollable inside the page. */
 .table-scroll{max-height:410px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--pill) transparent;border-radius:inherit}
-.table-scroll table{width:100%;min-width:620px;border-collapse:separate;border-spacing:0;text-align:left;font-size:12px}
+.table-scroll table{width:100%;min-width:790px;border-collapse:separate;border-spacing:0;text-align:left;font-size:12px}
 .table-scroll thead{position:sticky;top:0;z-index:1;background:#fff}
 .table-scroll th,.table-scroll td{padding:8px;vertical-align:middle}
 .table-scroll thead th{border-bottom:1px solid var(--teal);white-space:nowrap}
 .table-scroll tbody tr + tr > *{border-top:1px solid #e3e3e3}
 .table-scroll .staff-cell{min-width:150px}
+.table-scroll .location{min-width:190px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.location-label{display:inline-flex;align-items:center;font-weight:700}
+.location-label--onsite{padding:4px 9px;border-radius:999px;background:#e8f5eb;color:#176b37}
+.location-label--offsite{color:#b42318}
+.location-label--unavailable{color:var(--grey);font-weight:500}
 .table-scroll .staff-details{display:flex;align-items:center;gap:8px}
 .table-scroll .who{overflow-wrap:anywhere}
 .table-scroll .c{white-space:nowrap}
@@ -161,7 +167,7 @@ select.box{appearance:none;-webkit-appearance:none;padding-right:30px;background
   .filters{grid-template-columns:1fr 1fr}
   .filters #search{grid-column:auto}
   .filters #department{min-width:0}
-  .table-scroll table{min-width:570px}
+  .table-scroll table{min-width:790px}
   .table-scroll th,.table-scroll td{padding:7px 5px}
   .table-scroll .staff-cell{min-width:130px}
   .table-scroll .av{width:30px;height:30px;font-size:11px}

@@ -151,6 +151,7 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
                 <th scope="col">Status</th>
                 <th scope="col">Attendance date</th>
                 <th scope="col">Clock-in</th>
+                <th scope="col">Clock-in location</th>
                 <th scope="col">Clock-out</th>
                 <th scope="col">Edit Time</th>
               </tr>

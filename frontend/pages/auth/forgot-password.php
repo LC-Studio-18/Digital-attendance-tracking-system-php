@@ -14,6 +14,7 @@ unset($_SESSION['password_reset_request_message']);
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Account Recovery — LC Attends</title>
+  <link rel="stylesheet" href="../../assets/css/variables.css">
   <link rel="stylesheet" href="../../assets/css/layout.css">
   <style>
     *, *::before, *::after {
@@ -38,6 +39,7 @@ unset($_SESSION['password_reset_request_message']);
       justify-content: space-between;
       padding: 20px 32px;
       font-size: 12px;
+      background-color: var(--color-brand-banner);
     }
 
     .recovery-topbar__brand {
@@ -267,7 +269,10 @@ unset($_SESSION['password_reset_request_message']);
 </head>
 <body>
   <header class="recovery-topbar">
-    <span class="recovery-topbar__brand">LC Attends</span>
+    <a class="recovery-topbar__brand site-header__brand" href="../../login.php" aria-label="LC Attends home">
+      <img src="../../assets/images/LCLogo.svg" alt="" class="site-header__logo">
+      <img src="../../assets/images/LCAttends.svg" alt="LC Attends" class="site-header__wordmark">
+    </a>
     <span class="recovery-topbar__portal">
       <span class="recovery-topbar__dot" aria-hidden="true"></span>
       Staff Attendance Portal

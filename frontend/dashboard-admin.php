@@ -95,18 +95,16 @@ $navigationConfig = [
         <header class="f4-dashboard-admin__mhead">
 
             <div class="f4-dashboard-admin__brand">
-
                 <img
                     class="f4-dashboard-admin__brand-icon"
-                    src="assets/images/lc-attends-icon.png"
+                    src="assets/images/LCLogo.svg"
                     alt=""
                 >
-
-                <span class="f4-dashboard-admin__brand-text">
-                    <span class="f4-dashboard-admin__brand-lc">LC</span>
-                    <span class="f4-dashboard-admin__brand-attends">Attends</span>
-                </span>
-
+                <img
+                    class="f4-dashboard-admin__brand-wordmark"
+                    src="assets/images/LCAttends.svg"
+                    alt="LC Attends"
+                >
             </div>
 
         </header>
@@ -397,18 +395,16 @@ $navigationConfig = [
             <div class="f4-dashboard-admin__fl">
 
                 <div class="f4-dashboard-admin__brand">
-
                     <img
                         class="f4-dashboard-admin__brand-icon"
-                        src="assets/images/lc-attends-icon.png"
+                        src="assets/images/LCLogo.svg"
                         alt=""
                     >
-
-                    <span class="f4-dashboard-admin__brand-text">
-                        <span class="f4-dashboard-admin__brand-lc">LC</span>
-                        <span class="f4-dashboard-admin__brand-attends">Attends</span>
-                    </span>
-
+                    <img
+                        class="f4-dashboard-admin__brand-wordmark"
+                        src="assets/images/LCAttends.svg"
+                        alt="LC Attends"
+                    >
                 </div>
 
                 <p>

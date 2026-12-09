@@ -984,7 +984,7 @@
     padding: 6px;
     border: 1px solid #34434b;
     border-radius: 10px;
-    background-color: #0e181f;
+    background-color: var(--color-brand-banner);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
   }
 
@@ -1045,7 +1045,7 @@
     width: 100%;
     min-height: 65px;
     padding: 8px 12px;
-    background-color: #0e181f;
+    background-color: var(--color-brand-banner);
   }
 
   .bottom-navigation__link {

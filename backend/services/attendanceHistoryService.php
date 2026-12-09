@@ -157,6 +157,10 @@ function getAttendanceHistory(
             s.last_name,
             a.clock_in,
             a.clock_out,
+            a.latitude,
+            a.longitude,
+            a.location_accuracy_m,
+            a.location_status,
             CASE
                 WHEN a.clock_out IS NULL THEN 'Still IN'
                 ELSE 'Completed'

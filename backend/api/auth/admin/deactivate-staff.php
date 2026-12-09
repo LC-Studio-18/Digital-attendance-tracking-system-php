@@ -27,7 +27,7 @@ if ($contentType === 'application/json') {
         sendJsonResponse(400, false, 'Malformed JSON request body.');
     }
 
-    if (!is_array($data) || array_is_list($data)) {
+    if (!is_array($data) || isListArray($data)) {
         sendJsonResponse(400, false, 'A JSON object is required.');
     }
     $staffId = $data['staff_id'] ?? null;

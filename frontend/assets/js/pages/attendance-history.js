@@ -7,6 +7,7 @@
   const perPage = 25;
   const urlFields = { employee: "search", date_from: "from", date_to: "to" };
   const colours = ["#8f1d1d", "#2d3a7a", "#3b8a2a", "#ad4a00", "#5149a1", "#8d218a", "#951b36"];
+  const lifeChoices = { latitude: -33.985627, longitude: 18.492746, radiusMeters: 50 };
   const rows = element("records");
   const table = rows.closest(".table-scroll");
   const list = element("pagination");
@@ -104,10 +105,40 @@
     return parsed ? parsed.time : "Unavailable";
   }
 
+  function coordinate(value, minimum, maximum) {
+    if (value === null || value === undefined || value === "") return null;
+    const number = Number(value);
+    return Number.isFinite(number) && number >= minimum && number <= maximum
+      ? number
+      : null;
+  }
+
+  function distanceInMeters(latitude, longitude) {
+    const radians = (degrees) => degrees * Math.PI / 180;
+    const deltaLatitude = radians(latitude - lifeChoices.latitude);
+    const deltaLongitude = radians(longitude - lifeChoices.longitude);
+    const startLatitude = radians(lifeChoices.latitude);
+    const endLatitude = radians(latitude);
+    const haversine = Math.sin(deltaLatitude / 2) ** 2 +
+      Math.cos(startLatitude) * Math.cos(endLatitude) *
+      Math.sin(deltaLongitude / 2) ** 2;
+    const boundedHaversine = Math.min(1, Math.max(0, haversine));
+    return 6371000 * 2 * Math.atan2(
+      Math.sqrt(boundedHaversine),
+      Math.sqrt(1 - boundedHaversine)
+    );
+  }
+
   // Turn one backend record into the fields this page displays.
   function adaptRecord(raw) {
     const clockIn = timestamp(raw?.clock_in);
     const clockOut = timestamp(raw?.clock_out);
+    const latitude = coordinate(raw?.latitude, -90, 90);
+    const longitude = coordinate(raw?.longitude, -180, 180);
+    const accuracy = coordinate(raw?.location_accuracy_m, 0, 999999.99);
+    const locationStatus = ["captured", "denied", "unavailable", "timeout"].includes(raw?.location_status)
+      ? raw.location_status
+      : null;
     if (!raw || !/^[1-9]\d*$/.test(String(raw.record_id)) || !clockIn ||
         (raw.clock_out !== null && !clockOut) ||
         ![raw.employee_number, raw.first_name, raw.last_name].every((value) => typeof value === "string")) {
@@ -124,7 +155,22 @@
       clockOutDate: clockOut?.date ?? "",
       status: raw.clock_out === null ? "Still IN" : "Completed",
       department: typeof raw.department === "string" ? raw.department : "",
-      late: raw.late === true
+      late: raw.late === true,
+      location: latitude !== null && longitude !== null &&
+        (locationStatus === null || locationStatus === "captured")
+        ? {
+          status: "captured",
+          latitude,
+          longitude,
+          accuracy,
+          isLifeChoices: distanceInMeters(latitude, longitude) <= lifeChoices.radiusMeters
+        }
+        : {
+          status: locationStatus === "captured" ? "unavailable" : (locationStatus || "not_recorded"),
+          latitude: null,
+          longitude: null,
+          accuracy: null
+        }
     };
   }
 
@@ -417,6 +463,38 @@
     element("activity").replaceChildren(...items);
   }
 
+  function renderLocation(record) {
+    const cell = valueNode("td", "", "location");
+    const location = record.location;
+
+    if (location.status === "captured" && location.isLifeChoices) {
+      cell.append(valueNode("span", "Life Choices", "location-label location-label--onsite"));
+      return cell;
+    }
+
+    if (location.status === "captured") {
+      let coordinates = `Not Life Choices · ${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`;
+      if (location.accuracy !== null) {
+        coordinates += ` (±${Math.round(location.accuracy)} m)`;
+      }
+      cell.append(valueNode("span", coordinates, "location-label location-label--offsite"));
+      return cell;
+    }
+
+    const statusLabels = {
+      denied: "Permission denied",
+      unavailable: "Unavailable",
+      timeout: "Timed out",
+      not_recorded: "Not recorded"
+    };
+    cell.append(valueNode(
+      "span",
+      statusLabels[location.status] || "Not recorded",
+      "location-label location-label--unavailable"
+    ));
+    return cell;
+  }
+
   // Build a safe table row and pass the record details to Edit Time.
   function renderRow(record) {
     const row = document.createElement("tr");
@@ -462,7 +540,7 @@
 
     row.append(staff, valueNode("td", record.department || "Unavailable", "dept"), status,
       valueNode("td", record.date, "c"), valueNode("td", record.clockIn, "c"),
-      valueNode("td", record.clockOut || "Still IN", "c"), actions);
+      renderLocation(record), valueNode("td", record.clockOut || "Still IN", "c"), actions);
     return row;
   }
 

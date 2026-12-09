@@ -130,7 +130,8 @@ try {
             SELECT
                 CONCAT_WS(" ", s.first_name, s.last_name) AS name,
                 "Clocked in" AS action,
-                a.clock_in AS event_time
+                a.clock_in AS event_time,
+                a.record_id AS event_id
             FROM attendance a
             INNER JOIN staff s ON s.staff_id = a.staff_id
             WHERE s.is_active = 1
@@ -138,12 +139,22 @@ try {
             SELECT
                 CONCAT_WS(" ", s.first_name, s.last_name) AS name,
                 "Clocked out" AS action,
-                a.clock_out AS event_time
+                a.clock_out AS event_time,
+                a.record_id AS event_id
             FROM attendance a
             INNER JOIN staff s ON s.staff_id = a.staff_id
             WHERE s.is_active = 1 AND a.clock_out IS NOT NULL
+            UNION ALL
+            SELECT
+                CONCAT_WS(" ", s.first_name, s.last_name) AS name,
+                "Attendance corrected" AS action,
+                al.modified_at AS event_time,
+                al.id AS event_id
+            FROM audit_logs al
+            INNER JOIN attendance a ON a.record_id = al.attendance_id
+            INNER JOIN staff s ON s.staff_id = a.staff_id
         ) activity
-        ORDER BY event_time DESC
+        ORDER BY event_time DESC, event_id DESC
         LIMIT 8
     ';
     $activityRows = $pdo->query($activitySql)->fetchAll(PDO::FETCH_ASSOC);
