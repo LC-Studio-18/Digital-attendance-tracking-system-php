@@ -1,7 +1,16 @@
-
 <?php
 // S2-16b - Live onsite dashboard page (admin).
 // Dashboard data is retrieved through the backend onsite staff API.
+
+// Fallback for PHP installs where the mbstring extension can't be loaded.
+// Does nothing when the real mb_substr() is available.
+if (!function_exists('mb_substr')) {
+    function mb_substr(string $s, int $start, ?int $length = null, ?string $encoding = null): string
+    {
+        preg_match_all('/./us', $s, $m);
+        return implode('', array_slice($m[0], $start, $length));
+    }
+}
 
 require_once __DIR__ . '/../backend/includes/functions.php';
 requireAdmin();
