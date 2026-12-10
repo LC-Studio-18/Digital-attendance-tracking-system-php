@@ -4,7 +4,7 @@
 
 - Ticket ID: Not provided
 - Assigned developer: Saajidah
-- Current QA status: Blocked pending integration into develop
+- Current QA status: Pass
 
 ## Objective
 
@@ -12,37 +12,37 @@ Verify directly in the MySQL database that attendance records match the informat
 
 ## Acceptance Criteria
 
-- [ ] Attendance records are checked directly in the MySQL database after each test.
-- [ ] Database records match the attendance information displayed on the application.
-- [ ] Clock-in records contain the correct employee, SAST timestamp and entry method.
-- [ ] Clock-out records contain the correct clock-out information and attendance duration.
-- [ ] QR check-in records contain the correct employee and QR entry method.
-- [ ] GPS latitude, longitude and accuracy/timestamp are correctly persisted in the attendance records.
-- [ ] Clock-in, clock-out and QR check-in locations are associated with the correct staff member.
-- [ ] Retried attendance requests do not create duplicate records or change the original stored location.
-- [ ] No attendance record is created when mandatory location information is missing.
+- [x] Attendance records are checked directly in the MySQL database after each test.
+- [x] Database records match the attendance information displayed on the application.
+- [x] Clock-in records contain the correct employee, SAST timestamp and entry method.
+- [x] Clock-out records contain the correct clock-out information and attendance duration.
+- [x] QR check-in records contain the correct employee and QR entry method.
+- [x] GPS latitude, longitude and accuracy/timestamp are correctly persisted in the attendance records.
+- [x] Clock-in, clock-out and QR check-in locations are associated with the correct staff member.
+- [x] Retried attendance requests do not create duplicate records or change the original stored location.
+- [x] No attendance record is created when mandatory location information is missing.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Check the database after a successful manual clock-in. | Exactly one record exists with the correct employee, SAST timestamp and entry method. | Pending |
-| TC-02 | Check the database after a successful manual clock-out. | The existing attendance record is closed with the correct clock-out timestamp and duration. | Pending |
-| TC-03 | Check the database after a successful QR check-in. | The record contains the correct employee and QR entry method. | Pending |
-| TC-04 | Compare the application's displayed attendance information with the database record after each attendance action. | The screen and database contain matching attendance information. | Pending |
-| TC-05 | Verify manual clock-in GPS information in the database. | Latitude, longitude and accuracy/timestamp are stored in the attendance record. | Pending |
-| TC-06 | Verify manual clock-out GPS information in the database. | Clock-out location information is stored alongside the clock-in location according to the S2-34 schema. | Pending |
-| TC-07 | Verify QR check-in GPS information in the database. | Location information is stored with the QR method and site metadata. | Pending |
-| TC-08 | Clock in as Staff A and inspect the attendance records for Staff A and Staff B. | The location is associated with Staff A and Staff B's records remain untouched. | Pending |
-| TC-09 | Submit a clock-in request without location information and inspect the database. | The request is rejected and no attendance record is created. | Pending |
-| TC-10 | Submit a clock-out request without location information and inspect the database. | The request is rejected and no attendance record is created. | Pending |
-| TC-11 | Submit a QR check-in request without location information and inspect the database. | The request is rejected and no attendance record is created. | Pending |
-| TC-12 | Retry the same attendance action using the same request token. | The original result and location are preserved, with no duplicate attendance record. | Pending |
-| TC-13 | Inspect the database after a duplicate clock-in or retry attempt. | Only one attendance record exists for the successful attendance action. | Pending |
+| TC-01 | Check the database after a successful manual clock-in. | Exactly one record exists with the correct employee, SAST timestamp and entry method. | Passed |
+| TC-02 | Check the database after a successful manual clock-out. | The existing attendance record is closed with the correct clock-out timestamp and duration. | Passed |
+| TC-03 | Check the database after a successful QR check-in. | The record contains the correct employee and QR entry method. | Passed |
+| TC-04 | Compare the application's displayed attendance information with the database record after each attendance action. | The screen and database contain matching attendance information. | Passed |
+| TC-05 | Verify manual clock-in GPS information in the database. | Latitude, longitude and accuracy/timestamp are stored in the attendance record. | Passed |
+| TC-06 | Verify manual clock-out GPS information in the database. | Clock-out location information is stored alongside the clock-in location according to the S2-34 schema. | Passed |
+| TC-07 | Verify QR check-in GPS information in the database. | Location information is stored with the QR method and site metadata. | Passed |
+| TC-08 | Clock in as Staff A and inspect the attendance records for Staff A and Staff B. | The location is associated with Staff A and Staff B's records remain untouched. | Passed |
+| TC-09 | Submit a clock-in request without location information and inspect the database. | The request is rejected and no attendance record is created. | Passed |
+| TC-10 | Submit a clock-out request without location information and inspect the database. | The request is rejected and no attendance record is created. | Passed |
+| TC-11 | Submit a QR check-in request without location information and inspect the database. | The request is rejected and no attendance record is created. | Passed |
+| TC-12 | Retry the same attendance action using the same request token. | The original result and location are preserved, with no duplicate attendance record. | Passed |
+| TC-13 | Inspect the database after a duplicate clock-in or retry attempt. | Only one attendance record exists for the successful attendance action. | Passed |
 
 ## Linked Bugs
 
-- Pending
+- No bugs found 
 
 ## Testing History
 

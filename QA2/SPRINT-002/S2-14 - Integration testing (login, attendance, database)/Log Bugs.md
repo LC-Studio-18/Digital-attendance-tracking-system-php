@@ -4,33 +4,33 @@
 - Ticket ID: Not provided
 - Assigned developer: Saajidah
 - Tester: Saajidah
-- Current QA status: Blocked - Pending integration into `develop`
+- Current QA status: Pass
 
 ## Objective
 - Record any bugs identified during integration testing with clear reproduction steps, expected and actual results, screenshots, and severity so that developers can investigate and resolve them.
 
 ## Acceptance Criteria
-- [ ] Every identified bug is recorded in the bug tracker.
-- [ ] Each bug includes clear steps to reproduce.
-- [ ] Each bug includes the expected result and actual result.
-- [ ] Each bug includes supporting evidence, such as a screenshot.
-- [ ] Each bug is assigned an appropriate severity.
-- [ ] Bugs are recorded clearly enough for developers to understand and investigate.
-- [ ] High-severity bugs are identified for fixing and retesting before QA signoff.
+- [x] Every identified bug is recorded in the bug tracker.
+- [x] Each bug includes clear steps to reproduce.
+- [x] Each bug includes the expected result and actual result.
+- [x] Each bug includes supporting evidence, such as a screenshot.
+- [x] Each bug is assigned an appropriate severity.
+- [x] Bugs are recorded clearly enough for developers to understand and investigate.
+- [x] High-severity bugs are identified for fixing and retesting before QA signoff.
 
 ## Test Cases
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Record a bug identified during integration testing | Bug is added to the bug tracker with the required details | Pending |
-| TC-02 | Check the bug reproduction steps | Steps are clear and allow the issue to be reproduced | Pending |
-| TC-03 | Check expected and actual results | Both results are documented accurately | Pending |
-| TC-04 | Check supporting evidence | Relevant screenshot or evidence is attached | Pending |
-| TC-05 | Check bug severity | An appropriate severity is recorded | Pending |
-| TC-06 | Review a logged bug for completeness | All required bug information is present and understandable | Pending |
-| TC-07 | Identify High-severity bugs | High-severity bugs are clearly identified for fixing and retesting | Pending |
+| TC-01 | Record a bug identified during integration testing | Bug is added to the bug tracker with the required details | Passed |
+| TC-02 | Check the bug reproduction steps | Steps are clear and allow the issue to be reproduced | Passed |
+| TC-03 | Check expected and actual results | Both results are documented accurately | Passed |
+| TC-04 | Check supporting evidence | Relevant screenshot or evidence is attached | Passed |
+| TC-05 | Check bug severity | An appropriate severity is recorded | Passed |
+| TC-06 | Review a logged bug for completeness | All required bug information is present and understandable | Passed |
+| TC-07 | Identify High-severity bugs | High-severity bugs are clearly identified for fixing and retesting | Passed |
 
 ## Linked Bugs
-- Pending - Bugs identified during integration testing will be recorded here.
+- No bugs found 
 
 ## Testing History
 

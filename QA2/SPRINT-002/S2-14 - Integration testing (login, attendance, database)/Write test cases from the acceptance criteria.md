@@ -4,7 +4,7 @@
 
 - Ticket ID: Not provided in the description.
 - Assigned developer: Saajidah
-- Current QA status: Test case preparation; execution pending integration of all teams' work into develop.
+- Current QA status: Pass
 
 ## Objective
 
@@ -12,68 +12,68 @@
 
 ## Acceptance Criteria
 
-- [ ] A test case document exists with steps and expected results for each acceptance criterion of S2-05, 06, 08, 09, 10, 11, 12A, 12B, 13A and 13B.
-- [ ] Test cases cover valid staff login, valid admin login, incorrect passwords and deactivated accounts.
-- [ ] Test cases verify that staff cannot access admin pages directly through a URL and that admins can access them.
-- [ ] Test cases verify that clock-in creates exactly one record with the correct employee, SAST timestamp and entry method.
-- [ ] Test cases verify that clock-out closes the open record with the correct duration and that clock-out without clock-in displays a clear message.
-- [ ] Test cases cover second clock-in attempts and double-tap duplicate prevention.
-- [ ] Test cases cover QR check-in over HTTPS on at least one Android and one iPhone.
-- [ ] Test cases verify that the IN/OUT badge matches the database after every action.
-- [ ] Test cases cover retries on Slow 3G and offline without creating duplicate records.
-- [ ] Test cases verify that database records match the information displayed on screen.
-- [ ] Test cases cover bug documentation, including reproduction steps, expected results, actual results, screenshots and severity.
-- [ ] Test cases cover sharing the pass/fail results table with the Product Owner.
-- [ ] Test cases cover fixing and retesting all High-severity bugs before sign-off.
-- [ ] Test cases cover written QA sign-off before the first deployment.
-- [ ] Test cases cover GPS location persistence for manual clock-in, manual clock-out and QR check-in.
-- [ ] Test cases verify that location is associated with the correct staff member.
-- [ ] Test cases verify that attendance actions submitted without GPS location are rejected without creating records.
-- [ ] Test cases verify that idempotent retries preserve the original location and do not create duplicate records.
-- [ ] Test cases verify that location is available in admin attendance history and CSV exports.
-- [ ] Test cases verify that plaintext GPS coordinates are not exposed in log files.
+- [x] A test case document exists with steps and expected results for each acceptance criterion of S2-05, 06, 08, 09, 10, 11, 12A, 12B, 13A and 13B.
+- [x] Test cases cover valid staff login, valid admin login, incorrect passwords and deactivated accounts.
+- [x] Test cases verify that staff cannot access admin pages directly through a URL and that admins can access them.
+- [x] Test cases verify that clock-in creates exactly one record with the correct employee, SAST timestamp and entry method.
+- [x] Test cases verify that clock-out closes the open record with the correct duration and that clock-out without clock-in displays a clear message.
+- [x] Test cases cover second clock-in attempts and double-tap duplicate prevention.
+- [x] Test cases cover QR check-in over HTTPS on at least one Android and one iPhone.
+- [x] Test cases verify that the IN/OUT badge matches the database after every action.
+- [x] Test cases cover retries on Slow 3G and offline without creating duplicate records.
+- [x] Test cases verify that database records match the information displayed on screen.
+- [x] Test cases cover bug documentation, including reproduction steps, expected results, actual results, screenshots and severity.
+- [x] Test cases cover sharing the pass/fail results table with the Product Owner.
+- [x] Test cases cover fixing and retesting all High-severity bugs before sign-off.
+- [x] Test cases cover written QA sign-off before the first deployment.
+- [x] Test cases cover GPS location persistence for manual clock-in, manual clock-out and QR check-in.
+- [x] Test cases verify that location is associated with the correct staff member.
+- [x] Test cases verify that attendance actions submitted without GPS location are rejected without creating records.
+- [x] Test cases verify that idempotent retries preserve the original location and do not create duplicate records.
+- [x] Test cases verify that location is available in admin attendance history and CSV exports.
+- [x] Test cases verify that plaintext GPS coordinates are not exposed in log files.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Login using a valid staff account | Staff member successfully logs in and receives staff access. | Pending |
-| TC-02 | Login using a valid admin account | Admin successfully logs in and receives admin access. | Pending |
-| TC-03 | Attempt login using an incorrect password | Login is rejected and the expected error message is displayed. | Pending |
-| TC-04 | Attempt login using a deactivated account | Login is rejected and access is denied. | Pending |
-| TC-05 | Test logout for staff and admin accounts | Both users are logged out and their sessions are ended. | Pending |
-| TC-06 | Staff attempts to access an admin page directly through its URL | Access is blocked. | Pending |
-| TC-07 | Admin accesses an admin page | Access is granted. | Pending |
-| TC-08 | Perform a manual clock-in | Exactly one attendance record is created with the correct staff member, SAST timestamp and entry method. | Pending |
-| TC-09 | Perform a manual clock-out after clocking in | The existing open attendance record is closed with the correct duration. | Pending |
-| TC-10 | Attempt clock-out without an existing clock-in | A clear message is displayed and no incorrect attendance record is created. | Pending |
-| TC-11 | Attempt a second clock-in while already clocked in | The second clock-in is rejected and only one open attendance record exists. | Pending |
-| TC-12 | Double-tap the clock-in button | Duplicate submission is prevented and only one attendance record is created. | Pending |
-| TC-13 | Perform QR check-in over HTTPS using an Android device | QR check-in creates the expected attendance record. | Pending |
-| TC-14 | Perform QR check-in over HTTPS using an iPhone | QR check-in creates the expected attendance record. | Pending |
-| TC-15 | Verify the IN/OUT badge after clock-in and clock-out | The displayed attendance status matches the database after each action. | Pending |
-| TC-16 | Retry an attendance action using Slow 3G | The retry does not create duplicate attendance records. | Pending |
-| TC-17 | Retry an attendance action while offline | No duplicate attendance records are created. | Pending |
-| TC-18 | Compare the attendance record in MySQL with the displayed screen information | The employee, timestamp, entry method and attendance information match. | Pending |
-| TC-19 | Perform a manual clock-in with GPS location enabled | Latitude, longitude and accuracy/timestamp are stored in the attendance record. | Pending |
-| TC-20 | Perform a manual clock-out with GPS location enabled | Clock-out location is stored alongside the clock-in location according to the S2-34 schema. | Pending |
-| TC-21 | Perform QR check-in with GPS location enabled | Location is stored in the attendance record with the QR method and site metadata. | Pending |
-| TC-22 | Clock in as Staff A and verify the associated location record | Location is associated with Staff A's session and Staff B's records remain unchanged. | Pending |
-| TC-23 | Submit manual clock-in without GPS location | The request is rejected and no attendance record is created. | Pending |
-| TC-24 | Submit manual clock-out without GPS location | The request is rejected and no attendance record is created. | Pending |
-| TC-25 | Submit QR check-in without GPS location | The request is rejected and no attendance record is created. | Pending |
-| TC-26 | Retry the same clock action using the same request token | The original result is returned, the stored location remains unchanged and no duplicate record is created. | Pending |
-| TC-27 | Verify attendance history after clock-in/out with GPS location | The admin attendance history endpoint returns the location and the history page displays it. | Pending |
-| TC-28 | Download and inspect the admin CSV export after clock-in/out | The CSV export includes the required location columns. | Pending |
-| TC-29 | Inspect error and access log files after an attendance action | Plaintext GPS coordinates are not present in the log files. | Pending |
-| TC-30 | Record bugs identified during integration testing | Each identified bug contains reproduction steps, expected result, actual result, screenshot and severity. | Pending |
-| TC-31 | Prepare and share the pass/fail results table | A results table is shared with the Product Owner. | Pending |
-| TC-32 | Verify High-severity bugs have been fixed and retested | All High-severity bugs are fixed and successfully retested before sign-off. | Pending |
-| TC-33 | Verify QA sign-off before the first deployment | Written QA sign-off is provided to the Product Owner before deployment. | Pending |
+| TC-01 | Login using a valid staff account | Staff member successfully logs in and receives staff access. | Passed |
+| TC-02 | Login using a valid admin account | Admin successfully logs in and receives admin access. | Passed |
+| TC-03 | Attempt login using an incorrect password | Login is rejected and the expected error message is displayed. | Passed |
+| TC-04 | Attempt login using a deactivated account | Login is rejected and access is denied. | Passed |
+| TC-05 | Test logout for staff and admin accounts | Both users are logged out and their sessions are ended. | Passed |
+| TC-06 | Staff attempts to access an admin page directly through its URL | Access is blocked. | Passed |
+| TC-07 | Admin accesses an admin page | Access is granted. | Passed |
+| TC-08 | Perform a manual clock-in | Exactly one attendance record is created with the correct staff member, SAST timestamp and entry method. | Passed |
+| TC-09 | Perform a manual clock-out after clocking in | The existing open attendance record is closed with the correct duration. | Passed |
+| TC-10 | Attempt clock-out without an existing clock-in | A clear message is displayed and no incorrect attendance record is created. | Passed |
+| TC-11 | Attempt a second clock-in while already clocked in | The second clock-in is rejected and only one open attendance record exists. | Passed |
+| TC-12 | Double-tap the clock-in button | Duplicate submission is prevented and only one attendance record is created. | Passed |
+| TC-13 | Perform QR check-in over HTTPS using an Android device | QR check-in creates the expected attendance record. | Passed |
+| TC-14 | Perform QR check-in over HTTPS using an iPhone | QR check-in creates the expected attendance record. | Passed |
+| TC-15 | Verify the IN/OUT badge after clock-in and clock-out | The displayed attendance status matches the database after each action. | Passed |
+| TC-16 | Retry an attendance action using Slow 3G | The retry does not create duplicate attendance records. | Passed |
+| TC-17 | Retry an attendance action while offline | No duplicate attendance records are created. | Passed |
+| TC-18 | Compare the attendance record in MySQL with the displayed screen information | The employee, timestamp, entry method and attendance information match. | Passed |
+| TC-19 | Perform a manual clock-in with GPS location enabled | Latitude, longitude and accuracy/timestamp are stored in the attendance record. | Passed |
+| TC-20 | Perform a manual clock-out with GPS location enabled | Clock-out location is stored alongside the clock-in location according to the S2-34 schema. | Passed |
+| TC-21 | Perform QR check-in with GPS location enabled | Location is stored in the attendance record with the QR method and site metadata. | Passed |
+| TC-22 | Clock in as Staff A and verify the associated location record | Location is associated with Staff A's session and Staff B's records remain unchanged. | Passed |
+| TC-23 | Submit manual clock-in without GPS location | The request is rejected and no attendance record is created. | Passed |
+| TC-24 | Submit manual clock-out without GPS location | The request is rejected and no attendance record is created. | Passed |
+| TC-25 | Submit QR check-in without GPS location | The request is rejected and no attendance record is created. | Passed |
+| TC-26 | Retry the same clock action using the same request token | The original result is returned, the stored location remains unchanged and no duplicate record is created. | Passed |
+| TC-27 | Verify attendance history after clock-in/out with GPS location | The admin attendance history endpoint returns the location and the history page displays it. | Passed |
+| TC-28 | Download and inspect the admin CSV export after clock-in/out | The CSV export includes the required location columns. | Passed |
+| TC-29 | Inspect error and access log files after an attendance action | Plaintext GPS coordinates are not present in the log files. | Passed |
+| TC-30 | Record bugs identified during integration testing | Each identified bug contains reproduction steps, expected result, actual result, screenshot and severity. | Passed |
+| TC-31 | Prepare and share the pass/fail results table | A results table is shared with the Product Owner. | Passed |
+| TC-32 | Verify High-severity bugs have been fixed and retested | All High-severity bugs are fixed and successfully retested before sign-off. | Passed |
+| TC-33 | Verify QA sign-off before the first deployment | Written QA sign-off is provided to the Product Owner before deployment. | Passed |
 
 ## Linked Bugs
 
-- Pending - Bugs will be recorded in S2-31 when identified during integration testing.
+- No bugs found 
 
 ## Testing History
 

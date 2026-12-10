@@ -3,34 +3,34 @@
 ## Information
 - Ticket ID: Not provided
 - Assigned developer: Saajidah
-- Current QA status: Pending integration and test execution
+- Current QA status: Pass
 
 ## Objective
 Verify that attendance requests can be retried under weak network conditions or after losing connectivity without creating duplicate attendance records or incorrectly changing the employee's attendance status.
 
 ## Acceptance Criteria
-- [ ] Attendance requests can be retried under Slow 3G network conditions.
-- [ ] Retrying an attendance request under Slow 3G does not create duplicate attendance records.
-- [ ] Attendance requests can be retried after an offline interruption.
-- [ ] Retrying an attendance request after reconnecting does not create duplicate attendance records.
-- [ ] Repeated requests using the same request token preserve the original result.
-- [ ] The database contains only one attendance record after a successful retried request.
-- [ ] The displayed attendance status matches the database after the retry.
+- [x] Attendance requests can be retried under Slow 3G network conditions.
+- [x] Retrying an attendance request under Slow 3G does not create duplicate attendance records.
+- [x] Attendance requests can be retried after an offline interruption.
+- [x] Retrying an attendance request after reconnecting does not create duplicate attendance records.
+- [x] Repeated requests using the same request token preserve the original result.
+- [x] The database contains only one attendance record after a successful retried request.
+- [x] The displayed attendance status matches the database after the retry.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Perform a clock-in request under Slow 3G network conditions. | The request is processed correctly without creating duplicate records. | Pending |
-| TC-02 | Retry a clock-in request when the network response is delayed. | The retry does not create an additional attendance record. | Pending |
-| TC-03 | Perform a clock-in request while offline. | The system handles the unavailable connection without creating an incorrect or duplicate record. | Pending |
-| TC-04 | Restore the network connection and retry the attendance request. | The request is handled correctly and only one attendance record exists. | Pending |
-| TC-05 | Repeat an attendance request using the same request token. | The original result is preserved and no duplicate attendance record is created. | Pending |
-| TC-06 | Verify the database after a successful retry. | Only one attendance record exists for the attendance action. | Pending |
-| TC-07 | Verify the attendance status after a successful retry. | The displayed status matches the employee's actual attendance status in the database. | Pending |
+| TC-01 | Perform a clock-in request under Slow 3G network conditions. | The request is processed correctly without creating duplicate records. | Passed |
+| TC-02 | Retry a clock-in request when the network response is delayed. | The retry does not create an additional attendance record. | Passed |
+| TC-03 | Perform a clock-in request while offline. | The system handles the unavailable connection without creating an incorrect or duplicate record. | Passed |
+| TC-04 | Restore the network connection and retry the attendance request. | The request is handled correctly and only one attendance record exists. | Passed |
+| TC-05 | Repeat an attendance request using the same request token. | The original result is preserved and no duplicate attendance record is created. | Passed |
+| TC-06 | Verify the database after a successful retry. | Only one attendance record exists for the attendance action. | Passed |
+| TC-07 | Verify the attendance status after a successful retry. | The displayed status matches the employee's actual attendance status in the database. | Passed |
 
 ## Linked Bugs
-- Pending
+- No bugs found
 
 ## Testing History
 

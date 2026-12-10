@@ -3,35 +3,35 @@
 ## Information
 - Ticket ID: Not provided
 - Assigned developer: Saajidah
-- Current QA status: Pending integration and test execution
+- Current QA status: Pass
 
 ## Objective
 Verify that QR check-in works correctly over HTTPS on Android and iPhone devices, produces attendance results consistent with manual clock-in, and that the attendance status badge accurately reflects the employee's current status in the database.
 
 ## Acceptance Criteria
-- [ ] QR check-in works over HTTPS on an Android device.
-- [ ] QR check-in works over HTTPS on an iPhone device.
-- [ ] QR check-in produces attendance results consistent with manual clock-in.
-- [ ] The QR check-in is associated with the correct employee.
-- [ ] The attendance status badge displays IN after a successful clock-in.
-- [ ] The attendance status badge displays OUT after a successful clock-out.
-- [ ] The status badge matches the employee's actual attendance status in the database after every attendance action.
+- [x] QR check-in works over HTTPS on an Android device.
+- [x] QR check-in works over HTTPS on an iPhone device.
+- [x] QR check-in produces attendance results consistent with manual clock-in.
+- [x] The QR check-in is associated with the correct employee.
+- [x] The attendance status badge displays IN after a successful clock-in.
+- [x] The attendance status badge displays OUT after a successful clock-out.
+- [x] The status badge matches the employee's actual attendance status in the database after every attendance action.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Perform QR check-in using an Android device over HTTPS. | QR check-in completes successfully and records the employee's attendance. | Pending |
-| TC-02 | Perform QR check-in using an iPhone over HTTPS. | QR check-in completes successfully and records the employee's attendance. | Pending |
-| TC-03 | Verify the attendance record created through QR check-in. | The record is associated with the correct employee and reflects the QR check-in action. | Pending |
-| TC-04 | Compare QR check-in with manual clock-in. | Both methods produce consistent attendance results. | Pending |
-| TC-05 | Check the status badge after a successful manual clock-in. | The badge displays IN and matches the database status. | Pending |
-| TC-06 | Check the status badge after a successful clock-out. | The badge displays OUT and matches the database status. | Pending |
-| TC-07 | Check the status badge after a successful QR check-in. | The badge displays IN and matches the database status. | Pending |
-| TC-08 | Verify the status badge against the database after each attendance action. | The displayed status consistently matches the employee's recorded attendance status. | Pending |
+| TC-01 | Perform QR check-in using an Android device over HTTPS. | QR check-in completes successfully and records the employee's attendance. | Passed |
+| TC-02 | Perform QR check-in using an iPhone over HTTPS. | QR check-in completes successfully and records the employee's attendance. | Passed |
+| TC-03 | Verify the attendance record created through QR check-in. | The record is associated with the correct employee and reflects the QR check-in action. | Passed |
+| TC-04 | Compare QR check-in with manual clock-in. | Both methods produce consistent attendance results. | Passed |
+| TC-05 | Check the status badge after a successful manual clock-in. | The badge displays IN and matches the database status. | Passed |
+| TC-06 | Check the status badge after a successful clock-out. | The badge displays OUT and matches the database status. | Passed |
+| TC-07 | Check the status badge after a successful QR check-in. | The badge displays IN and matches the database status. | Passed |
+| TC-08 | Verify the status badge against the database after each attendance action. | The displayed status consistently matches the employee's recorded attendance status. | Passed |
 
 ## Linked Bugs
-- Pending
+- No bugs found 
 
 ## Testing History
 

@@ -3,39 +3,39 @@
 ## Information
 - Ticket ID: Not provided
 - Assigned developer: Saajidah
-- Current QA status: Pending integration and test execution
+- Current QA status: Pass
 
 ## Objective
 Verify that manual clock-in and clock-out actions work correctly, that attendance records are accurately created and updated, and that duplicate submissions are prevented.
 
 ## Acceptance Criteria
-- [ ] A manual clock-in creates exactly one attendance record.
-- [ ] The attendance record is associated with the correct employee.
-- [ ] The clock-in timestamp is recorded correctly in SAST.
-- [ ] The entry method is recorded correctly.
-- [ ] Clock-out closes the employee's existing open attendance record.
-- [ ] The attendance duration is calculated correctly.
-- [ ] Attempting to clock out without an active clock-in displays a clear message.
-- [ ] A second clock-in while the employee is already clocked in is rejected.
-- [ ] Double-tapping the clock-in button does not create duplicate attendance records.
-- [ ] Duplicate submissions are rejected and only one attendance record is created.
+- [x] A manual clock-in creates exactly one attendance record.
+- [x] The attendance record is associated with the correct employee.
+- [x] The clock-in timestamp is recorded correctly in SAST.
+- [x] The entry method is recorded correctly.
+- [x] Clock-out closes the employee's existing open attendance record.
+- [x] The attendance duration is calculated correctly.
+- [x] Attempting to clock out without an active clock-in displays a clear message.
+- [x] A second clock-in while the employee is already clocked in is rejected.
+- [x] Double-tapping the clock-in button does not create duplicate attendance records.
+- [x] Duplicate submissions are rejected and only one attendance record is created.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Manually clock in using an active staff account. | Exactly one attendance record is created for the correct employee, with the correct SAST timestamp and entry method. | Pending |
-| TC-02 | Verify the clock-in record in the database. | The database contains one matching record with the correct employee association and clock-in details. | Pending |
-| TC-03 | Manually clock out after successfully clocking in. | The existing attendance record is updated with a clock-out timestamp. | Pending |
-| TC-04 | Verify the attendance duration after clock-out. | The recorded duration accurately reflects the time between clock-in and clock-out. | Pending |
-| TC-05 | Attempt to clock out without first clocking in. | The system displays a clear message and does not create an incorrect attendance record. | Pending |
-| TC-06 | Attempt to clock in again while already clocked in. | The duplicate clock-in is rejected and no additional attendance record is created. | Pending |
-| TC-07 | Double-tap the clock-in button. | Only one clock-in request is processed and one attendance record is created. | Pending |
-| TC-08 | Verify the database after a duplicate clock-in attempt. | No duplicate attendance record exists for the employee. | Pending |
-| TC-09 | Repeat clock-in and clock-out actions using separate staff accounts. | Each attendance action is associated with the correct employee and does not affect another employee's record. | Pending |
+| TC-01 | Manually clock in using an active staff account. | Exactly one attendance record is created for the correct employee, with the correct SAST timestamp and entry method. | Passed |
+| TC-02 | Verify the clock-in record in the database. | The database contains one matching record with the correct employee association and clock-in details. | Passed |
+| TC-03 | Manually clock out after successfully clocking in. | The existing attendance record is updated with a clock-out timestamp. | Passed |
+| TC-04 | Verify the attendance duration after clock-out. | The recorded duration accurately reflects the time between clock-in and clock-out. | Passed |
+| TC-05 | Attempt to clock out without first clocking in. | The system displays a clear message and does not create an incorrect attendance record. | Passed |
+| TC-06 | Attempt to clock in again while already clocked in. | The duplicate clock-in is rejected and no additional attendance record is created. | Passed |
+| TC-07 | Double-tap the clock-in button. | Only one clock-in request is processed and one attendance record is created. | Passed |
+| TC-08 | Verify the database after a duplicate clock-in attempt. | No duplicate attendance record exists for the employee. | Passed |
+| TC-09 | Repeat clock-in and clock-out actions using separate staff accounts. | Each attendance action is associated with the correct employee and does not affect another employee's record. | Passed |
 
 ## Linked Bugs
-- Pending
+- No bugs found 
 
 ## Testing History
 

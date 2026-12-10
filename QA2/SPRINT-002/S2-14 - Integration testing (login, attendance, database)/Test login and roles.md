@@ -9,30 +9,30 @@
 Verify that staff and admin users can log in and log out successfully, that incorrect credentials and deactivated accounts are rejected, and that access to admin pages is restricted according to user roles.
 
 ## Acceptance Criteria
-- [ ] An active staff account can log in successfully.
-- [ ] An active admin account can log in successfully.
-- [ ] Login attempts with an incorrect password are rejected.
-- [ ] A deactivated account cannot log in.
-- [ ] Staff and admin users can log out successfully.
-- [ ] Staff users are prevented from accessing admin pages through direct URL navigation.
-- [ ] Admin users can access the permitted admin pages.
-- [ ] Login and access restrictions behave according to the account's assigned role and status.
+- [x] An active staff account can log in successfully.
+- [x] An active admin account can log in successfully.
+- [x] Login attempts with an incorrect password are rejected.
+- [x] A deactivated account cannot log in.
+- [x] Staff and admin users can log out successfully.
+- [x] Staff users are prevented from accessing admin pages through direct URL navigation.
+- [x] Admin users can access the permitted admin pages.
+- [x] Login and access restrictions behave according to the account's assigned role and status.
 
 ## Test Cases
 
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Log in using valid active staff credentials. | Staff user logs in successfully and receives the appropriate staff access. | Pending |
-| TC-02 | Log in using valid active admin credentials. | Admin user logs in successfully and receives the appropriate admin access. | Pending |
-| TC-03 | Attempt to log in using an incorrect password. | Login is rejected and an appropriate error message is displayed. | Pending |
-| TC-04 | Attempt to log in using the deactivated staff account. | Login is rejected and the user cannot access the system. | Pending |
-| TC-05 | Log out using the active staff account. | Staff session ends and the user is logged out. | Pending |
-| TC-06 | Log out using the active admin account. | Admin session ends and the user is logged out. | Pending |
-| TC-07 | Attempt to access an admin page directly using a staff account. | Access is denied and the staff user cannot view the admin page. | Pending |
-| TC-08 | Access an admin page using the active admin account. | Admin user can access the permitted admin page. | Pending |
+| TC-01 | Log in using valid active staff credentials. | Staff user logs in successfully and receives the appropriate staff access. | Passed |
+| TC-02 | Log in using valid active admin credentials. | Admin user logs in successfully and receives the appropriate admin access. | Passed |
+| TC-03 | Attempt to log in using an incorrect password. | Login is rejected and an appropriate error message is displayed. | Passed |
+| TC-04 | Attempt to log in using the deactivated staff account. | Login is rejected and the user cannot access the system. | Passed |
+| TC-05 | Log out using the active staff account. | Staff session ends and the user is logged out. | Passed |
+| TC-06 | Log out using the active admin account. | Admin session ends and the user is logged out. | Passed |
+| TC-07 | Attempt to access an admin page directly using a staff account. | Access is denied and the staff user cannot view the admin page. | Passed |
+| TC-08 | Access an admin page using the active admin account. | Admin user can access the permitted admin page. | Passed |
 
 ## Linked Bugs
-- Pending
+- No bugs found
 
 ## Testing History
 

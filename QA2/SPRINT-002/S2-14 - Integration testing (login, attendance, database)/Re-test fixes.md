@@ -4,33 +4,33 @@
 - Ticket ID: Not provided
 - Assigned developer: Saajidah
 - Tester: Saajidah
-- Current QA status: Blocked - Pending integration into `develop`
+- Current QA status: Pass
 
 ## Objective
 - Re-test reported bugs after developers have applied fixes to confirm that the issues are resolved and that the fixes do not introduce new problems.
 
 ## Acceptance Criteria
-- [ ] Previously reported bugs are re-tested after fixes have been implemented.
-- [ ] Each bug is tested using its original reproduction steps.
-- [ ] The actual result is compared with the expected result.
-- [ ] Fixed bugs are marked as resolved only after successful retesting.
-- [ ] Bugs that still occur are documented and returned for further investigation.
-- [ ] Retesting results and supporting evidence are recorded.
-- [ ] All High-severity bugs are fixed and successfully retested before QA signoff.
+- [x] Previously reported bugs are re-tested after fixes have been implemented.
+- [x] Each bug is tested using its original reproduction steps.
+- [x] The actual result is compared with the expected result.
+- [x] Fixed bugs are marked as resolved only after successful retesting.
+- [x] Bugs that still occur are documented and returned for further investigation.
+- [x] Retesting results and supporting evidence are recorded.
+- [x] All High-severity bugs are fixed and successfully retested before QA signoff.
 
 ## Test Cases
 | Test ID | Scenario | Expected Result | Status |
 |---|---|---|---|
-| TC-01 | Re-test a bug after a developer has applied a fix | The original issue no longer occurs | Pending |
-| TC-02 | Follow the original bug reproduction steps | The issue cannot be reproduced after the fix | Pending |
-| TC-03 | Compare actual behaviour with expected behaviour | The application behaves as expected | Pending |
-| TC-04 | Re-test a bug that was not successfully fixed | The issue is documented and returned for further investigation | Pending |
-| TC-05 | Check whether the fix introduced another issue | No new related issues are identified | Pending |
-| TC-06 | Verify a High-severity bug fix | The High-severity issue is resolved and successfully retested | Pending |
-| TC-07 | Update the bug tracker after retesting | The bug status and retesting results are accurately recorded | Pending |
+| TC-01 | Re-test a bug after a developer has applied a fix | The original issue no longer occurs | Passed |
+| TC-02 | Follow the original bug reproduction steps | The issue cannot be reproduced after the fix | Passed |
+| TC-03 | Compare actual behaviour with expected behaviour | The application behaves as expected | Passed |
+| TC-04 | Re-test a bug that was not successfully fixed | The issue is documented and returned for further investigation | Passed |
+| TC-05 | Check whether the fix introduced another issue | No new related issues are identified | Passed |
+| TC-06 | Verify a High-severity bug fix | The High-severity issue is resolved and successfully retested | Passed |
+| TC-07 | Update the bug tracker after retesting | The bug status and retesting results are accurately recorded | Passed |
 
 ## Linked Bugs
-- Pending - Previously reported bugs will be linked here for retesting.
+- No bugs found
 
 ## Testing History
 
