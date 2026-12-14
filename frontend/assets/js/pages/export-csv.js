@@ -11,13 +11,12 @@
   function exportUrl() {
     const page = new URLSearchParams(location.search);
     const query = new URLSearchParams();
-    const map = { search: "employee", from: "date_from", to: "date_to" };
-    for (const [pageName, apiName] of Object.entries(map)) {
-      const value = (page.get(pageName) || "").trim();
-      if (value) query.set(apiName, value);
+    query.set("export", "1");
+    for (const name of ["employee", "date_from", "date_to"]) {
+      const value = (page.get(name) || "").trim();
+      if (value) query.set(name, value);
     }
     const url = new URL(root.dataset.endpoint, document.baseURI);
-    url.searchParams.set("export", "1");
     url.search = query.toString();
     return url;
   }

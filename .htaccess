@@ -11,3 +11,14 @@ RedirectMatch 403 "(^|/)backend/(scripts|backups|logs|includes|models|services)(
 <FilesMatch "^(composer\.(json|lock)|\.env.*|README\.md)$">
   Require all denied
 </FilesMatch>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# .well-known stays open so SSL certificates can renew
+RewriteRule "(^|/)\.(?!well-known/)" - [F]
+
+</IfModule>
