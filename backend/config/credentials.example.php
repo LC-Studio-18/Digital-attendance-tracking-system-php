@@ -10,4 +10,16 @@ return [
     'username' => 'attendance_app',     // limited user, NOT root
     'password' => 'CHANGE_ME',
     'timezone' => 'Africa/Johannesburg',
+    'base_url' => 'https://your-domain.example',
+    // Optional: authenticated SMTP is preferred. If omitted, the server's mail()
+    // transport is used.
+    'smtp' => [
+        'host' => 'smtp.your-domain.example',
+        'port' => 465,
+        'encryption' => 'ssl',
+        'username' => 'noreply@your-domain.example',
+        'password' => 'CHANGE_ME',
+        'from_email' => 'noreply@your-domain.example',
+        'from_name' => 'LC Attends',
+    ],
 ];

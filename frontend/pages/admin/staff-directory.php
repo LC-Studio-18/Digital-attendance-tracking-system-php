@@ -77,7 +77,7 @@ $navigationConfig = [
 
     <!-- S2-19a: Add Employee modal and Deactivate button styles. -->
     <link rel="stylesheet" href="assets/css/pages/add-employee-modal.css">
-    <link rel="stylesheet" href="assets/css/pages/deactivate-button.css">
+    <link rel="stylesheet" href="assets/css/pages/deactivate-button.css?v=<?php echo filemtime(__DIR__ . '/../../assets/css/pages/deactivate-button.css'); ?>">
 </head>
 
 <body>
@@ -202,6 +202,31 @@ $navigationConfig = [
 
     <!-- S2-19a: Add Employee modal (hidden until the button opens it). -->
     <?php include __DIR__ . '/../../includes/add-employee-modal.php'; ?>
+
+    <div
+        class="staff-delete-modal"
+        id="staff-delete-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="staff-delete-title"
+        aria-describedby="staff-delete-description"
+        hidden>
+        <div class="staff-delete-modal__card">
+            <h2 id="staff-delete-title">Delete staff account?</h2>
+            <p id="staff-delete-description">
+                This permanently deletes the inactive account. This action cannot be undone.
+            </p>
+            <p class="staff-delete-modal__name" id="staff-delete-name"></p>
+            <div class="staff-delete-modal__actions">
+                <button type="button" class="staff-delete-modal__cancel" data-delete-cancel>
+                    Cancel
+                </button>
+                <button type="button" class="staff-delete-modal__confirm" data-delete-confirm>
+                    Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Reuse the shared application footer. -->
     <?php include __DIR__ . '/../../includes/footer.php'; ?>

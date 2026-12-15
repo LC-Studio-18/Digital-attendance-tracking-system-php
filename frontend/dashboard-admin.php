@@ -141,10 +141,6 @@ $navigationConfig = [
                 <a class="f4-dashboard-admin__btn" href="pages/admin/history.php">
                     View Staff<span class="f4-dashboard-admin__hide-m"> Attendance</span>
                 </a>
-
-                <a class="f4-dashboard-admin__btn" href="pages/admin/history.php">
-                    Attendance<span class="f4-dashboard-admin__hide-m"> Log</span>
-                </a>
             </div>
 
         </div>
@@ -218,7 +214,7 @@ $navigationConfig = [
                     </button>
 
                     <button role="tab" data-t="absent" aria-selected="false">
-                        Absent
+                        Clocked Out
                     </button>
 
                     <button role="tab" data-t="not_checked_in" aria-selected="false">
@@ -449,7 +445,7 @@ $navigationConfig = [
 </script>
 
 <!-- Existing dashboard JavaScript handles the API request and dashboard UI. -->
-<script src="assets/js/pages/dashboard-admin.js"></script>
+<script src="assets/js/pages/dashboard-admin.js?v=<?php echo filemtime(__DIR__ . '/assets/js/pages/dashboard-admin.js'); ?>"></script>
 <script src="assets/js/pages/navigation.js" defer></script>
 
 </body>

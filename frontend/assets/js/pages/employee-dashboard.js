@@ -47,9 +47,19 @@ function escapeHtml(value) {
 // Inputs: status ("IN" or "OUT"), clockedInAt (text such as "09:15 AM"),
 //         dateText (text such as "Today, 24 Mar 2025")
 // Writes into: <section id="status-badge">
-function renderStatusBadge(status, clockedInAt, dateText) {
+function renderStatusBadge(status, clockedInAt, dateText, location) {
   const el = document.getElementById("status-badge");
   const isIn = status === "IN";
+  const hasCoordinates =
+    location &&
+    location.status === "captured" &&
+    Number.isFinite(Number(location.latitude)) &&
+    Number.isFinite(Number(location.longitude));
+  const locationText = hasCoordinates
+    ? `${Number(location.latitude).toFixed(5)}, ${Number(location.longitude).toFixed(5)}`
+    : location && location.status
+      ? location.status.replace(/_/g, " ")
+      : "Not recorded";
 
   // The class decides the colour (see component.css)
   el.className =
@@ -65,6 +75,10 @@ function renderStatusBadge(status, clockedInAt, dateText) {
       <span class="pf-status-card__label">Clocked In At</span>
       <span class="pf-status-card__value pf-status-card__value--time">${escapeHtml(clockedInAt || "--:--")}</span>
       <span class="pf-status-card__date">${escapeHtml(dateText)}</span>
+    </div>
+    <div class="pf-status-card__location">
+      <span class="pf-status-card__label">Clock-in Location</span>
+      <span class="pf-status-card__location-value">${escapeHtml(locationText)}</span>
     </div>
   `;
 }
@@ -208,7 +222,7 @@ function renderRecentRecords(records) {
         ${icon("list", 20)}
         <h2 class="pf-records-card__title">Attendance History</h2>
       </div>
-      <a href="#" class="pf-records-card__viewall">View All ${icon("arrow", 14)}</a>
+      <a href="pages/staff/attendance-log.php" class="pf-records-card__viewall">View All ${icon("arrow", 14)}</a>
     </div>
   `;
 
@@ -478,7 +492,7 @@ function renderHelpCard() {
     <span class="pf-help-card__icon">${icon("headset", 40)}</span>
     <h2 class="pf-help-card__title">Need Help?</h2>
     <p class="pf-help-card__text">Contact your HR department for assistance.</p>
-    <a href="#" class="pf-help-card__button">${icon("mail", 16)}Contact HR</a>
+    <a href="mailto:lcattends@gmail.com?subject=HR%20Assistance" class="pf-help-card__button">${icon("mail", 16)}Contact HR</a>
   `;
 }
 
@@ -535,6 +549,7 @@ window.DashboardUI = {
       d.status || "OUT",
       d.clockInDisplay || "--:--",
       d.clockInDateDisplay || "",
+      d.location || null,
     );
     renderClockedOut(
       d.clockOutDisplay || null,
@@ -777,6 +792,7 @@ window.DashboardUI = {
       }),
       clockInAt: firstClock(records, "clock_in"),
       clockOutAt: firstClock(records, "clock_out"),
+      location: records[0]?.location || null,
       generatedAt: data.generated_at || data.generatedAt || null,
       chart: chartPoints,
       staffName: staffName,

@@ -5,7 +5,15 @@
   const root = element("attendanceHistory");
   // Keep each results page small and easy to read.
   const perPage = 25;
-  const urlFields = { employee: "search", date_from: "from", date_to: "to" };
+  const urlFields = {
+    employee: "search",
+    department: "department",
+    status: "status",
+    clock_in_time: "clock-in-time",
+    clock_out_time: "clock-out-time",
+    date_from: "from",
+    date_to: "to"
+  };
   const colours = ["#8f1d1d", "#2d3a7a", "#3b8a2a", "#ad4a00", "#5149a1", "#8d218a", "#951b36"];
   const lifeChoices = { latitude: -33.985627, longitude: 18.492746, radiusMeters: 50 };
   const rows = element("records");
@@ -43,8 +51,16 @@
     const page = Number(params.get("page"));
     return {
       employee: (params.get("employee") || "").trim(),
+      department: params.get("department") || "",
       date_from: params.get("date_from") || "",
       date_to: params.get("date_to") || "",
+      status: ["onsite", "offsite"].includes(params.get("status")) ? params.get("status") : "",
+      clock_in_time: /^\d{2}:\d{2}$/.test(params.get("clock_in_time") || "")
+        ? params.get("clock_in_time")
+        : "",
+      clock_out_time: /^\d{2}:\d{2}$/.test(params.get("clock_out_time") || "")
+        ? params.get("clock_out_time")
+        : "",
       page: /^[1-9]\d*$/.test(params.get("page") || "") && Number.isSafeInteger(page) ? page : 1
     };
   }
@@ -74,6 +90,11 @@
     const fields = [state.date_from, state.date_to].filter(Boolean);
     element("rangeBtn").textContent = fields.length ? fields.join(" – ") + " ▾" : "Date Range ▾";
     element("rangeBtn").classList.toggle("on", fields.length > 0);
+    for (const pill of element("pills").querySelectorAll("[data-status]")) {
+      const active = pill.dataset.status === state.status;
+      pill.classList.toggle("on", active);
+      pill.setAttribute("aria-pressed", String(active));
+    }
     element("dateError").hidden = true;
   }
 
@@ -729,13 +750,29 @@
   // Reset the filters and return to the first page.
   function clearFilters() {
     showRange(false);
-    go({ employee: "", date_from: "", date_to: "", page: 1 });
+    go({
+      employee: "",
+      department: "",
+      status: "",
+      clock_in_time: "",
+      clock_out_time: "",
+      date_from: "",
+      date_to: "",
+      page: 1
+    });
     element("search").focus();
   }
 
   element("filters").addEventListener("submit", (event) => {
     event.preventDefault();
-    go({ employee: element("search").value.trim(), page: 1 });
+    go({
+      employee: element("search").value.trim(),
+      department: element("department").value,
+      status: element("status").value,
+      clock_in_time: element("clock-in-time").value,
+      clock_out_time: element("clock-out-time").value,
+      page: 1
+    });
   });
 
 
@@ -769,6 +806,11 @@
     });
   }
   element("rangeBtn").addEventListener("click", () => showRange(range.hidden));
+  for (const pill of element("pills").querySelectorAll("[data-status]")) {
+    pill.addEventListener("click", () => {
+      go({ status: pill.dataset.status, page: 1 });
+    });
+  }
   document.addEventListener("click", (event) => {
     if (!range.hidden && !event.composedPath().includes(range.parentElement)) showRange(false);
   });

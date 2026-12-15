@@ -31,8 +31,10 @@ if ($contentType === 'application/json') {
         sendJsonResponse(400, false, 'A JSON object is required.');
     }
     $staffId = $data['staff_id'] ?? null;
+    $isActive = $data['is_active'] ?? false;
 } elseif (in_array($contentType, ['application/x-www-form-urlencoded', 'multipart/form-data'], true)) {
     $staffId = $_POST['staff_id'] ?? null;
+    $isActive = filter_var($_POST['is_active'] ?? false, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 } else {
     sendJsonResponse(400, false, 'A valid request body is required.');
 }
@@ -46,7 +48,11 @@ if ($staffId === false) {
     sendJsonResponse(400, false, 'A valid staff_id is required.');
 }
 
-if ((string) $staffId === (string) $_SESSION['staff_id']) {
+if (!is_bool($isActive)) {
+    sendJsonResponse(400, false, 'is_active must be a boolean.');
+}
+
+if (!$isActive && (string) $staffId === (string) $_SESSION['staff_id']) {
     sendJsonResponse(400, false, 'You cannot deactivate your own account.');
 }
 
@@ -60,21 +66,36 @@ try {
         sendJsonResponse(404, false, 'Staff member not found.');
     }
 
-    if ((int) $staff['is_active'] !== 1) {
-        sendJsonResponse(409, false, 'Staff member is already inactive.');
+    $currentStatus = (int) $staff['is_active'];
+    if ($currentStatus === (int) $isActive) {
+        sendJsonResponse(
+            409,
+            false,
+            $isActive ? 'Staff member is already active.' : 'Staff member is already inactive.'
+        );
     }
 
-    $deactivate = $pdo->prepare(
-        'UPDATE staff SET is_active = 0 WHERE staff_id = :staff_id AND is_active = 1'
+    $update = $pdo->prepare(
+        'UPDATE staff SET is_active = :is_active
+         WHERE staff_id = :staff_id AND is_active = :current_status'
     );
-    $deactivate->execute([':staff_id' => $staffId]);
+    $update->execute([
+        ':is_active' => (int) $isActive,
+        ':staff_id' => $staffId,
+        ':current_status' => $currentStatus,
+    ]);
 
-    if ($deactivate->rowCount() !== 1) {
-        sendJsonResponse(409, false, 'Staff member is already inactive.');
+    if ($update->rowCount() !== 1) {
+        sendJsonResponse(409, false, 'Staff member status changed. Please refresh and try again.');
     }
 
-    sendJsonResponse(200, true, 'Staff member deactivated.');
+    sendJsonResponse(
+        200,
+        true,
+        $isActive ? 'Staff member reactivated.' : 'Staff member deactivated.',
+        ['staff_id' => $staffId, 'is_active' => $isActive]
+    );
 } catch (Throwable $exception) {
-    error_log('Staff deactivation failed.');
-    sendJsonResponse(500, false, 'Unable to deactivate staff member.');
+    error_log('Staff status update failed.');
+    sendJsonResponse(500, false, 'Unable to update staff member status.');
 }

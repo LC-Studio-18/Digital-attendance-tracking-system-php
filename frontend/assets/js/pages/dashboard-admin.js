@@ -2,7 +2,7 @@
 const DATA_URL = window.F4_ONSITE_URL || 'health.php?onsite=1';
 const REFRESH_MS = 30000, TIMEOUT_MS = 10000;
 const COLORS = ['#b4e61d','#2f6b6b','#ff6fd8','#ffb347','#6c8cff','#8e44ad'];
-const LABEL = {present:'Present',absent:'Absent',not_checked_in:'Not Checked In',away:'Away'};
+const LABEL = {present:'Present',absent:'Clocked Out',not_checked_in:'Not Checked In',away:'Away'};
 const NO_RECORDS_MESSAGE = 'No records yet.';
 const $ = id => document.getElementById('f4-dashboard-admin-' + id);
 let data = null, lastOk = null, tab = 'all', busy = false, refreshAfterCurrent = false;

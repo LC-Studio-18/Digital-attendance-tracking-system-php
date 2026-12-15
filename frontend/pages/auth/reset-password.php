@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../includes/seo.php';
+
 $token = trim((string)($_GET['token'] ?? ''));
 ?>
 <!DOCTYPE html>
@@ -8,7 +10,12 @@ $token = trim((string)($_GET['token'] ?? ''));
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create New Password — LC Attends</title>
+  <title>Create New Password | LC Attends</title>
+  <?php renderSeoMetadata(
+      'Create New Password | LC Attends',
+      'Create a new secure password for your LC Attends staff account.',
+      'frontend/pages/auth/reset-password.php'
+  ); ?>
   <link rel="stylesheet" href="../../assets/css/variables.css">
   <link rel="stylesheet" href="../../assets/css/layout.css">
   <style>

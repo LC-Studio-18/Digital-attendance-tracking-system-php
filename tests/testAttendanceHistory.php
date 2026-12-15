@@ -69,4 +69,65 @@ try {
     echo "Test 6 passed: Invalid date range rejected.\n";
 }
 
+// Test 7: Optional location columns should be nullable until their migration runs.
+$locationSelect = buildAttendanceHistoryLocationSelect([]);
+assert(str_contains($locationSelect, 'NULL AS latitude'));
+assert(str_contains($locationSelect, 'NULL AS location_status'));
+
+echo "Test 7 passed: Missing location columns use nullable values.\n";
+
+// Test 8: Recent activity should support both the current and legacy audit schema.
+$currentAuditColumns = getAttendanceHistoryAuditColumns([
+    'id' => true,
+    'attendance_id' => true,
+    'modified_at' => true,
+    'reason_modified' => true,
+]);
+$legacyAuditColumns = getAttendanceHistoryAuditColumns([
+    'audit_id' => true,
+    'record_id' => true,
+    'changed_at' => true,
+    'reason' => true,
+]);
+
+assert($currentAuditColumns['event_time'] === 'modified_at');
+assert($legacyAuditColumns['event_time'] === 'changed_at');
+assert($legacyAuditColumns['attendance_id'] === 'record_id');
+
+echo "Test 8 passed: Current and legacy audit columns are supported.\n";
+
+// Test 9: Onsite and offsite filters should use the attendance session state.
+$onsite = buildAttendanceHistoryFilters(['status' => 'onsite']);
+$offsite = buildAttendanceHistoryFilters(['status' => 'offsite']);
+
+assert(str_contains($onsite['where_sql'], 'a.clock_out IS NULL'));
+assert(str_contains($offsite['where_sql'], 'a.clock_out IS NOT NULL'));
+
+echo "Test 9 passed: Onsite and offsite filters are generated.\n";
+
+// Test 10: Unsupported status values should be rejected.
+try {
+    buildAttendanceHistoryFilters(['status' => 'unknown']);
+    echo "Test 10 failed: Unsupported status was accepted.\n";
+    exit(1);
+} catch (InvalidArgumentException $exception) {
+    echo "Test 10 passed: Unsupported status rejected.\n";
+}
+
+// Test 11: Department and exact clock-time filters should be generated.
+$result = buildAttendanceHistoryFilters([
+    'department' => 'Marketing',
+    'clock_in_time' => '08:30',
+    'clock_out_time' => '17:00',
+]);
+
+assert(str_contains($result['where_sql'], 's.department = :department'));
+assert(str_contains($result['where_sql'], 'TIME(a.clock_in) = :clock_in_time'));
+assert(str_contains($result['where_sql'], 'TIME(a.clock_out) = :clock_out_time'));
+assert($result['params']['department'] === 'Marketing');
+assert($result['params']['clock_in_time'] === '08:30:00');
+assert($result['params']['clock_out_time'] === '17:00:00');
+
+echo "Test 11 passed: Department and clock-time filters are generated.\n";
+
 echo "\nAll attendance history filter tests completed.\n";

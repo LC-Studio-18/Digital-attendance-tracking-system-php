@@ -413,6 +413,7 @@
 .pf-status-card {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 20px;
   padding: 20px 24px;
   border-radius: var(--radius-card);
@@ -442,7 +443,8 @@
 
 /* The status part and the time part stack their text */
 .pf-status-card__main,
-.pf-status-card__time {
+.pf-status-card__time,
+.pf-status-card__location {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -452,6 +454,21 @@
 .pf-status-card__time {
   padding-left: 20px;
   border-left: 1px solid rgba(11, 29, 38, 0.3);
+}
+
+.pf-status-card__location {
+  min-width: 0;
+  padding-left: 20px;
+  border-left: 1px solid rgba(11, 29, 38, 0.3);
+}
+
+.pf-status-card__location-value {
+  max-width: 180px;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-transform: capitalize;
 }
 
 .pf-status-card__label {
@@ -1085,6 +1102,14 @@
 
   .pf-status-card__time {
     padding-left: 12px;
+  }
+
+  .pf-status-card__location {
+    flex-basis: 100%;
+    padding-top: 12px;
+    padding-left: 0;
+    border-top: 1px solid rgba(11, 29, 38, 0.3);
+    border-left: 0;
   }
 
   .pf-status-card__value {

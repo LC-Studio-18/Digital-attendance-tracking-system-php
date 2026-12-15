@@ -12,7 +12,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const emailError = document.getElementById('emailError');
   const passwordError = document.getElementById('passwordError');
   const submitBtn = document.getElementById('loginSubmitBtn');
-  const togglePasswordBtn = document.getElementById('togglePasswordBtn');
   const offlineBanner = document.getElementById('offlineBanner');
 
   if (!form || !emailInput || !passwordInput) return;
@@ -25,18 +24,6 @@ document.addEventListener('DOMContentLoaded', () => {
   syncNetworkState();
   window.addEventListener('online', syncNetworkState);
   window.addEventListener('offline', syncNetworkState);
-
-  if (togglePasswordBtn) {
-    togglePasswordBtn.addEventListener('click', () => {
-      const isHidden = passwordInput.type === 'password';
-      passwordInput.type = isHidden ? 'text' : 'password';
-      togglePasswordBtn.setAttribute(
-        'aria-label',
-        isHidden ? 'Hide password' : 'Show password'
-      );
-      togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
-    });
-  }
 
   emailInput.addEventListener('blur', () => {
     setFieldError(emailInput, emailError, validateEmail(emailInput.value));

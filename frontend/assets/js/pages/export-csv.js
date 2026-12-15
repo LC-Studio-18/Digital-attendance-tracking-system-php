@@ -12,8 +12,16 @@
     const page = new URLSearchParams(location.search);
     const query = new URLSearchParams();
     query.set("export", "1");
-    for (const name of ["employee", "date_from", "date_to"]) {
-      const value = (page.get(name) || "").trim();
+    for (const name of [
+      "employee",
+      "department",
+      "date_from",
+      "date_to",
+      "status",
+      "clock_in_time",
+      "clock_out_time"
+    ]) {
+      const value = (page .get(name) || "").trim();
       if (value) query.set(name, value);
     }
     const url = new URL(root.dataset.endpoint, document.baseURI);

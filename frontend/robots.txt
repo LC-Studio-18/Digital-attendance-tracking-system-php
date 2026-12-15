@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /frontend/api/
+Disallow: /frontend/pages/
+Disallow: /frontend/check-in.php
+Disallow: /frontend/clock-in-submit.php
+Disallow: /frontend/clock-in-status.php
+Disallow: /frontend/clock-out-submit.php
+Disallow: /frontend/dashboard-admin.php
+Disallow: /frontend/login-submit.php
+Disallow: /frontend/logout.php
+Allow: /frontend/login.php

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../../backend/includes/session.php';
+require_once __DIR__ . '/../../includes/seo.php';
 
 startSession();
 // Never cache this page: a cached copy would carry a stale CSRF token.
@@ -13,7 +14,12 @@ unset($_SESSION['password_reset_request_message']);
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Account Recovery — LC Attends</title>
+  <title>Forgot Password | LC Attends</title>
+  <?php renderSeoMetadata(
+      'Forgot Password | LC Attends',
+      'Request a secure password reset link for your LC Attends staff account.',
+      'frontend/pages/auth/forgot-password.php'
+  ); ?>
   <link rel="stylesheet" href="../../assets/css/variables.css">
   <link rel="stylesheet" href="../../assets/css/layout.css">
   <style>

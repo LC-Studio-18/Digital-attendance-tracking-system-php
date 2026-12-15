@@ -217,5 +217,6 @@ $e = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | E
 
     <script type="application/json" id="dashboard-config"><?php echo json_encode($pageConfig, $jsonFlags); ?></script>
     <script src="assets/js/pages/employee-dashboard.js?v=3" defer></script>
+    <script src="assets/js/pages/navigation.js" defer></script>
 </body>
 </html>

@@ -18,8 +18,12 @@ function buildAttendanceHistoryFilters(array $filters): array
     // Reject non-string filter values before processing them.
     $filterLabels = [
         'employee' => 'Employee',
+        'department' => 'Department',
         'date_from' => 'Start date',
         'date_to' => 'End date',
+        'status' => 'Status',
+        'clock_in_time' => 'Clock-in time',
+        'clock_out_time' => 'Clock-out time',
     ];
 
     foreach ($filterLabels as $key => $label) {
@@ -34,6 +38,26 @@ function buildAttendanceHistoryFilters(array $filters): array
     $dateFrom = trim($filters['date_from'] ?? '');
     $dateTo = trim($filters['date_to'] ?? '');
     $employee = trim($filters['employee'] ?? '');
+    $department = trim($filters['department'] ?? '');
+    $status = trim($filters['status'] ?? '');
+    $clockInTime = trim($filters['clock_in_time'] ?? '');
+    $clockOutTime = trim($filters['clock_out_time'] ?? '');
+
+    if ($status !== '' && !in_array($status, ['onsite', 'offsite'], true)) {
+        throw new InvalidArgumentException(
+            'Status filter must be onsite or offsite.'
+        );
+    }
+
+    foreach (['clock_in_time' => $clockInTime, 'clock_out_time' => $clockOutTime] as $label => $time) {
+        if ($time !== '' && !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time)) {
+            throw new InvalidArgumentException(
+                $label === 'clock_in_time'
+                    ? 'Clock-in time must use HH:MM.'
+                    : 'Clock-out time must use HH:MM.'
+            );
+        }
+    }
 
     // Filter records from the beginning of the selected start date.
     if ($dateFrom !== '') {
@@ -85,6 +109,27 @@ function buildAttendanceHistoryFilters(array $filters): array
         $params['employee_number'] = '%' . $employee . '%';
     }
 
+    if ($department !== '') {
+        $conditions[] = 's.department = :department';
+        $params['department'] = $department;
+    }
+
+    if ($status === 'onsite') {
+        $conditions[] = 'a.clock_out IS NULL';
+    } elseif ($status === 'offsite') {
+        $conditions[] = 'a.clock_out IS NOT NULL';
+    }
+
+    if ($clockInTime !== '') {
+        $conditions[] = 'TIME(a.clock_in) = :clock_in_time';
+        $params['clock_in_time'] = $clockInTime . ':00';
+    }
+
+    if ($clockOutTime !== '') {
+        $conditions[] = 'a.clock_out IS NOT NULL AND TIME(a.clock_out) = :clock_out_time';
+        $params['clock_out_time'] = $clockOutTime . ':00';
+    }
+
     // Combine all active filters with AND so that every supplied
     // filter must match the attendance record.
     $whereSql = '';
@@ -112,6 +157,69 @@ function isValidAttendanceDate(string $date): bool
 }
 
 /**
+ * Returns the available columns for a table in the active database.
+ *
+ * @return array<string, true>
+ */
+function getAttendanceHistoryTableColumns(PDO $pdo, string $table): array
+{
+    $stmt = $pdo->prepare(
+        'SELECT COLUMN_NAME
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table'
+    );
+    $stmt->execute(['table' => $table]);
+
+    return array_fill_keys($stmt->fetchAll(PDO::FETCH_COLUMN), true);
+}
+
+/**
+ * Uses NULL for optional location fields that have not been migrated yet.
+ */
+function buildAttendanceHistoryLocationSelect(array $columns): string
+{
+    $locationColumns = [
+        'latitude',
+        'longitude',
+        'location_accuracy_m',
+        'location_status',
+    ];
+
+    return implode(",\n            ", array_map(
+        static fn(string $column): string => isset($columns[$column])
+            ? "a.$column"
+            : "NULL AS $column",
+        $locationColumns
+    ));
+}
+
+/**
+ * Maps the audit table's current or legacy column names.
+ *
+ * @return array{event_time: string, event_id: string, attendance_id: string, reason: string}
+ */
+function getAttendanceHistoryAuditColumns(array $columns): array
+{
+    $column = static function (array $columns, string $current, string $legacy): string {
+        if (isset($columns[$current])) {
+            return $current;
+        }
+        if (isset($columns[$legacy])) {
+            return $legacy;
+        }
+
+        throw new RuntimeException("Required audit_logs column is missing: $current.");
+    };
+
+    return [
+        'event_time' => $column($columns, 'modified_at', 'changed_at'),
+        'event_id' => $column($columns, 'id', 'audit_id'),
+        'attendance_id' => $column($columns, 'attendance_id', 'record_id'),
+        'reason' => $column($columns, 'reason_modified', 'reason'),
+    ];
+}
+
+/**
  * Retrieves filtered attendance history with pagination.
  *
  * @param PDO $pdo Active database connection.
@@ -135,6 +243,8 @@ function getAttendanceHistory(
     $filterResult = buildAttendanceHistoryFilters($filters);
     $whereSql = $filterResult['where_sql'];
     $params = $filterResult['params'];
+    $attendanceColumns = getAttendanceHistoryTableColumns($pdo, 'attendance');
+    $locationSelect = buildAttendanceHistoryLocationSelect($attendanceColumns);
 
     // Count all records matching the filters.
     $countSql = "
@@ -155,12 +265,10 @@ function getAttendanceHistory(
             s.employee_number,
             s.first_name,
             s.last_name,
+            s.department,
             a.clock_in,
             a.clock_out,
-            a.latitude,
-            a.longitude,
-            a.location_accuracy_m,
-            a.location_status,
+            $locationSelect,
             CASE
                 WHEN a.clock_out IS NULL THEN 'Still IN'
                 ELSE 'Completed'
@@ -239,6 +347,14 @@ function getRecentAttendanceActivity(PDO $pdo, int $limit = 5): array
         );
     }
 
+    $auditColumns = getAttendanceHistoryAuditColumns(
+        getAttendanceHistoryTableColumns($pdo, 'audit_logs')
+    );
+    $eventTime = $auditColumns['event_time'];
+    $eventId = $auditColumns['event_id'];
+    $attendanceId = $auditColumns['attendance_id'];
+    $reason = $auditColumns['reason'];
+
     // Combine clock-in, clock-out and correction events.
     // The employee name identifies whose attendance was affected.
     $sql = "
@@ -287,7 +403,7 @@ function getRecentAttendanceActivity(PDO $pdo, int $limit = 5): array
             UNION ALL
 
             SELECT
-                al.modified_at AS event_time,
+                al.$eventTime AS event_time,
                 CONCAT_WS(' ', s.first_name, s.last_name) AS name,
                 s.employee_number,
                 'Attendance corrected' AS action,
@@ -295,10 +411,10 @@ function getRecentAttendanceActivity(PDO $pdo, int $limit = 5): array
                 al.old_clock_out,
                 al.new_clock_in,
                 al.new_clock_out,
-                al.reason_modified AS reason,
-                al.id AS event_id
+                al.$reason AS reason,
+                al.$eventId AS event_id
             FROM audit_logs al
-            INNER JOIN attendance a ON al.attendance_id = a.record_id
+            INNER JOIN attendance a ON al.$attendanceId = a.record_id
             INNER JOIN staff s ON a.staff_id = s.staff_id
         ) AS activity
         ORDER BY activity.event_time DESC, activity.event_id DESC

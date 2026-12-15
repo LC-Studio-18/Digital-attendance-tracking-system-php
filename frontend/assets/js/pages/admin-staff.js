@@ -20,6 +20,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#staff-directory-table-body') ||
     document.querySelector('#staffTableBody') ||
     document.querySelector('table tbody');
+  const deleteModal = document.querySelector('#staff-delete-modal');
+  const deleteModalName = document.querySelector('#staff-delete-name');
+  const deleteConfirmButton = document.querySelector('[data-delete-confirm]');
+  const deleteCancelButton = document.querySelector('[data-delete-cancel]');
 
   if (!modal || !form) {
     return;
@@ -28,12 +32,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let lastFocusedElement = null;
   let isSubmitting = false;
   let cachedCsrfToken = '';
+  let pendingDelete = null;
 
   const FIELD_CONFIG = {
     first_name: { inputId: 'first-name', errorId: 'first-name-error' },
     last_name: { inputId: 'last-name', errorId: 'last-name-error' },
     email: { inputId: 'email', errorId: 'email-error' },
-    department: { inputId: 'department', errorId: 'department-error' }
+    department: { inputId: 'department', errorId: 'department-error' },
+    role: { inputId: 'role', errorId: 'role-error' }
   };
 
   // Resolve API wrappers against the page's frontend base URL.
@@ -195,6 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lastName = (document.getElementById('last-name')?.value || '').trim();
     const email = (document.getElementById('email')?.value || '').trim();
     const department = (document.getElementById('department')?.value || '').trim();
+    const role = (document.getElementById('role')?.value || '').trim();
 
     if (!firstName) {
       setFieldError('first_name', 'First name is required.');
@@ -219,13 +226,19 @@ document.addEventListener('DOMContentLoaded', () => {
       isValid = false;
     }
 
+    if (!['staff', 'admin'].includes(role)) {
+      setFieldError('role', 'Please select a valid account role.');
+      isValid = false;
+    }
+
     return {
       isValid,
       payload: {
         first_name: firstName,
         last_name: lastName,
         email,
-        department
+        department,
+        role
       }
     };
   }
@@ -358,9 +371,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const actionsCell = row.querySelector('.staff-directory__actions-cell');
       if (!staffId || !actionsCell) return;
 
-      const existingBtn = actionsCell.querySelector('[data-deactivate-id]');
-      if (existingBtn) return;
-
       const statusText =
         row.dataset.status ||
         row.querySelector('.staff-directory__status')?.textContent.trim().toLowerCase() ||
@@ -368,16 +378,34 @@ document.addEventListener('DOMContentLoaded', () => {
       const isInactive =
         statusText === 'inactive' || row.classList.contains('is-inactive');
 
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.setAttribute('data-deactivate-id', staffId);
-      btn.className = 'staff-directory__deactivate-btn';
-      btn.textContent = isInactive ? 'Inactive' : 'Deactivate';
-      if (isInactive) {
-        btn.disabled = true;
-        btn.setAttribute('aria-disabled', 'true');
+      let statusBtn = actionsCell.querySelector('[data-staff-status-action]');
+      if (!statusBtn) {
+        statusBtn = document.createElement('button');
+        statusBtn.type = 'button';
+        statusBtn.setAttribute('data-staff-status-action', staffId);
+        statusBtn.className = 'staff-directory__deactivate-btn';
+        actionsCell.appendChild(statusBtn);
       }
-      actionsCell.appendChild(btn);
+      statusBtn.dataset.isActive = String(!isInactive);
+      statusBtn.textContent = isInactive ? 'Reactivate' : 'Deactivate';
+      statusBtn.setAttribute(
+        'aria-label',
+        `${isInactive ? 'Reactivate' : 'Deactivate'} staff member`
+      );
+
+      let deleteBtn = actionsCell.querySelector('[data-delete-staff-id]');
+      if (isInactive) {
+        if (!deleteBtn) {
+          deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'staff-directory__delete-btn';
+          deleteBtn.setAttribute('data-delete-staff-id', staffId);
+          deleteBtn.textContent = 'Delete';
+          actionsCell.appendChild(deleteBtn);
+        }
+      } else if (deleteBtn) {
+        deleteBtn.remove();
+      }
     });
   }
 
@@ -502,12 +530,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // --- 7. Deactivate Staff Action & In-Place Row Update (TC-08 / TC-09 / TC-10) ---
-  async function sendDeactivateRequest(staffId) {
+  async function sendStaffStatusRequest(staffId, isActive) {
     const numericId = /^\d+$/.test(String(staffId)) ? Number(staffId) : staffId;
 
     if (USE_MOCK_API) {
       await new Promise((resolve) => setTimeout(resolve, 300));
-      return { ok: true, status: 200, data: { success: true, staff_id: numericId, status: 'Inactive' } };
+      return {
+        ok: true,
+        status: 200,
+        data: { success: true, staff_id: numericId, is_active: isActive }
+      };
     }
 
     const csrfToken = await fetchCsrfToken();
@@ -521,6 +553,7 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       body: JSON.stringify({
         staff_id: numericId,
+        is_active: isActive,
         ...(csrfToken ? { csrf_token: csrfToken } : {})
       })
     });
@@ -529,29 +562,75 @@ document.addEventListener('DOMContentLoaded', () => {
     return { ok: response.ok, status: response.status, data };
   }
 
-  function updateRowToInactive(row, btn) {
+  function updateRowStatus(row, btn, isActive) {
     if (!row) return;
 
-    row.dataset.status = 'inactive';
-    row.classList.add('is-inactive');
+    row.dataset.status = isActive ? 'active' : 'inactive';
+    row.classList.toggle('is-inactive', !isActive);
 
     const statusBadge =
-      row.querySelector('[data-status-badge], .status-badge, .badge-status, [data-col="status"]') ||
+      row.querySelector(
+        '[data-status-badge], .status-badge, .badge-status, [data-col="status"], .staff-directory__status'
+      ) ||
       Array.from(row.querySelectorAll('td, span')).find(
-        (el) => el.textContent.trim().toLowerCase() === 'active'
+        (el) => ['active', 'inactive'].includes(el.textContent.trim().toLowerCase())
       );
 
     if (statusBadge) {
-      statusBadge.textContent = 'Inactive';
-      statusBadge.classList.remove('status-active', 'badge-active', 'is-active');
-      statusBadge.classList.add('status-inactive', 'badge-inactive', 'is-inactive');
+      statusBadge.textContent = isActive ? 'Active' : 'Inactive';
+      statusBadge.classList.toggle('status-active', isActive);
+      statusBadge.classList.toggle('badge-active', isActive);
+      statusBadge.classList.toggle('is-active', isActive);
+      statusBadge.classList.toggle('status-inactive', !isActive);
+      statusBadge.classList.toggle('badge-inactive', !isActive);
+      statusBadge.classList.toggle('is-inactive', !isActive);
     }
 
     if (btn) {
-      btn.disabled = true;
-      btn.textContent = 'Inactive';
-      btn.setAttribute('aria-disabled', 'true');
+      btn.dataset.isActive = String(isActive);
+      btn.textContent = isActive ? 'Deactivate' : 'Reactivate';
+      btn.setAttribute(
+        'aria-label',
+        `${isActive ? 'Deactivate' : 'Reactivate'} staff member`
+      );
     }
+
+    ensureDeactivateButtons();
+  }
+
+  function closeDeleteModal() {
+    if (!deleteModal) return;
+    deleteModal.hidden = true;
+    pendingDelete = null;
+    deleteConfirmButton?.removeAttribute('aria-busy');
+    deleteConfirmButton?.removeAttribute('disabled');
+  }
+
+  function openDeleteModal(staffId, staffName) {
+    if (!deleteModal || !deleteModalName) return;
+    pendingDelete = { staffId, staffName };
+    deleteModalName.textContent = staffName;
+    deleteModal.hidden = false;
+    deleteCancelButton?.focus();
+  }
+
+  async function sendDeleteStaffRequest(staffId) {
+    const csrfToken = await fetchCsrfToken();
+    const response = await fetch(resolveApiUrl('api/delete_staff.php'), {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {})
+      },
+      body: JSON.stringify({
+        staff_id: Number(staffId),
+        ...(csrfToken ? { csrf_token: csrfToken } : {})
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    return { ok: response.ok, status: response.status, data };
   }
 
   ensureDeactivateButtons();
@@ -559,12 +638,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (staffTableBody) {
     staffTableBody.addEventListener('click', async (e) => {
-      const btn = e.target.closest('[data-deactivate-id]');
+      const deleteBtn = e.target.closest('[data-delete-staff-id]');
+      if (deleteBtn) {
+        const row = deleteBtn.closest('tr');
+        const staffName =
+          row?.querySelector('[data-employee-name], td:first-child')?.textContent.trim() ||
+          'this staff member';
+        openDeleteModal(deleteBtn.dataset.deleteStaffId, staffName);
+        return;
+      }
+
+      const btn = e.target.closest('[data-staff-status-action]');
       if (!btn || btn.disabled || btn.dataset.loading === 'true') return;
 
       const row = btn.closest('tr');
       const staffId =
-        btn.getAttribute('data-deactivate-id') ||
+        btn.getAttribute('data-staff-status-action') ||
         btn.closest('.staff-directory__actions-cell')?.dataset.staffId ||
         row?.dataset.staffId;
 
@@ -575,18 +664,21 @@ document.addEventListener('DOMContentLoaded', () => {
         row?.querySelector('[data-employee-name], td:first-child')?.textContent.trim() ||
         'this staff member';
 
+      const isActive = btn.dataset.isActive !== 'false';
       const confirmed = window.confirm(
-        `Deactivate ${staffName}? They will no longer be able to access LC Attends.`
+        isActive
+          ? `Deactivate ${staffName}? They will no longer be able to access LC Attends.`
+          : `Reactivate ${staffName}? They will regain access to LC Attends.`
       );
       if (!confirmed) return;
 
       const originalText = btn.textContent;
       btn.dataset.loading = 'true';
       btn.disabled = true;
-      btn.textContent = 'Deactivating...';
+      btn.textContent = isActive ? 'Deactivating...' : 'Reactivating...';
 
       try {
-        const { ok, status, data } = await sendDeactivateRequest(staffId);
+        const { ok, status, data } = await sendStaffStatusRequest(staffId, !isActive);
 
         if (!ok || data.success === false) {
           btn.disabled = false;
@@ -596,21 +688,63 @@ document.addEventListener('DOMContentLoaded', () => {
               ? 'Permission or CSRF validation failed (403).'
               : status === 404
               ? 'Staff member not found (404).'
-              : data.message || `Failed to deactivate ${staffName} (HTTP ${status}).`;
+              : data.message || `Failed to update ${staffName} (HTTP ${status}).`;
           showToast(errMsg, true);
           return;
         }
 
-        updateRowToInactive(row, btn);
+        updateRowStatus(row, btn, !isActive);
         await refreshStaffDirectory();
-        showToast(`${staffName} is now Inactive.`);
+        showToast(`${staffName} is now ${isActive ? 'Inactive' : 'Active'}.`);
       } catch {
         btn.disabled = false;
         btn.textContent = originalText;
-        showToast(`Network error while deactivating ${staffName}.`, true);
+        showToast(`Network error while updating ${staffName}.`, true);
       } finally {
         delete btn.dataset.loading;
       }
     });
   }
+
+  deleteCancelButton?.addEventListener('click', closeDeleteModal);
+  deleteModal?.addEventListener('click', (event) => {
+    if (event.target === deleteModal) closeDeleteModal();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && deleteModal && !deleteModal.hidden) {
+      closeDeleteModal();
+    }
+  });
+  deleteConfirmButton?.addEventListener('click', async () => {
+    if (!pendingDelete || deleteConfirmButton.disabled) return;
+
+    deleteConfirmButton.disabled = true;
+    deleteConfirmButton.setAttribute('aria-busy', 'true');
+
+    try {
+      const { ok, status, data } = await sendDeleteStaffRequest(pendingDelete.staffId);
+      if (!ok || data.success === false) {
+        showToast(
+          status === 409
+            ? data.message || 'This account has attendance history and cannot be deleted.'
+            : data.message || `Failed to delete ${pendingDelete.staffName}.`,
+          true
+        );
+        return;
+      }
+
+      const row = [...(staffTableBody?.querySelectorAll('tr') || [])].find(
+        (candidate) => candidate.dataset.staffId === String(pendingDelete.staffId)
+      );
+      row?.remove();
+      showToast(`${pendingDelete.staffName} was deleted.`);
+      closeDeleteModal();
+      await refreshStaffDirectory();
+    } catch {
+      showToast(`Network error while deleting ${pendingDelete.staffName}.`, true);
+    } finally {
+      deleteConfirmButton.disabled = false;
+      deleteConfirmButton.removeAttribute('aria-busy');
+    }
+  });
 });

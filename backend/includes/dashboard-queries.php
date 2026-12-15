@@ -119,11 +119,27 @@ function getRecentAttendanceRecords(PDO $pdo, int $staffId): array
     $now = new DateTimeImmutable('now', $timezone);
     $nowTime = $now->format('Y-m-d H:i:s');
 
+    $columnStmt = $pdo->prepare(
+        'SELECT COLUMN_NAME
+         FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table'
+    );
+    $columnStmt->execute(['table' => 'attendance']);
+    $columns = array_fill_keys($columnStmt->fetchAll(PDO::FETCH_COLUMN), true);
+    $locationSelect = isset($columns['latitude'], $columns['longitude'])
+        ? 'a.latitude, a.longitude,'
+        : 'NULL AS latitude, NULL AS longitude,';
+    $locationStatusSelect = isset($columns['location_status'])
+        ? 'a.location_status'
+        : 'NULL AS location_status';
+
     $sql = "
         SELECT
             a.record_id,
             a.clock_in,
             a.clock_out,
+            $locationSelect
+            $locationStatusSelect,
             ROUND(
                 TIMESTAMPDIFF(
                     SECOND,
@@ -167,7 +183,14 @@ function getRecentAttendanceRecords(PDO $pdo, int $staffId): array
             'hours' => $record['hours'] !== null
                 ? (float) $record['hours']
                 : null,
-            'is_corrected' => (bool) $record['is_corrected']
+            'is_corrected' => (bool) $record['is_corrected'],
+            'location' => [
+                'latitude' => $record['latitude'] !== null ? (float) $record['latitude'] : null,
+                'longitude' => $record['longitude'] !== null ? (float) $record['longitude'] : null,
+                'status' => $record['location_status'] !== null
+                    ? (string) $record['location_status']
+                    : 'not_recorded',
+            ],
         ];
     }, $records);
 }

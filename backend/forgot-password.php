@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/includes/session.php';
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/password-reset-mailer.php';
 
 sendNoCacheHeaders();
 header('Referrer-Policy: no-referrer');
@@ -33,27 +34,22 @@ if (!is_string($email) || !filter_var(trim($email), FILTER_VALIDATE_EMAIL)) {
 $email = trim($email);
 
 $credentialsPath = __DIR__ . '/config/credentials.php';
-$autoloadPath = dirname(__DIR__) . '/vendor/autoload.php';
-if (!is_file($credentialsPath) || !is_file($autoloadPath)) {
+if (!is_file($credentialsPath)) {
     error_log('Password reset email is not configured.');
     $redirectWithGenericMessage();
 }
 
 try {
     $credentials = require $credentialsPath;
-    $smtp = is_array($credentials) ? ($credentials['smtp'] ?? null) : null;
     $baseUrl = is_array($credentials) ? rtrim(trim((string)($credentials['base_url'] ?? '')), '/') : '';
+    if ($baseUrl === '') {
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = trim((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        $baseUrl = $host !== '' ? $scheme . '://' . $host : '';
+    }
     $baseUrlParts = filter_var($baseUrl, FILTER_VALIDATE_URL) ? parse_url($baseUrl) : false;
 
     if (
-        !is_array($smtp) ||
-        trim((string)($smtp['host'] ?? '')) === '' ||
-        trim((string)($smtp['username'] ?? '')) === '' ||
-        trim((string)($smtp['password'] ?? '')) === '' ||
-        !filter_var($smtp['from_email'] ?? '', FILTER_VALIDATE_EMAIL) ||
-        !in_array(strtolower((string)($smtp['encryption'] ?? '')), ['tls', 'ssl'], true) ||
-        (int)($smtp['port'] ?? 0) < 1 ||
-        (int)($smtp['port'] ?? 0) > 65535 ||
         !is_array($baseUrlParts) ||
         !in_array(strtolower((string)($baseUrlParts['scheme'] ?? '')), ['http', 'https'], true) ||
         empty($baseUrlParts['host']) ||
@@ -63,12 +59,6 @@ try {
         isset($baseUrlParts['fragment'])
     ) {
         error_log('Password reset email is not configured.');
-        $redirectWithGenericMessage();
-    }
-
-    require_once $autoloadPath;
-    if (!class_exists('PHPMailer\\PHPMailer\\PHPMailer')) {
-        error_log('Password reset email dependency is unavailable.');
         $redirectWithGenericMessage();
     }
 
@@ -111,28 +101,9 @@ try {
         ':token_hash' => $tokenHash,
     ]);
 
-    $mailerClass = 'PHPMailer\\PHPMailer\\PHPMailer';
-    $mailer = new $mailerClass(true);
-    $mailer->isSMTP();
-    $mailer->SMTPDebug = 0;
-    $mailer->Host = trim((string)$smtp['host']);
-    $mailer->SMTPAuth = true;
-    $mailer->Username = trim((string)$smtp['username']);
-    $mailer->Password = (string)$smtp['password'];
-    $mailer->Port = (int)$smtp['port'];
-    $mailer->SMTPSecure = strtolower((string)$smtp['encryption']) === 'ssl'
-           ? 'ssl'
-           : 'tls';
-    $mailer->CharSet = 'UTF-8';
-    $mailer->setFrom((string)$smtp['from_email'], (string)($smtp['from_name'] ?? 'LC Attends'));
-    $mailer->addAddress($email);
-    $mailer->isHTML(true);
-    $mailer->Subject = 'Password reset instructions';
-    $escapedResetUrl = htmlspecialchars($resetUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $mailer->Body = '<p>Use the link below to reset your password. It expires in 30 minutes.</p>'
-        . '<p><a href="' . $escapedResetUrl . '">Reset password</a></p>';
-    $mailer->AltBody = 'Use this link to reset your password. It expires in 30 minutes: ' . $resetUrl;
-    $mailer->send();
+    if (!sendPasswordResetEmail($credentials, $email, $resetUrl)) {
+        throw new RuntimeException('Password reset email could not be sent.');
+    }
 
     $pdo->commit();
 } catch (Throwable $exception) {

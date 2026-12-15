@@ -11,7 +11,7 @@
  *                              remove it to open, add it back to close.
  *   [data-modal-close]         the X button and Cancel button.
  *   #add-employee-form         form. Field names match the backend:
- *                              first_name, last_name, email, department.
+ *                              first_name, last_name, email, department, role.
  *   #<field>-error             one error message element per field.
  *   #add-employee-form-message general (server) error message area.
  *   #add-employee-submit       submit button. Show #add-employee-spinner
@@ -120,6 +120,20 @@ require_once __DIR__ . '/department-options.php';
           <?php endforeach; ?>
         </select>
         <p class="form-field__error" id="department-error" hidden></p>
+      </div>
+
+      <div class="form-field">
+        <label class="form-field__label" for="role">Account Role</label>
+        <select
+          class="form-field__input"
+          id="role"
+          name="role"
+          aria-required="true"
+          aria-describedby="role-error">
+          <option value="staff" selected>Staff</option>
+          <option value="admin">Admin</option>
+        </select>
+        <p class="form-field__error" id="role-error" hidden></p>
       </div>
 
       <div class="modal__actions">

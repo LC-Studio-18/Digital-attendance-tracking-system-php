@@ -31,6 +31,10 @@ try {
         'date_from' => $_GET['date_from'] ?? '',
         'date_to' => $_GET['date_to'] ?? '',
         'employee' => $_GET['employee'] ?? '',
+        'department' => $_GET['department'] ?? '',
+        'status' => $_GET['status'] ?? '',
+        'clock_in_time' => $_GET['clock_in_time'] ?? '',
+        'clock_out_time' => $_GET['clock_out_time'] ?? '',
     ];
 
     $page = filter_var(

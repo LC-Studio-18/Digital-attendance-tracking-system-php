@@ -13,6 +13,7 @@ h1{margin:0 6px 0 0;font-size:30px;font-weight:700;line-height:1.1}
 .pills{display:flex;gap:10px;flex-wrap:wrap}
 .pills button{background:var(--pill);color:#fff;border:0;border-radius:999px;padding:6px 16px;font:600 10px Inter,sans-serif;cursor:pointer}
 .pills button.on{box-shadow:0 0 0 3px var(--lime)}
+.range{position:relative}
 .box{border:1.5px solid #222;border-radius:10px;background:#fff;font:500 11px Inter,sans-serif;padding:8px 12px;color:var(--ink);min-width:0}
 #rangeBtn{cursor:pointer;font-weight:600;padding:9px 18px}
 #rangeBtn.on{box-shadow:0 0 0 3px var(--lime)}
@@ -21,7 +22,7 @@ h1{margin:0 6px 0 0;font-size:30px;font-weight:700;line-height:1.1}
   position:absolute;z-index:10;inset-inline-start:0;top:calc(100% + 8px);
   background:#fff;border:2px solid var(--teal);border-radius:10px;padding:14px;
   display:grid;grid-template-columns:7rem minmax(0,1fr);gap:12px;
-  width:min(435px,100%);box-shadow:0 6px 18px rgba(0,0,0,.15)
+  width:min(435px,calc(100vw - 24px));box-shadow:0 6px 18px rgba(0,0,0,.15)
 }
 .range-presets{display:grid;align-content:start;gap:6px}
 .range-presets .link{padding:6px;text-decoration:none}
@@ -171,7 +172,14 @@ select.box{appearance:none;-webkit-appearance:none;padding-right:30px;background
   .table-scroll th,.table-scroll td{padding:7px 5px}
   .table-scroll .staff-cell{min-width:130px}
   .table-scroll .av{width:30px;height:30px;font-size:11px}
-  #rangePanel{inset-inline:0;top:100%;width:100%;grid-template-columns:1fr}
+  #rangePanel{
+    inset-inline:auto;
+    left:50%;
+    top:100%;
+    width:min(435px,calc(100vw - 24px));
+    transform:translateX(-50%);
+    grid-template-columns:1fr
+  }
   .range-presets{display:flex;flex-wrap:wrap}
   .history-feedback:has(#emptyHistoryIcon:not([hidden])){min-height:280px}
   .under{gap:20px}

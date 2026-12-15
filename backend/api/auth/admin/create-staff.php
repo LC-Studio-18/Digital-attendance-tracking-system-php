@@ -75,7 +75,7 @@ if (
     strlen($department) > 100 ||
     !filter_var($email, FILTER_VALIDATE_EMAIL) ||
     !in_array($department, $departmentOptions, true) ||
-    !in_array($role, ['staff'], true)
+    !in_array($role, ['staff', 'admin'], true)
 ) {
     sendJsonResponse(400, false, 'One or more staff fields are invalid.');
 }

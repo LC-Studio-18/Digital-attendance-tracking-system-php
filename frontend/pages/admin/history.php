@@ -24,6 +24,7 @@ if (!function_exists('requireAdmin')) {
 }
 // Ask Team 1's guard to check the user before showing attendance.
 requireAdmin();
+require_once $projectPath . '/frontend/includes/department-options.php';
 
 $navigationName = trim((string) ($_SESSION['name'] ?? '')) ?: 'Admin';
 $navigationNameParts = preg_split('/\s+/', $navigationName) ?: [];
@@ -90,9 +91,9 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
       <div class="head">
         <h1>Attendance History</h1>
         <div class="pills" id="pills" role="group" aria-label="Staff summary">
-          <button type="button" data-status="onsite" disabled>Onsite &bull; <span id="cOnsite">&mdash;</span></button>
-          <button type="button" data-status="" disabled>All Staff &bull; <span id="cAll">&mdash;</span></button>
-          <button type="button" data-status="offsite" disabled>Offsite &bull; <span id="cOffsite">&mdash;</span></button>
+          <button type="button" data-status="onsite" aria-pressed="false">Onsite &bull; <span id="cOnsite">&mdash;</span></button>
+          <button type="button" data-status="" aria-pressed="false">All Staff &bull; <span id="cAll">&mdash;</span></button>
+          <button type="button" data-status="offsite" aria-pressed="false">Offsite &bull; <span id="cOffsite">&mdash;</span></button>
         </div>
         <div class="range">
           <button type="button" class="box" id="rangeBtn" aria-expanded="false" aria-controls="rangePanel">Date Range &#9662;</button>
@@ -131,10 +132,21 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 
       <form class="filters" id="filters" role="search" method="get" action="pages/admin/history.php">
         <input class="box" type="search" id="search" name="employee" placeholder="Search by Name or Staff ID" aria-label="Search by name or staff ID">
-        <select class="box" data-design-placeholder disabled aria-label="Department filter (not available yet)" title="Departments are not available yet"><option>All Departments</option></select>
-        <select class="box" data-design-placeholder disabled aria-label="Status filter (not available yet)" title="Not available yet"><option>Status</option></select>
-        <label class="box">In <input type="time" disabled aria-label="Clock-in filter (not available yet)"></label>
-        <label class="box">Out <input type="time" disabled aria-label="Clock-out filter (not available yet)"></label>
+        <select class="box" id="department" name="department" aria-label="Department filter">
+          <option value="">All Departments</option>
+          <?php foreach ($departmentOptions as $departmentOption): ?>
+            <option value="<?php echo htmlspecialchars($departmentOption, ENT_QUOTES, 'UTF-8'); ?>">
+              <?php echo htmlspecialchars($departmentOption, ENT_QUOTES, 'UTF-8'); ?>
+            </option>
+          <?php endforeach; ?>
+        </select>
+        <select class="box" id="status" name="status" aria-label="Status filter">
+          <option value="">Status</option>
+          <option value="onsite">Onsite</option>
+          <option value="offsite">Offsite</option>
+        </select>
+        <label class="box">In <input type="time" id="clock-in-time" name="clock_in_time" aria-label="Clock-in time filter"></label>
+        <label class="box">Out <input type="time" id="clock-out-time" name="clock_out_time" aria-label="Clock-out time filter"></label>
         <div class="filter-actions">
           <button class="btn" type="submit">Search</button>
           <button class="link" type="button" id="clearFilters">Clear filters</button>
@@ -306,8 +318,8 @@ $hasSharedStatus = is_file($frontendPath . '/assets/js/status-states.js');
 <script src="assets/js/pages/attendance-history.js" defer></script>
 <script src="assets/js/pages/edit-time-modal.js" defer></script>
 <script src="assets/js/pages/edit-attendance.js" defer></script>
-<script src="assets/js/pages/export-csv.js" defer></script>
 <script src="assets/js/pages/export-feedback.js" defer></script>
+<script src="assets/js/pages/export-csv.js" defer></script>
 <script src="assets/js/pages/navigation.js" defer></script>
 
 </body>

@@ -317,6 +317,7 @@ try {
         'hours'        => ($r['clock_out'] !== null && $r['hours'] !== null) ? (float) $r['hours'] : null,
         'is_corrected' => (bool) $r['is_corrected'],
         'attendance_status' => substr((string) $r['clock_in'], 11, 8) > LATE_AFTER ? 'Late' : 'Present',
+        'location' => $r['location'],
     ], $records);
 
     respond(200, [

@@ -35,7 +35,7 @@
   background-color: #ffffff;
 }
 
-.deactivate-btn {
+.staff-directory__deactivate-btn {
   --deactivate-red: #ff3f3f;
   --deactivate-red-text: #c62828; /* darker red so the label stays readable on white */
 
@@ -56,27 +56,120 @@
   cursor: pointer;
 }
 
-.deactivate-btn:hover {
+.staff-directory__deactivate-btn:hover {
   background-color: #fff0f0;
 }
 
-.deactivate-btn:focus-visible {
+.staff-directory__deactivate-btn:focus-visible {
   outline: 3px solid var(--color-ink);
   outline-offset: 2px;
 }
 
-/* Already inactive */
-.deactivate-btn:disabled {
-  border-color: #d0d0d0;
-  background-color: #f5f5f5;
-  color: #8a8787;
-  cursor: not-allowed;
+.staff-directory__deactivate-btn[data-is-active="false"] {
+  border-color: #2f6b75;
+  color: #2f6b75;
+}
+
+.staff-directory__deactivate-btn[data-is-active="false"]:hover {
+  background-color: #edf6f7;
+}
+
+.staff-directory__actions-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.staff-directory__delete-btn {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid #c62828;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #c62828;
+  font: 600 13px "Inter", "Roboto", sans-serif;
+  cursor: pointer;
+}
+
+.staff-directory__delete-btn:hover {
+  background: #fff0f0;
+}
+
+.staff-delete-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(14, 24, 31, 0.45);
+}
+
+.staff-delete-modal[hidden] {
+  display: none;
+}
+
+.staff-delete-modal__card {
+  width: min(420px, 100%);
+  padding: 24px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0e181f;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+.staff-delete-modal__card h2 {
+  margin: 0 0 10px;
+  font-size: 1.25rem;
+}
+
+.staff-delete-modal__card p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.staff-delete-modal__name {
+  font-weight: 700;
+}
+
+.staff-delete-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.staff-delete-modal__cancel,
+.staff-delete-modal__confirm {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font: 700 13px "Inter", "Roboto", sans-serif;
+  cursor: pointer;
+}
+
+.staff-delete-modal__cancel {
+  border: 1px solid #2f6b75;
+  background: #ffffff;
+  color: #2f6b75;
+}
+
+.staff-delete-modal__confirm {
+  border: 1px solid #c62828;
+  background: #c62828;
+  color: #ffffff;
 }
 
 /* Larger tap target on small screens */
 @media (max-width: 600px) {
-  .deactivate-btn {
+  .staff-directory__deactivate-btn {
     min-height: 36px;
     padding: 0 14px;
+  }
+
+  .staff-directory__actions-cell {
+    flex-wrap: wrap;
   }
 }
